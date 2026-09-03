@@ -1,0 +1,77 @@
+@extends('layouts.main')
+
+@section('content')
+<!-- Hero Section -->
+<section class="relative pt-section-desktop pb-section-desktop px-gutter max-w-container-max mx-auto flex flex-col lg:flex-row items-center gap-12">
+    <div class="lg:w-1/2 flex flex-col gap-6 z-10">
+        <h1 class="font-display-lg text-display-lg md:font-display-lg text-primary">
+            Rencanakan Pernikahan Impianmu
+        </h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+            Temukan vendor terpercaya dan kelola perjalanan menuju hari spesialmu <br class="hidden lg:block"> dengan keanggunan dan presisi.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 mt-4">
+            <a href="{{ url('/paket') }}" class="bg-primary text-on-primary font-label-md text-label-md px-8 py-4 rounded-DEFAULT hover:bg-primary-container transition-colors text-center inline-block">
+                Mulai Perjalanan Anda
+            </a>
+            <a href="{{ url('/paket/custom') }}" class="bg-transparent border border-secondary-fixed text-on-surface font-label-md text-label-md px-8 py-4 rounded-DEFAULT hover:bg-surface-variant transition-colors text-center inline-block">
+                Bangun Pernikahanmu
+            </a>
+        </div>
+    </div>
+    <div class="lg:w-1/2 w-full relative">
+        <div class="aspect-4/5 w-full rounded-xl overflow-hidden relative shadow-[0_4px_20px_rgba(31,27,28,0.06)]">
+            <img class="w-full h-full object-cover" alt="Hero Image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQ5Otkjc2F2xM1wEQd8PW2dLHnp4Lr8Kv0FxRI7LXfC8vrC9Rs1EPK9LPXapqJdn4QKJKGnnQZEWToAFu2H0LTNHD24iCtKhbuSdJdRj8u7JdVxTHLW9rPE2cNSIzgi8zcxbYSvibZZLGsJnLJcMLHRRjxLe6rTFiXhCS_xwSQizymiJ5PCBg4xwLSdIAc_MrXZgqz3ecy2zo8HJ2hC7OdYR7WVlgIr6BzzvlM5YoYRqODdrfwthXy8w"/>
+        </div>
+        <div class="absolute -bottom-6 -left-4 md:-left-8 bg-surface-white p-5 rounded-lg shadow-xl max-w-[280px] border border-border-subtle hidden md:block z-20 animate-float">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="material-symbols-outlined text-secondary icon-fill">verified</span>
+                <span class="font-label-md text-label-md text-on-surface">Vendor Terkurasi</span>
+            </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">Hanya vendor terbaik untuk memastikan hari spesial Anda sempurna.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Pilihan Untuk Hari Spesialmu -->
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
+    <div class="text-center mb-16">
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Pilihan Untuk Hari Spesialmu</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Kurasi paket pernikahan eksklusif kami, dirancang untuk menghadirkan momen tak terlupakan dengan sentuhan kemewahan modern.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        @forelse($featuredPackages as $package)
+        <div class="bg-surface-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.06)] border border-border-subtle group">
+            <div class="p-2">
+                <div class="aspect-4/3 w-full rounded-[12px] overflow-hidden relative">
+                    <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="{{ $package->name }}" src="{{ $package->cover_url ?? 'https://lh3.googleusercontent.com/aida-public/AB6AXuCms5UGpFT6QhzAqInYYFCh3QDkrbFZkgiAzk0LeCcATtM7mlx0FSjrbX9_29lmTu8rwGPGVHK84HofftE6MszVyNuqd5t6LtS6Sk4V69dtjX0G3eQlM7D-N3Xlstke7qa6rDoL25dz_1iakYOziCJIkQZWrS8KwnvLbkijjUJPZOy4wmJDnIsxoAvBn-1So8qqw3zz22khKfV_CxyNzGJPff3RbZTxQwM0nN6-d-LbIy_5_h8UMM6aIg' }}"/>
+                    @if($package->featured)
+                    <div class="absolute top-4 right-4 bg-secondary-fixed/90 backdrop-blur-sm px-3 py-1 rounded-full font-label-sm text-label-sm text-on-secondary-fixed">Premium</div>
+                    @endif
+                </div>
+            </div>
+            <div class="p-6">
+                <h3 class="font-headline-md text-headline-md text-on-surface mb-2 line-clamp-1">{{ $package->name }}</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mb-4 line-clamp-2">{{ $package->short_description ?? $package->description }}</p>
+                <a href="{{ url('/paket/' . $package->slug) }}" class="text-primary font-label-md text-label-md border-b border-primary pb-1 hover:text-primary-container transition-colors w-fit block">Lihat Detail</a>
+            </div>
+        </div>
+        @empty
+        <div class="col-span-full py-8 text-center text-on-surface-variant">
+            <p>Belum ada paket yang tersedia saat ini.</p>
+        </div>
+        @endforelse
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto text-center">
+    <div class="bg-surface-container-high py-24 px-8 rounded-2xl flex flex-col items-center max-w-4xl mx-auto">
+        <h2 class="font-display-lg text-display-lg text-primary mb-6">Selamanya dimulai dengan sebuah rencana.</h2>
+        <p class="font-body-lg text-body-lg text-on-surface-variant mb-10 max-w-2xl">Mari wujudkan visi pernikahan Anda menjadi kenyataan yang tak terlupakan bersama kami.</p>
+        <a href="{{ url('/paket') }}" class="bg-primary text-on-primary font-label-md text-label-md px-10 py-5 rounded-DEFAULT hover:bg-primary-container transition-colors text-lg inline-block">
+            Pesan Konsultasi Gratis
+        </a>
+    </div>
+</section>
+@endsection

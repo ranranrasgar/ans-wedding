@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Eksplorasi Paket - Ans Wedding</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary": "#470519",
+                      "on-tertiary-fixed": "#1c1c18",
+                      "error": "#ba1a1a",
+                      "tertiary-fixed": "#e6e2dc",
+                      "tertiary-container": "#373632",
+                      "secondary-fixed-dim": "#e0c295",
+                      "background": "#fff8f8",
+                      "on-primary-container": "#e58293",
+                      "secondary-fixed": "#fddeaf",
+                      "border-subtle": "#E9E0E1",
+                      "primary-fixed": "#ffd9dd",
+                      "inverse-on-surface": "#f8eeef",
+                      "on-primary-fixed": "#3f0013",
+                      "tertiary": "#22211d",
+                      "text-variant": "#544244",
+                      "outline": "#877274",
+                      "primary-container": "#641c2d",
+                      "on-secondary-fixed-variant": "#584320",
+                      "inverse-surface": "#342f30",
+                      "on-background": "#1f1b1c",
+                      "surface": "#fff8f8",
+                      "surface-variant": "#e9e0e1",
+                      "secondary": "#715b35",
+                      "outline-variant": "#d9c1c3",
+                      "error-container": "#ffdad6",
+                      "surface-bright": "#fff8f8",
+                      "surface-tint": "#974354",
+                      "surface-container-low": "#fbf1f2",
+                      "on-surface": "#1f1b1c",
+                      "surface-dim": "#e1d8d9",
+                      "on-surface-variant": "#544244",
+                      "on-error": "#ffffff",
+                      "surface-container-highest": "#e9e0e1",
+                      "on-primary": "#ffffff",
+                      "surface-container-high": "#efe6e7",
+                      "on-tertiary-container": "#a19f9a",
+                      "on-tertiary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "primary-fixed-dim": "#ffb2bd",
+                      "on-secondary-fixed": "#271900",
+                      "on-primary-fixed-variant": "#792c3d",
+                      "on-secondary": "#ffffff",
+                      "secondary-container": "#fadbac",
+                      "inverse-primary": "#ffb2bd",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary-fixed-variant": "#484743",
+                      "surface-container": "#f5eced",
+                      "on-secondary-container": "#765f39",
+                      "tertiary-fixed-dim": "#c9c6c0",
+                      "surface-white": "#FFFFFF"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "sm": "8px",
+                      "xl": "32px",
+                      "margin-mobile": "20px",
+                      "lg": "24px",
+                      "section-mobile": "64px",
+                      "container-max": "1280px",
+                      "md": "16px",
+                      "section-desktop": "100px",
+                      "xs": "4px"
+              },
+              "fontFamily": {
+                      "label-md": ["Inter"],
+                      "title-caps": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "body-md": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "display-lg-mobile": ["Playfair Display"],
+                      "headline-lg": ["Playfair Display"],
+                      "headline-md": ["Playfair Display"],
+                      "display-lg": ["Playfair Display"]
+              },
+              "fontSize": {
+                      "label-md": ["14px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "title-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "14px", "fontWeight": "500"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "display-lg-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Hide scrollbar for clean horizontal scrolling on mobile filters if needed */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopNavBar -->
+<header class="bg-surface border-b border-border-subtle sticky top-0 z-50 w-full transition-all duration-300 shadow-sm shadow-on-surface/5">
+<div class="flex justify-between items-center w-full px-margin-mobile md:px-gutter max-w-container-max mx-auto h-20">
+<!-- Brand -->
+<a class="font-headline-md text-headline-md text-primary shrink-0" href="#">
+                Ans Wedding
+            </a>
+<!-- Navigation Links (Desktop) -->
+<nav class="hidden md:flex items-center gap-8 h-full">
+<a class="font-label-md text-label-md h-full flex items-center text-primary font-bold border-b-2 border-primary pt-[2px]" href="#">Eksplorasi</a>
+<a class="font-label-md text-label-md h-full flex items-center text-on-surface-variant hover:text-primary transition-colors pt-[2px]" href="#">Paket Pernikahan</a>
+<a class="font-label-md text-label-md h-full flex items-center text-on-surface-variant hover:text-primary transition-colors pt-[2px]" href="#">Portofolio</a>
+<a class="font-label-md text-label-md h-full flex items-center text-on-surface-variant hover:text-primary transition-colors pt-[2px]" href="#">Inspirasi</a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center gap-4 md:gap-6">
+<!-- Search Bar (Icon for mobile, full input for desktop could be implemented, but icon is standard for 'on_right' requirement in tight spaces) -->
+<button class="text-on-surface hover:text-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="search" style="font-size: 24px;">search</span>
+</button>
+<div class="hidden lg:flex items-center gap-4">
+<button class="text-on-surface hover:text-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="favorite" style="font-size: 24px;">favorite</span>
+</button>
+<button class="text-on-surface hover:text-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="chat" style="font-size: 24px;">chat</span>
+</button>
+<button class="text-on-surface hover:text-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="person" style="font-size: 24px;">person</span>
+</button>
+</div>
+<a class="hidden md:inline-flex items-center justify-center bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-full hover:bg-primary-container transition-all active:opacity-80 active:scale-95" href="#">
+                    Mulai Merencanakan
+                </a>
+<!-- Mobile Menu Toggle -->
+<button class="md:hidden text-on-surface hover:text-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="menu" style="font-size: 28px;">menu</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-xl md:py-section-desktop flex flex-col lg:flex-row gap-8 lg:gap-12">
+<!-- Sidebar Filters -->
+<aside class="w-full lg:w-72 shrink-0">
+<div class="bg-surface-white border border-border-subtle rounded-xl p-6 lg:sticky lg:top-28">
+<div class="flex items-center justify-between mb-6">
+<h2 class="font-headline-md text-headline-md text-on-surface">Filter</h2>
+<button class="text-primary font-label-md text-label-md hover:underline">Reset</button>
+</div>
+<form action="#" class="space-y-8" method="GET">
+<!-- Filter: Lokasi -->
+<div class="space-y-3">
+<label class="font-label-md text-label-md text-on-surface block">Lokasi</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">location_on</span>
+<select class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg pl-10 pr-4 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary appearance-none outline-none transition-colors">
+<option value="">Semua Lokasi</option>
+<option value="jakarta">Jakarta</option>
+<option value="bali">Bali</option>
+<option value="bandung">Bandung</option>
+<option value="surabaya">Surabaya</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">keyboard_arrow_down</span>
+</div>
+</div>
+<!-- Filter: Rentang Harga -->
+<div class="space-y-3">
+<label class="font-label-md text-label-md text-on-surface block">Rentang Harga (Rp)</label>
+<div class="flex items-center gap-2">
+<div class="relative flex-1">
+<input class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant" placeholder="Min" type="text"/>
+</div>
+<span class="text-outline">-</span>
+<div class="relative flex-1">
+<input class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant" placeholder="Max" type="text"/>
+</div>
+</div>
+</div>
+<!-- Filter: Gaya Pernikahan -->
+<div class="space-y-3">
+<label class="font-label-md text-label-md text-on-surface block">Gaya Pernikahan</label>
+<div class="space-y-2">
+<label class="flex items-center gap-3 cursor-pointer group">
+<div class="relative flex items-center justify-center w-5 h-5">
+<input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
+<span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Modern</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<div class="relative flex items-center justify-center w-5 h-5">
+<input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
+<span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Tradisional</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<div class="relative flex items-center justify-center w-5 h-5">
+<input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
+<span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Intimate / Minimalist</span>
+</label>
+<label class="flex items-center gap-3 cursor-pointer group">
+<div class="relative flex items-center justify-center w-5 h-5">
+<input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
+<span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
+</div>
+<span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Outdoor / Rustic</span>
+</label>
+</div>
+</div>
+<!-- Filter: Jumlah Tamu -->
+<div class="space-y-3">
+<label class="font-label-md text-label-md text-on-surface block">Jumlah Tamu</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">groups</span>
+<select class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg pl-10 pr-4 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary appearance-none outline-none transition-colors">
+<option value="">Pilih Estimasi</option>
+<option value="50-100">&lt; 100 Tamu (Intimate)</option>
+<option value="100-300">100 - 300 Tamu</option>
+<option value="300-500">300 - 500 Tamu</option>
+<option value="500+">&gt; 500 Tamu (Grand)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">keyboard_arrow_down</span>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded-full hover:bg-primary-container transition-colors mt-4" type="submit">
+                        Terapkan Filter
+                    </button>
+</form>
+</div>
+</aside>
+<!-- Product Grid Area -->
+<section class="flex-1 w-full">
+<!-- Heading & Meta -->
+<div class="mb-8">
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">
+                    Eksplorasi Layanan Pernikahan
+                </h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                    Menampilkan 42 paket eksklusif yang disesuaikan dengan visi romantis Anda.
+                </p>
+</div>
+<!-- Active Filters Tags (Example) -->
+<div class="flex flex-wrap gap-2 mb-8">
+<span class="inline-flex items-center gap-1 px-3 py-1 bg-surface-variant text-on-surface-variant rounded-full font-label-sm text-label-sm">
+                    Jakarta <button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="inline-flex items-center gap-1 px-3 py-1 bg-surface-variant text-on-surface-variant rounded-full font-label-sm text-label-sm">
+                    Modern <button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+</div>
+<!-- Grid 3 Columns -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<article class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:shadow-[0_4px_20px_rgba(31,27,28,0.08)] transition-shadow duration-300 group cursor-pointer">
+<div class="p-2 pb-0">
+<div class="relative w-full h-64 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" data-alt="A breathtaking view of a modern luxury wedding reception in a grand ballroom in Jakarta. The scene is illuminated by spectacular crystal chandeliers casting a warm, romantic glow. Tables are adorned with towering white floral arrangements and elegant gold cutlery on cream linens. The atmosphere is highly sophisticated and opulent, capturing a premium editorial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqzYlRU_WLGDkAuwe1LWSMjzix1TRdHER65lxc_zEzxjkYCQoQqRVhq8XTLGJtuZlA7PNfTt6uq_m-sWc87iEfgCKYQdLQVyLBuK6I5ATDUPDWFWpUJtfwkpw1fO5zz2P1r0lUlYOYdZ4yua2dgRAhzUfziLn2ct9uQumb6oy-wAeOolT_Gri-Jqs0XavNLmyPkwAbw30wKldIrvGpTgDSsAd4n3k5iV5q9tBeT8c99BKhM4JgSnaOqA"/>
+<!-- Badges -->
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-secondary-fixed/90 backdrop-blur-sm text-on-secondary-fixed-variant px-3 py-1 rounded-full font-label-sm text-label-sm">Premium</span>
+</div>
+<!-- Rating -->
+<div class="absolute top-3 right-3 bg-surface-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[14px] icon-fill">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.9</span>
+</div>
+</div>
+</div>
+<div class="p-5 flex flex-col grow">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">Paket Grand Elegance Sudirman</h3>
+<div class="flex items-center gap-1 text-on-surface-variant mb-4">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Jakarta Pusat</span>
+</div>
+<div class="mt-auto pt-4 border-t border-border-subtle flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>
+<span class="font-label-md text-label-md text-primary font-bold">Rp 350.000.000</span>
+</div>
+<button class="text-primary hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:shadow-[0_4px_20px_rgba(31,27,28,0.08)] transition-shadow duration-300 group cursor-pointer">
+<div class="p-2 pb-0">
+<div class="relative w-full h-64 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" data-alt="An intimate and deeply romantic outdoor wedding ceremony setting in Bali. A beautiful floral arch made of lush greenery, white roses, and soft pink peonies stands before a serene ocean backdrop at sunset. Wooden cross-back chairs are neatly arranged on a manicured lawn. The lighting is golden and ethereal, embodying a modern yet timeless rustic luxury style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRjNPtQpEsgzqJr1cC9E8wk-WIRd03bk6NE_nHnkfQ1JI9geszHS-kCfsgWfblQnres_6O3fh_xBV95h-tWCs-wHoZYira5AaDsRXOiu5CJCN3OdvwwPXP4_q0oODdQo-biv8NxZ8Vk18EWdUvl3TOhej8q2o7mosv83CDV-NTFTQiM2Z54UEflr356zJ2AdbW44QecBUe_JNX9HsMXKLj1fAWf3WhnkBXr38S8l0io24OBPF-gt5WNw"/>
+<!-- Rating -->
+<div class="absolute top-3 right-3 bg-surface-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[14px] icon-fill">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.8</span>
+</div>
+</div>
+</div>
+<div class="p-5 flex flex-col grow">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">Intimate Sunset Villa Package</h3>
+<div class="flex items-center gap-1 text-on-surface-variant mb-4">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Uluwatu, Bali</span>
+</div>
+<div class="mt-auto pt-4 border-t border-border-subtle flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>
+<span class="font-label-md text-label-md text-primary font-bold">Rp 120.000.000</span>
+</div>
+<button class="text-primary hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:shadow-[0_4px_20px_rgba(31,27,28,0.08)] transition-shadow duration-300 group cursor-pointer">
+<div class="p-2 pb-0">
+<div class="relative w-full h-64 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" data-alt="A stunning traditional Javanese wedding setup infused with modern elegance. The focal point is a meticulously carved wooden gebyok backdrop adorned with cascading jasmine flowers and subtle fairy lights. The color palette features deep maroon, gold accents, and warm cream tones. The ambiance is culturally rich, highly dignified, and professionally styled for a high-end luxury editorial." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDI0SXy128582kdsl8NQY_RPp8ocyGWR81EVBAMSq6F8DndNmepJR6N3P1I4ldIMtVKVS_nkJN9eVU3ryr6If41Z8XsKgQd3TtxRHT6SD19k1IbWu5lwzQLnDvxVZSyodCyIJD0pxcnMLJz7daq4RJMtPdVAcOe0Mlvlb1Aixvwdg2muqP5oU26i3gT8lLVMcezoZODXXP18tYLNaR40msIbgQLRf6PFZQyf23ebclH-KngAqrtWLv5-Q"/>
+<!-- Badges -->
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-surface-variant/90 backdrop-blur-sm text-on-surface-variant px-3 py-1 rounded-full font-label-sm text-label-sm">Populer</span>
+</div>
+<!-- Rating -->
+<div class="absolute top-3 right-3 bg-surface-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[14px] icon-fill">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">5.0</span>
+</div>
+</div>
+</div>
+<div class="p-5 flex flex-col grow">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">Heritage Javanese Royal</h3>
+<div class="flex items-center gap-1 text-on-surface-variant mb-4">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Yogyakarta</span>
+</div>
+<div class="mt-auto pt-4 border-t border-border-subtle flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>
+<span class="font-label-md text-label-md text-primary font-bold">Rp 210.000.000</span>
+</div>
+<button class="text-primary hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:shadow-[0_4px_20px_rgba(31,27,28,0.08)] transition-shadow duration-300 group cursor-pointer">
+<div class="p-2 pb-0">
+<div class="relative w-full h-64 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" data-alt="A bright, minimalist, and contemporary wedding table setting in an airy glasshouse venue in Bandung. Sunlight streams through expansive windows, highlighting clean white plates, delicate crystal glassware, and minimalist Ikebana-style floral centerpieces. The overall aesthetic is incredibly clean, refined, and focuses on modern romantic luxury with subtle textures and a soft color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJwuWX8N-Y8OhRo1lYg3gh06F6_QxbItm43tB7-EeJZe9wkpEVgBO-zCZioyN-F2O45D4oIE_oT69ZRX0mjQwgr6ppLuGXAsnGQwxqDnrP6t6v8rKKVqbS2prYXyJdUrVQ-OMMQ8Js5s31anuqMkFhv64SsEEIM_wM2fO7Tk5X9BABf8yjxmSg4BB5KAekHg3qTy1UmCwRjCd6Yoe_SA7L9qCpd-2CFZV_-4I3hNSDiGdyOTqSbTo_ag"/>
+<!-- Rating -->
+<div class="absolute top-3 right-3 bg-surface-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[14px] icon-fill">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.7</span>
+</div>
+</div>
+</div>
+<div class="p-5 flex flex-col grow">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">Glasshouse Minimalist Romance</h3>
+<div class="flex items-center gap-1 text-on-surface-variant mb-4">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Lembang, Bandung</span>
+</div>
+<div class="mt-auto pt-4 border-t border-border-subtle flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>
+<span class="font-label-md text-label-md text-primary font-bold">Rp 185.000.000</span>
+</div>
+<button class="text-primary hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 5 -->
+<article class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:shadow-[0_4px_20px_rgba(31,27,28,0.08)] transition-shadow duration-300 group cursor-pointer">
+<div class="p-2 pb-0">
+<div class="relative w-full h-64 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" data-alt="A luxurious outdoor garden wedding reception at night in Surabaya. The area is covered in a canopy of thousands of warm fairy lights creating a magical, starry-night effect. Long wooden banquet tables are decorated with lavish, trailing greenery and tall, elegant taper candles. The scene conveys a sense of expensive intimacy and sophisticated celebration in a modern style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtsqip-SPSA4Z3yP4CuOIyMtJyiuhllw-D89pEkjpcp2sEHi0m_Huo4C9UGvzWz2XBLzIoMhcE_T2P5n9_omkzi_XbJVMRSsAa89R-3v4_2329M5EMoxmsUOPAZjOZYAKbKkZymq29pR8P4f8urrqNNzZkfH0cCKTv3QHuj-6z3HWxq-4SAOTHvYPGB_Wnc6K2UnZVGtJjYTUcxllQta8mi6A82XUJesKbsKmZRT1dVroLlp2ky9SEtA"/>
+<!-- Badges -->
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-secondary-fixed/90 backdrop-blur-sm text-on-secondary-fixed-variant px-3 py-1 rounded-full font-label-sm text-label-sm">Exclusive</span>
+</div>
+<!-- Rating -->
+<div class="absolute top-3 right-3 bg-surface-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[14px] icon-fill">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.9</span>
+</div>
+</div>
+</div>
+<div class="p-5 flex flex-col grow">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">Enchanted Garden Soirée</h3>
+<div class="flex items-center gap-1 text-on-surface-variant mb-4">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Surabaya Barat</span>
+</div>
+<div class="mt-auto pt-4 border-t border-border-subtle flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>
+<span class="font-label-md text-label-md text-primary font-bold">Rp 280.000.000</span>
+</div>
+<button class="text-primary hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 6 -->
+<article class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:shadow-[0_4px_20px_rgba(31,27,28,0.08)] transition-shadow duration-300 group cursor-pointer">
+<div class="p-2 pb-0">
+<div class="relative w-full h-64 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" data-alt="A refined, modern architectural space serving as a wedding ceremony venue. The interior features soaring concrete walls, minimalist lines, and massive floor-to-ceiling windows. The decor is ultra-restrained, using only singular sculptural floral arrangements in striking deep burgundy and blush pink. The image captures a highly editorial, contemporary corporate luxury aesthetic perfect for a fashion-forward couple." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvctHKTx-c7QvIZOD47H1Kuo3BtRvfK5FTHMhRPQa4PDvB7hZMc_EzIL3djvZUqCBmz_rYUoRKCzBT7ZfqZym-y7DMJ4Bd_VcjeV_dZv-avMgiIg1YNm6LJhuIfYla20jdIek4pFTP7Gt2nJ4jgvAPPTBM_bJVLP7i22ohcdpGbjMAy3g4beCVx8Mb5Ak_5CTYp_IoJn6a38K1VtWOQubdXip3pA1d6_PaMJYgejbGxj9hfp-jLBZUDQ"/>
+<!-- Rating -->
+<div class="absolute top-3 right-3 bg-surface-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[14px] icon-fill">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.6</span>
+</div>
+</div>
+</div>
+<div class="p-5 flex flex-col grow">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">Modernist Architectural Vows</h3>
+<div class="flex items-center gap-1 text-on-surface-variant mb-4">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="font-body-sm text-body-sm">Jakarta Selatan</span>
+</div>
+<div class="mt-auto pt-4 border-t border-border-subtle flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>
+<span class="font-label-md text-label-md text-primary font-bold">Rp 400.000.000</span>
+</div>
+<button class="text-primary hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+<!-- Pagination -->
+<div class="mt-xl pt-8 border-t border-border-subtle flex justify-center items-center gap-2">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-primary text-on-primary font-label-md text-label-md">1</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">2</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">3</button>
+<span class="w-10 h-10 flex items-center justify-center text-on-surface-variant">...</span>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">7</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-tertiary-fixed dark:bg-tertiary-container mt-section-desktop full-width bottom-0">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-margin-mobile md:px-gutter py-xl max-w-container-max mx-auto gap-6 md:gap-0">
+<a class="font-headline-md text-headline-md text-primary dark:text-on-primary-container" href="#">
+                Ans Wedding
+            </a>
+<nav class="flex flex-wrap justify-center md:justify-end gap-6 md:gap-8">
+<a class="font-body-sm text-body-sm text-on-tertiary-fixed-variant hover:text-primary hover:underline decoration-primary transition-all" href="#">Layanan</a>
+<a class="font-body-sm text-body-sm text-on-tertiary-fixed-variant hover:text-primary hover:underline decoration-primary transition-all" href="#">Vendor</a>
+<a class="font-body-sm text-body-sm text-on-tertiary-fixed-variant hover:text-primary hover:underline decoration-primary transition-all" href="#">Tentang Kami</a>
+<a class="font-body-sm text-body-sm text-on-tertiary-fixed-variant hover:text-primary hover:underline decoration-primary transition-all" href="#">Bantuan</a>
+</nav>
+<p class="font-body-sm text-body-sm text-tertiary dark:text-on-tertiary-container text-center md:text-left md:hidden mt-4">
+                © 2024 Ans Wedding. Modern Romantic Luxury.
+            </p>
+</div>
+<!-- Desktop Copyright positioned logically in flow despite single flex container request in JSON, standard practice dictates it's somewhere visible -->
+<div class="hidden md:block w-full px-gutter pb-xl max-w-container-max mx-auto text-center md:text-left border-t border-tertiary-fixed-dim/20 pt-6 mt-4">
+<p class="font-body-sm text-body-sm text-tertiary dark:text-on-tertiary-container">
+                © 2024 Ans Wedding. Modern Romantic Luxury.
+            </p>
+</div>
+</footer>
+</body></html>

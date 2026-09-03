@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>Admin Dashboard - {{ config('app.name', 'Ans Wedding') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}"/>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+
+    <!-- Scripts -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="font-body-md text-body-md antialiased min-h-screen flex bg-[#fbf9f9]">
+
+    <!-- Sidebar -->
+    <aside class="w-[260px] bg-[#fbf9f9] border-r border-border-subtle flex flex-col fixed inset-y-0 left-0 z-20">
+        <!-- Brand / Profile Title -->
+        <div class="pt-10 px-8 mb-8">
+            <h1 class="font-display-lg text-[22px] font-bold text-[#470519] font-['Playfair_Display'] mb-1">Admin Utama</h1>
+            <p class="font-body-sm text-[13px] text-on-surface-variant">Super Admin</p>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex-1 overflow-y-auto px-6 flex flex-col gap-1.5">
+            <!-- Dashboard -->
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.dashboard') ? 'text-white' : '' }}">grid_view</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.dashboard') ? 'font-semibold' : 'font-medium' }}">Dashboard</span>
+            </a>
+            
+            <!-- Client -->
+            <a href="{{ route('admin.clients') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.clients*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.clients*') ? 'text-white' : '' }}">groups</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.clients*') ? 'font-semibold' : 'font-medium' }}">Laporan Klien</span>
+            </a>
+            
+            <!-- Direktori Vendor -->
+            <a href="{{ route('admin.vendors') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.vendors') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.vendors') ? 'text-white' : '' }}">store</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.vendors') ? 'font-semibold' : 'font-medium' }}">Direktori Vendor</span>
+            </a>
+            
+            <!-- Laporan Keuangan -->
+            <a href="{{ route('admin.finance') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.finance') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.finance') ? 'text-white' : '' }}">account_balance_wallet</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.finance') ? 'font-semibold' : 'font-medium' }}">Laporan Keuangan</span>
+            </a>
+            
+            <!-- Paket Pernikahan -->
+            <a href="{{ route('admin.packages') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.packages') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.packages') ? 'text-white' : '' }}">style</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.packages') ? 'font-semibold' : 'font-medium' }}">Paket Pernikahan</span>
+            </a>
+            
+            <!-- Pengaturan -->
+            <a href="{{ route('admin.settings.general') ?? '#' }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.settings.*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.settings.*') ? 'text-white' : '' }}">settings</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.settings.*') ? 'font-semibold' : 'font-medium' }}">Pengaturan</span>
+            </a>
+        </nav>
+
+        <!-- Bottom Actions -->
+        <div class="px-6 py-6 border-t border-border-subtle shrink-0 flex flex-col gap-5">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="flex items-center gap-3 font-label-md text-[13px] font-semibold text-[#544244] hover:text-[#93000A] transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 ml-[260px] flex flex-col min-h-screen">
+        
+        <!-- Top Navbar -->
+        <header class="h-[72px] bg-[#fbf9f9] border-b border-border-subtle flex items-center justify-between px-10 sticky top-0 z-10">
+            <!-- Left Actions (Search) -->
+            <div class="w-1/2 flex items-center">
+                <div class="relative w-full max-w-[320px]">
+                    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+                    <input type="text" placeholder="Cari client, vendor..." class="w-full pl-11 pr-4 py-2 rounded-full bg-surface-white border border-border-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px] transition-colors text-on-surface placeholder-on-surface-variant/70">
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="w-1/2 flex items-center justify-end gap-4">
+                <button class="text-on-surface hover:text-[#470519] transition-colors p-2 rounded-full hover:bg-surface-variant">
+                    <span class="material-symbols-outlined text-[22px]">notifications</span>
+                </button>
+                <button class="text-on-surface hover:text-[#470519] transition-colors p-2 rounded-full hover:bg-surface-variant">
+                    <span class="material-symbols-outlined text-[22px]">account_circle</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-10 flex flex-col bg-surface-white">
+            <div class="flex-1">
+                @yield('content')
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

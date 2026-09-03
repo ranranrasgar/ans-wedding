@@ -1,0 +1,113 @@
+import defaultTheme from 'tailwindcss/defaultTheme';
+import forms from '@tailwindcss/forms';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+    content: [
+        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        './storage/framework/views/*.php',
+        './resources/views/**/*.blade.php',
+    ],
+
+    theme: {
+        extend: {
+            colors: {
+                "primary": "#470519",
+                "on-tertiary-fixed": "#1c1c18",
+                "error": "#ba1a1a",
+                "tertiary-fixed": "#e6e2dc",
+                "tertiary-container": "#373632",
+                "secondary-fixed-dim": "#e0c295",
+                "background": "#fff8f8",
+                "on-primary-container": "#e58293",
+                "secondary-fixed": "#fddeaf",
+                "border-subtle": "#E9E0E1",
+                "primary-fixed": "#ffd9dd",
+                "inverse-on-surface": "#f8eeef",
+                "on-primary-fixed": "#3f0013",
+                "tertiary": "#22211d",
+                "text-variant": "#544244",
+                "outline": "#877274",
+                "primary-container": "#641c2d",
+                "on-secondary-fixed-variant": "#584320",
+                "inverse-surface": "#342f30",
+                "on-background": "#1f1b1c",
+                "surface": "#fff8f8",
+                "surface-variant": "#e9e0e1",
+                "secondary": "#715b35",
+                "outline-variant": "#d9c1c3",
+                "error-container": "#ffdad6",
+                "surface-bright": "#fff8f8",
+                "surface-tint": "#974354",
+                "surface-container-low": "#fbf1f2",
+                "on-surface": "#1f1b1c",
+                "surface-dim": "#e1d8d9",
+                "on-surface-variant": "#544244",
+                "on-error": "#ffffff",
+                "surface-container-highest": "#e9e0e1",
+                "on-primary": "#ffffff",
+                "surface-container-high": "#efe6e7",
+                "on-tertiary-container": "#a19f9a",
+                "on-tertiary": "#ffffff",
+                "on-error-container": "#93000a",
+                "primary-fixed-dim": "#ffb2bd",
+                "on-secondary-fixed": "#271900",
+                "on-primary-fixed-variant": "#792c3d",
+                "on-secondary": "#ffffff",
+                "secondary-container": "#fadbac",
+                "inverse-primary": "#ffb2bd",
+                "surface-container-lowest": "#ffffff",
+                "on-tertiary-fixed-variant": "#484743",
+                "surface-container": "#f5eced",
+                "on-secondary-container": "#765f39",
+                "tertiary-fixed-dim": "#c9c6c0",
+                "surface-white": "#FFFFFF"
+            },
+            borderRadius: {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            spacing: {
+                "gutter": "24px",
+                "sm": "8px",
+                "xl": "32px",
+                "margin-mobile": "20px",
+                "lg": "24px",
+                "section-mobile": "64px",
+                "container-max": "1280px",
+                "md": "16px",
+                "section-desktop": "100px",
+                "xs": "4px"
+            },
+            fontFamily: {
+                "label-md": ["Inter", "sans-serif"],
+                "title-caps": ["Inter", "sans-serif"],
+                "body-lg": ["Inter", "sans-serif"],
+                "body-md": ["Inter", "sans-serif"],
+                "label-sm": ["Inter", "sans-serif"],
+                "body-sm": ["Inter", "sans-serif"],
+                "display-lg-mobile": ["Playfair Display", "serif"],
+                "headline-lg": ["Playfair Display", "serif"],
+                "headline-md": ["Playfair Display", "serif"],
+                "display-lg": ["Playfair Display", "serif"],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+            },
+            fontSize: {
+                "label-md": ["14px", { lineHeight: "16px", fontWeight: "500" }],
+                "title-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.1em", fontWeight: "600" }],
+                "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }],
+                "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                "label-sm": ["12px", { lineHeight: "14px", fontWeight: "500" }],
+                "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                "display-lg-mobile": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "600" }],
+                "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }]
+            }
+        },
+    },
+
+    plugins: [forms],
+};

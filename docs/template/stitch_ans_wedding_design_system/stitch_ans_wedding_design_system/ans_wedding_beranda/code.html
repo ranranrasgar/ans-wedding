@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ans Wedding - Rencanakan Pernikahan Impianmu</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary": "#470519",
+                    "on-tertiary-fixed": "#1c1c18",
+                    "error": "#ba1a1a",
+                    "tertiary-fixed": "#e6e2dc",
+                    "tertiary-container": "#373632",
+                    "secondary-fixed-dim": "#e0c295",
+                    "background": "#fff8f8",
+                    "on-primary-container": "#e58293",
+                    "secondary-fixed": "#fddeaf",
+                    "border-subtle": "#E9E0E1",
+                    "primary-fixed": "#ffd9dd",
+                    "inverse-on-surface": "#f8eeef",
+                    "on-primary-fixed": "#3f0013",
+                    "tertiary": "#22211d",
+                    "text-variant": "#544244",
+                    "outline": "#877274",
+                    "primary-container": "#641c2d",
+                    "on-secondary-fixed-variant": "#584320",
+                    "inverse-surface": "#342f30",
+                    "on-background": "#1f1b1c",
+                    "surface": "#fff8f8",
+                    "surface-variant": "#e9e0e1",
+                    "secondary": "#715b35",
+                    "outline-variant": "#d9c1c3",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#fff8f8",
+                    "surface-tint": "#974354",
+                    "surface-container-low": "#fbf1f2",
+                    "on-surface": "#1f1b1c",
+                    "surface-dim": "#e1d8d9",
+                    "on-surface-variant": "#544244",
+                    "on-error": "#ffffff",
+                    "surface-container-highest": "#e9e0e1",
+                    "on-primary": "#ffffff",
+                    "surface-container-high": "#efe6e7",
+                    "on-tertiary-container": "#a19f9a",
+                    "on-tertiary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "primary-fixed-dim": "#ffb2bd",
+                    "on-secondary-fixed": "#271900",
+                    "on-primary-fixed-variant": "#792c3d",
+                    "on-secondary": "#ffffff",
+                    "secondary-container": "#fadbac",
+                    "inverse-primary": "#ffb2bd",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-fixed-variant": "#484743",
+                    "surface-container": "#f5eced",
+                    "on-secondary-container": "#765f39",
+                    "tertiary-fixed-dim": "#c9c6c0",
+                    "surface-white": "#FFFFFF"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "sm": "8px",
+                    "xl": "32px",
+                    "margin-mobile": "20px",
+                    "lg": "24px",
+                    "section-mobile": "64px",
+                    "container-max": "1280px",
+                    "md": "16px",
+                    "section-desktop": "100px",
+                    "xs": "4px"
+            },
+            "fontFamily": {
+                    "label-md": [
+                            "Inter"
+                    ],
+                    "title-caps": [
+                            "Inter"
+                    ],
+                    "body-lg": [
+                            "Inter"
+                    ],
+                    "body-md": [
+                            "Inter"
+                    ],
+                    "label-sm": [
+                            "Inter"
+                    ],
+                    "body-sm": [
+                            "Inter"
+                    ],
+                    "display-lg-mobile": [
+                            "Playfair Display"
+                    ],
+                    "headline-lg": [
+                            "Playfair Display"
+                    ],
+                    "headline-md": [
+                            "Playfair Display"
+                    ],
+                    "display-lg": [
+                            "Playfair Display"
+                    ]
+            },
+            "fontSize": {
+                    "label-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "16px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "title-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.1em",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-sm": [
+                            "12px",
+                            {
+                                    "lineHeight": "14px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "body-sm": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "display-lg-mobile": [
+                            "36px",
+                            {
+                                    "lineHeight": "44px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display-lg": [
+                            "48px",
+                            {
+                                    "lineHeight": "56px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #fff8f8; /* background */
+            color: #1f1b1c; /* on-background */
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            font-weight: 300;
+        }
+        .material-symbols-outlined.fill-icon {
+            font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md antialiased min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface border-b border-border-subtle sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-20">
+<div class="font-headline-md text-headline-md text-primary">Ans Wedding</div>
+<nav class="hidden md:flex gap-8">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Eksplorasi</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Paket Pernikahan</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Portofolio</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Inspirasi</a>
+</nav>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex items-center gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">favorite</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">chat</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary transition-colors">person</span>
+</div>
+<button class="bg-primary text-on-primary font-label-md text-label-md px-6 py-3 rounded-DEFAULT hover:bg-primary-container transition-colors hidden md:block">
+                    Mulai Merencanakan
+                </button>
+<button class="md:hidden text-on-surface">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</header>
+<main class="grow">
+<!-- Hero Section -->
+<section class="relative pt-section-desktop pb-section-desktop px-gutter max-w-container-max mx-auto flex flex-col lg:flex-row items-center gap-12">
+<div class="lg:w-1/2 flex flex-col gap-6 z-10">
+<h1 class="font-display-lg text-display-lg md:font-display-lg text-primary">
+                    Rencanakan Pernikahan Impianmu
+                </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+                    Temukan vendor terpercaya dan kelola perjalanan menuju hari spesialmu dengan keanggunan dan presisi.
+                </p>
+<div class="flex flex-col sm:flex-row gap-4 mt-4">
+<button class="bg-primary text-on-primary font-label-md text-label-md px-8 py-4 rounded-DEFAULT hover:bg-primary-container transition-colors text-center">
+                        Eksplorasi Paket
+                    </button>
+<button class="bg-transparent border border-secondary-fixed text-on-surface font-label-md text-label-md px-8 py-4 rounded-DEFAULT hover:bg-surface-variant transition-colors text-center">
+                        Bangun Pernikahanmu
+                    </button>
+</div>
+</div>
+<div class="lg:w-1/2 w-full relative">
+<div class="aspect-4/5 w-full rounded-xl overflow-hidden relative shadow-[0_4px_20px_rgba(31,27,28,0.06)]">
+<img class="w-full h-full object-cover" data-alt="A breathtakingly elegant wedding editorial photograph featuring a couple in sophisticated modern wedding attire. The scene is set in a luxurious, sunlit venue with towering floral arrangements. The lighting is soft and golden, creating a warm, romantic, and high-end aesthetic that perfectly aligns with a modern luxury wedding brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQ5Otkjc2F2xM1wEQd8PW2dLHnp4Lr8Kv0FxRI7LXfC8vrC9Rs1EPK9LPXapqJdn4QKJKGnnQZEWToAFu2H0LTNHD24iCtKhbuSdJdRj8u7JdVxTHLW9rPE2cNSIzgi8zcxbYSvibZZLGsJnLJcMLHRRjxLe6rTFiXhCS_xwSQizymiJ5PCBg4xwLSdIAc_MrXZgqz3ecy2zo8HJ2hC7OdYR7WVlgIr6BzzvlM5YoYRqODdrfwthXy8w"/>
+</div>
+<div class="absolute -bottom-6 -left-6 bg-surface-white p-6 rounded-lg shadow-[0_4px_20px_rgba(31,27,28,0.06)] max-w-xs border border-border-subtle hidden md:block">
+<div class="flex items-center gap-4 mb-2">
+<span class="material-symbols-outlined text-secondary fill-icon">verified</span>
+<span class="font-label-md text-label-md text-on-surface">Vendor Terkurasi</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hanya vendor terbaik untuk memastikan hari spesial Anda sempurna.</p>
+</div>
+</div>
+</section>
+<!-- Pilihan Untuk Hari Spesialmu -->
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
+<div class="text-center mb-16">
+<h2 class="font-headline-lg text-headline-lg text-primary mb-4">Pilihan Untuk Hari Spesialmu</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Kurasi paket pernikahan eksklusif kami, dirancang untuk menghadirkan momen tak terlupakan dengan sentuhan kemewahan modern.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Paket 1 -->
+<div class="bg-surface-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.06)] border border-border-subtle group">
+<div class="p-2">
+<div class="aspect-4/3 w-full rounded-[12px] overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A beautifully styled table setting for a luxury wedding reception. Features crisp white linens, delicate crystal glassware, and an opulent centerpiece of cream and blush roses. The lighting is bright and airy, highlighting the sophisticated and modern romantic luxury theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCms5UGpFT6QhzAqInYYFCh3QDkrbFZkgiAzk0LeCcATtM7mlx0FSjrbX9_29lmTu8rwGPGVHK84HofftE6MszVyNuqd5t6LtS6Sk4V69dtjX0G3eQlM7D-N3Xlstke7qa6rDoL25dz_1iakYOziCJIkQZWrS8KwnvLbkijjUJPZOy4wmJDnIsxoAvBn-1So8qqw3zz22khKfV_CxyNzGJPff3RbZTxQwM0nN6-d-LbIy_5_h8UMM6aIg"/>
+<div class="absolute top-4 right-4 bg-secondary-fixed/90 backdrop-blur-sm px-3 py-1 rounded-full font-label-sm text-label-sm text-on-secondary-fixed">Premium</div>
+</div>
+</div>
+<div class="p-6">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Intimate Elegance</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">Sempurna untuk perayaan intim dengan detail yang dikurasi secara khusus untuk 100 tamu undangan.</p>
+<button class="text-primary font-label-md text-label-md border-b border-primary pb-1 hover:text-primary-container transition-colors w-fit">Lihat Detail</button>
+</div>
+</div>
+<!-- Paket 2 -->
+<div class="bg-surface-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.06)] border border-border-subtle group">
+<div class="p-2">
+<div class="aspect-4/3 w-full rounded-[12px] overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A sweeping view of a grand wedding venue decorated with cascading white orchids and soft drapery. The ambiance is elegant and sophisticated, capturing a modern luxury wedding setting bathed in soft, natural light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkRI1ZT7RZUnTemGw8IychDrpsYThylujTfaN3-lu5E_Yp-TBp6GIl7vAVQ6bYqFiS03t_KknnJktLCR7IVf58et4kP7FWhtFhrN9QkD5LBgCJWvXGLSei_GsJZuJXi43q9irDvoiSweyJQVi5hGSp8o45yUwBXQX29f_wx_w_Q_E2EtXSIsFUi37bYmEFQMngdlHOiUeqIcQ5TwFgUWUMZ72YJx8kFrHCgv0paIB3Zffjqu1Q0_eIOw"/>
+</div>
+</div>
+<div class="p-6">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Grand Romance</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">Kemegahan tanpa batas untuk hari bersejarah Anda, dirancang untuk hingga 500 tamu undangan dengan pelayanan paripurna.</p>
+<button class="text-primary font-label-md text-label-md border-b border-primary pb-1 hover:text-primary-container transition-colors w-fit">Lihat Detail</button>
+</div>
+</div>
+<!-- Paket 3 -->
+<div class="bg-surface-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.06)] border border-border-subtle group">
+<div class="p-2">
+<div class="aspect-4/3 w-full rounded-[12px] overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A serene outdoor wedding ceremony setup under a modern, minimalist arch adorned with delicate greenery and cream-colored blooms. The setting sun provides a warm, golden hour glow, perfectly encapsulating a sophisticated and timeless aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBq25TBZhqVi3Nbzl21JIS1z6ehvXpqQbaRq_hBUgArxOG753t02kjBSMPk3PgWgS9UAGJLWXsgJjNOLKKUMJLVlINrhSpd4YV9ZJD0Ukzf5_yhLyQCefyywSpSChzlRpa9UVnA7N3wUnNmVm_CnzdWaZqKAdTvRTYWo6NYseN3378RIFEEfHvEYeFtQCas4FEKDTLqYM_KUusizsIADO96E8CNL51MVMeFTG4ybFcxqHjs2lj0JU6sFw"/>
+</div>
+</div>
+<div class="p-6">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Garden Serenity</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-4">Harmoni alam dan kemewahan dalam perayaan luar ruang yang memukau untuk 300 tamu undangan.</p>
+<button class="text-primary font-label-md text-label-md border-b border-primary pb-1 hover:text-primary-container transition-colors w-fit">Lihat Detail</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Call to Action -->
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto text-center">
+<div class="bg-surface-container-high py-24 px-8 rounded-2xl flex flex-col items-center max-w-4xl mx-auto">
+<h2 class="font-display-lg text-display-lg text-primary mb-6">Selamanya dimulai dengan sebuah rencana.</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-10 max-w-2xl">Mari wujudkan visi pernikahan Anda menjadi kenyataan yang tak terlupakan bersama kami.</p>
+<button class="bg-primary text-on-primary font-label-md text-label-md px-10 py-5 rounded-DEFAULT hover:bg-primary-container transition-colors text-lg">
+                    Mulai Merencanakan
+                </button>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-tertiary-fixed mt-section-desktop">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-gutter py-xl max-w-container-max mx-auto gap-8 md:gap-0">
+<div class="font-headline-md text-headline-md text-primary">Ans Wedding</div>
+<nav class="flex flex-wrap justify-center gap-6">
+<a class="text-on-tertiary-fixed-variant hover:text-primary transition-all font-body-sm text-body-sm hover:underline decoration-primary" href="#">Layanan</a>
+<a class="text-on-tertiary-fixed-variant hover:text-primary transition-all font-body-sm text-body-sm hover:underline decoration-primary" href="#">Vendor</a>
+<a class="text-on-tertiary-fixed-variant hover:text-primary transition-all font-body-sm text-body-sm hover:underline decoration-primary" href="#">Tentang Kami</a>
+<a class="text-on-tertiary-fixed-variant hover:text-primary transition-all font-body-sm text-body-sm hover:underline decoration-primary" href="#">Bantuan</a>
+</nav>
+<div class="text-tertiary font-body-sm text-body-sm text-center md:text-right">
+                © 2024 Ans Wedding. Modern Romantic Luxury.
+            </div>
+</div>
+</footer>
+</body></html>
