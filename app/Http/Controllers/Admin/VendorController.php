@@ -79,10 +79,41 @@ class VendorController extends Controller
 
     public function show(string $id)
     {
-        $vendor = Vendor::with(['user', 'services.category', 'packages.category'])->findOrFail($id);
+        $vendor = Vendor::with([
+            'user',
+            'services' => fn ($q) => $q->with([
+                'category',
+                'media' => fn ($m) => $m->orderBy('sort_order'),
+            ])
+                ->withAvg(['reviews' => fn ($r) => $r->where('status', 'published')], 'rating')
+                ->withCount(['reviews' => fn ($r) => $r->where('status', 'published')])
+                ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+                ->orderBy('price'),
+            'packages' => fn ($q) => $q->with(['category', 'items.service'])
+                ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+                ->orderBy('base_price'),
+            'portfolios' => fn ($q) => $q->with('media')
+                ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+                ->latest(),
+        ])->findOrFail($id);
+
+        $publishedReviews = Review::where('vendor_id', $vendor->id)->where('status', 'published');
+        $publishedCount = (clone $publishedReviews)->count();
+        $reviewAverage = $publishedCount > 0
+            ? round((float) (clone $publishedReviews)->avg('rating'), 1)
+            : (float) $vendor->average_rating;
+
+        $reviews = Review::with(['user', 'service', 'package'])
+            ->where('vendor_id', $vendor->id)
+            ->latest()
+            ->limit(12)
+            ->get();
 
         return view('admin.vendor.show', [
             'vendor' => $vendor,
+            'reviews' => $reviews,
+            'reviewCount' => $publishedCount ?: (int) $vendor->total_reviews,
+            'reviewAverage' => $reviewAverage,
             'bookings' => Booking::with(['vendor', 'weddingProfile'])->where('vendor_id', $vendor->id)->latest()->limit(10)->get(),
             'verification' => self::VERIFICATION,
             'statuses' => self::STATUS,

@@ -6,9 +6,12 @@ use App\Models\Booking;
 use App\Models\Category;
 use App\Models\Package;
 use App\Models\PackageItem;
+use App\Models\Portfolio;
+use App\Models\PortfolioMedia;
 use App\Models\Review;
 use App\Models\Role;
 use App\Models\Service;
+use App\Models\ServiceMedia;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\WeddingProfile;
@@ -220,5 +223,172 @@ class AdminVendorManagementTest extends TestCase
         $this->assertGreaterThanOrEqual(500, $logoW);
         $this->assertSame(1600, $coverW);
         $this->assertSame(1067, $coverH);
+    }
+
+    public function test_admin_vendor_detail_displays_public_profile_products_thumbnails_portfolios_and_reviews(): void
+    {
+        $catering = Category::create(['name' => 'Catering', 'slug' => 'catering', 'sort_order' => 1]);
+        $paketCat = Category::create(['name' => 'Paket Lengkap', 'slug' => 'paket-lengkap', 'sort_order' => 2]);
+
+        $vendor = Vendor::factory()->create([
+            'name' => 'Galeri Rasa Catering',
+            'city' => 'Bandung',
+            'province' => 'Jawa Barat',
+            'address' => 'Jl. Riau No. 45 Bandung',
+            'website_url' => 'https://galerirasa.example.com',
+            'description' => 'Spesialis katering pernikahan premium dengan cita rasa autentik.',
+            'logo_url' => 'https://answedding.com/media/vendors/logos/galeri-logo.png',
+            'cover_url' => 'https://answedding.com/media/vendors/covers/galeri-cover.jpg',
+            'verification_status' => 'verified',
+            'status' => 'active',
+        ]);
+
+        $activeService = Service::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $catering->id,
+            'name' => 'Buffet Nusantara 500 Pax',
+            'price' => 28_000_000,
+            'price_type' => 'starting_from',
+            'unit' => 'event',
+            'status' => 'active',
+        ]);
+        ServiceMedia::create([
+            'service_id' => $activeService->id,
+            'media_type' => 'image',
+            'url' => 'https://answedding.com/media/services/buffet-1.jpg',
+            'sort_order' => 1,
+        ]);
+        ServiceMedia::create([
+            'service_id' => $activeService->id,
+            'media_type' => 'image',
+            'url' => 'https://answedding.com/media/services/buffet-2.jpg',
+            'sort_order' => 2,
+        ]);
+
+        Service::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $catering->id,
+            'name' => 'Stall Zuppa Soup',
+            'price' => 4_500_000,
+            'status' => 'inactive',
+        ]);
+
+        $package = Package::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $paketCat->id,
+            'name' => 'Paket Resepsi Royal',
+            'base_price' => 55_000_000,
+            'cover_url' => 'https://answedding.com/media/packages/royal-cover.jpg',
+            'status' => 'active',
+        ]);
+        $packageOnlyService = Service::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $catering->id,
+            'name' => 'Gubukan Es Puter Spesial',
+            'price' => 2_500_000,
+            'status' => 'active',
+        ]);
+        PackageItem::create([
+            'package_id' => $package->id,
+            'service_id' => $packageOnlyService->id,
+            'quantity' => 2,
+            'notes' => 'Termasuk pelengkap prasmanan',
+        ]);
+
+        $portfolio = Portfolio::create([
+            'vendor_id' => $vendor->id,
+            'title' => 'Resepsi Adat Sunda Gedung Putih',
+            'slug' => 'resepsi-adat-sunda-gedung-putih',
+            'couple_name' => 'Rafi & Nisa',
+            'location' => 'Bandung',
+            'cover_url' => 'https://answedding.com/media/portfolios/rafi-nisa.jpg',
+            'status' => 'active',
+        ]);
+        PortfolioMedia::create([
+            'portfolio_id' => $portfolio->id,
+            'media_type' => 'image',
+            'url' => 'https://answedding.com/media/portfolios/rafi-nisa-1.jpg',
+            'sort_order' => 1,
+        ]);
+        PortfolioMedia::create([
+            'portfolio_id' => $portfolio->id,
+            'media_type' => 'image',
+            'url' => 'https://answedding.com/media/portfolios/rafi-nisa-2.jpg',
+            'sort_order' => 2,
+        ]);
+
+        $customer = User::factory()->create(['full_name' => 'Nisa Kartika']);
+        $profile = WeddingProfile::create([
+            'user_id' => $customer->id,
+            'bride_name' => 'Nisa',
+            'groom_name' => 'Rafi',
+            'wedding_date' => now()->subDays(10)->toDateString(),
+        ]);
+        $booking = Booking::create([
+            'booking_number' => Booking::generateNumber(),
+            'user_id' => $customer->id,
+            'vendor_id' => $vendor->id,
+            'wedding_profile_id' => $profile->id,
+            'wedding_date' => $profile->wedding_date,
+            'subtotal' => 28_000_000,
+            'total_amount' => 28_000_000,
+            'dp_amount' => 8_400_000,
+            'paid_amount' => 28_000_000,
+            'remaining_amount' => 0,
+            'status' => 'completed',
+            'payment_status' => 'paid',
+        ]);
+        Review::create([
+            'user_id' => $customer->id,
+            'booking_id' => $booking->id,
+            'vendor_id' => $vendor->id,
+            'service_id' => $activeService->id,
+            'rating' => 5,
+            'comment' => 'Hidangan sangat lezat dan penyajian tepat waktu.',
+            'is_verified' => true,
+            'status' => 'published',
+        ]);
+
+        $this->actingAs($this->admin)->get('/admin/vendors/' . $vendor->id)
+            ->assertOk()
+            ->assertSee('https://answedding.com/media/vendors/logos/galeri-logo.png', false)
+            ->assertSee('https://answedding.com/media/vendors/covers/galeri-cover.jpg', false)
+            ->assertSee('Jl. Riau No. 45 Bandung')
+            ->assertSee('https://galerirasa.example.com', false)
+            ->assertSee('Buffet Nusantara 500 Pax')
+            ->assertSee('Stall Zuppa Soup')
+            ->assertSee('https://answedding.com/media/services/buffet-1.jpg', false)
+            ->assertSee('https://answedding.com/media/services/buffet-2.jpg', false)
+            ->assertSee('Paket Resepsi Royal')
+            ->assertSee('https://answedding.com/media/packages/royal-cover.jpg', false)
+            ->assertSee('2x Gubukan Es Puter Spesial')
+            ->assertSee('Rafi &amp; Nisa', false)
+            ->assertSee('https://answedding.com/media/portfolios/rafi-nisa.jpg', false)
+            ->assertSee('2 foto')
+            ->assertSee('Hidangan sangat lezat dan penyajian tepat waktu.')
+            ->assertSee('Nisa Kartika');
+    }
+
+    public function test_admin_vendor_detail_shows_clean_empty_states_like_public_page(): void
+    {
+        $vendor = Vendor::factory()->create([
+            'name' => 'Toong72 photography',
+            'city' => 'bandung',
+            'province' => 'jawa barat',
+            'description' => 'KERJA IKHLAS UTAMAKAN SILATURAHIM',
+            'logo_url' => null,
+            'cover_url' => null,
+            'verification_status' => 'verified',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($this->admin)->get('/admin/vendors/' . $vendor->id)
+            ->assertOk()
+            ->assertSee('Toong72 photography')
+            ->assertSee('KERJA IKHLAS UTAMAKAN SILATURAHIM')
+            ->assertSee('Belum ada layanan aktif.')
+            ->assertSee('Belum ada paket pernikahan.')
+            ->assertSee('Belum ada portofolio.')
+            ->assertSee('Belum ada ulasan.');
     }
 }
