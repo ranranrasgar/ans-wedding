@@ -40,15 +40,15 @@
             </a>
             
             <!-- Direktori Vendor -->
-            <a href="{{ route('admin.vendors') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.vendors') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
-                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.vendors') ? 'text-white' : '' }}">store</span>
-                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.vendors') ? 'font-semibold' : 'font-medium' }}">Direktori Vendor</span>
+            <a href="{{ route('admin.vendors') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.vendors*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.vendors*') ? 'text-white' : '' }}">store</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.vendors*') ? 'font-semibold' : 'font-medium' }}">Direktori Vendor</span>
             </a>
             
             <!-- Laporan Keuangan -->
-            <a href="{{ route('admin.finance') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.finance') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
-                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.finance') ? 'text-white' : '' }}">account_balance_wallet</span>
-                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.finance') ? 'font-semibold' : 'font-medium' }}">Laporan Keuangan</span>
+            <a href="{{ route('admin.finance') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.finance', 'admin.bookings*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.finance', 'admin.bookings*') ? 'text-white' : '' }}">account_balance_wallet</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.finance', 'admin.bookings*') ? 'font-semibold' : 'font-medium' }}">Laporan Keuangan</span>
             </a>
             
             <!-- Paket Pernikahan -->
@@ -57,6 +57,12 @@
                 <span class="font-label-md text-[13px] {{ request()->routeIs('admin.packages') ? 'font-semibold' : 'font-medium' }}">Paket Pernikahan</span>
             </a>
             
+            <!-- Kategori -->
+            <a href="{{ route('admin.categories') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.categories*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.categories*') ? 'text-white' : '' }}">category</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.categories*') ? 'font-semibold' : 'font-medium' }}">Kategori</span>
+            </a>
+
             <!-- Pengaturan -->
             <a href="{{ route('admin.settings.general') ?? '#' }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.settings.*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
                 <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.settings.*') ? 'text-white' : '' }}">settings</span>

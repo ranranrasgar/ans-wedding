@@ -6,6 +6,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Mitra;
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
@@ -88,33 +89,24 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::redirect('/admin', '/admin/dashboard');
 
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
+    Route::get('/admin/dashboard', [Admin\DashboardController::class, 'index'])->name('admin.dashboard');
 
-    Route::get('/admin/clients', function () {
-        return view('admin.client.index');
-    })->name('admin.clients');
+    Route::get('/admin/clients', [Admin\ClientController::class, 'index'])->name('admin.clients');
+    Route::get('/admin/clients/{id}', [Admin\ClientController::class, 'show'])->name('admin.clients.show');
 
-    Route::get('/admin/clients/create', function () {
-        return view('admin.client.edit');
-    })->name('admin.clients.create');
+    Route::get('/admin/vendors', [Admin\VendorController::class, 'index'])->name('admin.vendors');
+    Route::get('/admin/vendors/{id}', [Admin\VendorController::class, 'show'])->name('admin.vendors.show');
+    Route::post('/admin/vendors/{id}/verification', [Admin\VendorController::class, 'updateVerification'])->name('admin.vendors.verification');
+    Route::post('/admin/vendors/{id}/status', [Admin\VendorController::class, 'updateStatus'])->name('admin.vendors.status');
 
-    Route::get('/admin/clients/{id}', function ($id) {
-        return view('admin.client.show');
-    })->name('admin.clients.show');
+    Route::get('/admin/finance', [Admin\FinanceController::class, 'index'])->name('admin.finance');
+    Route::get('/admin/bookings/{number}', [Admin\FinanceController::class, 'show'])->name('admin.bookings.show');
 
-    Route::get('/admin/clients/{id}/edit', function ($id) {
-        return view('admin.client.edit');
-    })->name('admin.clients.edit');
-
-    Route::get('/admin/vendors', function () {
-        return view('admin.vendor.index');
-    })->name('admin.vendors');
-
-    Route::get('/admin/finance', function () {
-        return view('admin.finance.index');
-    })->name('admin.finance');
+    Route::get('/admin/categories', [Admin\CategoryController::class, 'index'])->name('admin.categories');
+    Route::get('/admin/categories/create', [Admin\CategoryController::class, 'create'])->name('admin.categories.create');
+    Route::post('/admin/categories', [Admin\CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::get('/admin/categories/{id}/edit', [Admin\CategoryController::class, 'edit'])->name('admin.categories.edit');
+    Route::put('/admin/categories/{id}', [Admin\CategoryController::class, 'update'])->name('admin.categories.update');
 
     Route::get('/admin/packages', function () {
         return view('admin.package.index');
