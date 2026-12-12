@@ -41,6 +41,8 @@
 
             <p class="font-body-sm text-sm text-on-surface-variant mb-6">Daftarkan akun pengelola dan profil usaha pernikahan Anda untuk langsung mengakses Portal Mitra.</p>
 
+            @include('auth._google-button', ['mode' => 'vendor', 'label' => 'Daftar Vendor dengan Google (Gmail)', 'divider' => 'atau daftar dengan formulir'])
+
             <form method="POST" action="{{ route('vendor.register.store') }}" class="space-y-4">
                 @csrf
 

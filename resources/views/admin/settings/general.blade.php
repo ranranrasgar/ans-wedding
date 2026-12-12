@@ -60,6 +60,44 @@
             <span><strong>Gratis otomatis untuk Klien Booking:</strong> Klien yang sudah membayar DP/lunas pesanan vendor otomatis berhak mengaktifkan subdomain tanpa membayar biaya add-on lagi.</span>
         </label>
     </div>
+
+    <div class="pt-4 border-t border-border-subtle space-y-4">
+        <input type="hidden" name="google_settings_present" value="1">
+        <div>
+            <h3 class="font-['Playfair_Display'] text-[18px] font-bold text-[#470519]">Login &amp; Daftar lewat Google (Gmail)</h3>
+            <p class="text-[12px] text-on-surface-variant mt-0.5">
+                Buat kredensial <strong>OAuth 2.0 Client ID (Web application)</strong> di Google Cloud Console lalu masukkan Redirect URI:
+                <code class="px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[11px] font-mono select-all">{{ $googleCallbackUrl ?? route('auth.google.callback') }}</code>
+            </p>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-[13px] text-on-surface cursor-pointer">
+            <input type="checkbox" name="google_login_enabled" value="1" @checked(old('google_login_enabled', $settings['google_login_enabled'] ?? '1') === '1') class="rounded border-border-subtle text-primary">
+            <span>Aktifkan tombol Login &amp; Daftar dengan akun Google (Gmail)</span>
+        </label>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="google_client_id" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">Google Client ID</label>
+                <input id="google_client_id" type="text" name="google_client_id" value="{{ old('google_client_id', $settings['google_client_id'] ?? '') }}" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="{{ $input }}">
+                @error('google_client_id')<p class="text-error text-[12px] mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="google_client_secret" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">Google Client Secret</label>
+                <input id="google_client_secret" type="password" name="google_client_secret" value="" autocomplete="new-password"
+                       placeholder="{{ ($hasGoogleSecret ?? false) ? 'Tersimpan terenkripsi (kosongkan bila tidak diganti)' : 'GOCSPX-...' }}"
+                       class="{{ $input }}">
+                @error('google_client_secret')<p class="text-error text-[12px] mt-1">{{ $message }}</p>@enderror
+                @if($hasGoogleSecret ?? false)
+                    <label class="inline-flex items-center gap-2 text-[12px] text-rose-700 mt-1.5 cursor-pointer">
+                        <input type="checkbox" name="clear_google_secret" value="1" class="rounded border-border-subtle text-rose-600">
+                        <span>Hapus Google Client Secret tersimpan</span>
+                    </label>
+                @endif
+            </div>
+        </div>
+    </div>
+
     <div class="flex justify-end">
         <button class="px-5 py-2.5 bg-[#470519] text-white rounded-md font-label-md text-[13px] font-semibold hover:bg-[#6F1D33] transition-colors shadow-sm">Simpan Perubahan</button>
     </div>

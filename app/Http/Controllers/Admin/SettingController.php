@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\InvitationAccess;
+use App\Support\GoogleOAuth;
 use App\Support\ImageUploader;
 use App\Support\SiteContent;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ class SettingController extends Controller
         return view('admin.settings.general', [
             'settings' => Setting::allValues(),
             'billingModes' => InvitationAccess::BILLING_MODES,
+            'hasGoogleSecret' => GoogleOAuth::hasStoredSecret(),
+            'googleCallbackUrl' => GoogleOAuth::callbackUrl(),
         ]);
     }
 
@@ -33,6 +36,10 @@ class SettingController extends Controller
             'invitation_billing_mode' => ['nullable', Rule::in(array_keys(InvitationAccess::BILLING_MODES))],
             'invitation_price' => ['nullable', 'integer', 'min:0', 'max:100000000'],
             'invitation_free_for_booking_client' => ['nullable', 'boolean'],
+            'google_login_enabled' => ['nullable', 'boolean'],
+            'google_client_id' => ['nullable', 'string', 'max:255'],
+            'google_client_secret' => ['nullable', 'string', 'max:500'],
+            'clear_google_secret' => ['nullable', 'boolean'],
         ]);
 
         if (($data['platform_commission_percent'] ?? null) !== null && $data['platform_commission_percent'] !== '') {
@@ -47,6 +54,22 @@ class SettingController extends Controller
             $data['invitation_price'] = (string) ((int) ($data['invitation_price'] ?? 149000));
             $data['invitation_free_for_booking_client'] = $request->boolean('invitation_free_for_booking_client') ? '1' : '0';
         }
+
+        if ($request->exists('google_settings_present')) {
+            $data['google_login_enabled'] = $request->boolean('google_login_enabled') ? '1' : '0';
+            $data['google_client_id'] = ! empty($data['google_client_id']) ? trim((string) $data['google_client_id']) : null;
+
+            if ($request->boolean('clear_google_secret')) {
+                $data['google_client_secret'] = null;
+            } elseif (! empty($data['google_client_secret'])) {
+                $data['google_client_secret'] = GoogleOAuth::encryptSecret((string) $data['google_client_secret']);
+            } else {
+                unset($data['google_client_secret']);
+            }
+        } else {
+            unset($data['google_login_enabled'], $data['google_client_id'], $data['google_client_secret']);
+        }
+        unset($data['clear_google_secret']);
 
         Setting::put($data);
 

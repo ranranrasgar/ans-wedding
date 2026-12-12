@@ -46,6 +46,8 @@
             </div>
             @endif
 
+            @include('auth._google-button', ['mode' => 'customer', 'label' => 'Daftar Cepat dengan Google (Gmail)', 'divider' => 'atau isi formulir pendaftaran'])
+
             <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-5">
                 @csrf
 

@@ -17,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['email', 'phone', 'password', 'full_name', 'avatar_url', 'gender', 'date_of_birth', 'status', 'email_verified_at', 'phone_verified_at', 'last_login_at'])]
+#[Fillable(['email', 'google_id', 'phone', 'password', 'full_name', 'avatar_url', 'gender', 'date_of_birth', 'status', 'email_verified_at', 'phone_verified_at', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

@@ -43,6 +43,8 @@
             </div>
             @endif
 
+            @include('auth._google-button', ['mode' => 'login', 'label' => 'Masuk dengan Google (Gmail)', 'divider' => 'atau masuk dengan email'])
+
             <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-5">
                 @csrf
 

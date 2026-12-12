@@ -19,6 +19,9 @@ class Setting extends Model
         'invitation_billing_mode' => 'client_only',
         'invitation_price' => '149000',
         'invitation_free_for_booking_client' => '1',
+        'google_login_enabled' => '1',
+        'google_client_id' => null,
+        'google_client_secret' => null,
     ];
 
     protected $primaryKey = 'key';
