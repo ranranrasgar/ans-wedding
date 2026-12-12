@@ -28,6 +28,12 @@ class Booking extends Model
         'paid' => 'Lunas',
     ];
 
+    /** Perubahan status yang boleh dilakukan vendor: status sekarang => status tujuan. */
+    public const VENDOR_TRANSITIONS = [
+        'confirmed' => ['in_preparation'],
+        'in_preparation' => ['completed'],
+    ];
+
     protected $guarded = [];
 
     protected function casts(): array

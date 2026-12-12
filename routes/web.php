@@ -5,6 +5,7 @@ use App\Http\Controllers\BuildWeddingController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Mitra;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout/selesai', [CheckoutController::class, 'success']);
     Route::get('/booking/{number}', [BookingController::class, 'show']);
     Route::post('/booking/{number}/bayar', [BookingController::class, 'pay']);
+});
+
+// Portal vendor (mitra)
+Route::middleware('auth')->prefix('mitra')->group(function () {
+    Route::get('/daftar', [Mitra\RegistrationController::class, 'create']);
+    Route::post('/daftar', [Mitra\RegistrationController::class, 'store']);
+
+    Route::middleware('vendor')->group(function () {
+        Route::get('/', [Mitra\DashboardController::class, 'index'])->name('mitra.dashboard');
+        Route::get('/booking/{number}', [Mitra\BookingController::class, 'show']);
+        Route::post('/booking/{number}/status', [Mitra\BookingController::class, 'updateStatus']);
+        Route::resource('layanan', Mitra\ServiceController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update'])
+            ->parameters(['layanan' => 'id']);
+        Route::get('/ketersediaan', [Mitra\AvailabilityController::class, 'index']);
+        Route::post('/ketersediaan', [Mitra\AvailabilityController::class, 'store']);
+        Route::delete('/ketersediaan/{id}', [Mitra\AvailabilityController::class, 'destroy']);
+    });
 });
 
 // Dipanggil server Midtrans (tanpa CSRF, diverifikasi lewat signature_key).

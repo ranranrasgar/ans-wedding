@@ -28,7 +28,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $home = $request->user()->hasRole('admin') ? 'admin.dashboard' : 'dashboard';
+        $home = match (true) {
+            $request->user()->hasRole('admin') => 'admin.dashboard',
+            $request->user()->hasRole('vendor') => 'mitra.dashboard',
+            default => 'dashboard',
+        };
 
         return redirect()->intended(route($home, absolute: false));
     }
