@@ -7,17 +7,17 @@
 </div>
 
 <!-- Statistik -->
-<div class="grid grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5 mb-8">
     @foreach([
         ['groups', 'Total Klien', number_format($stats['klien'], 0, ',', '.')],
         ['store', 'Vendor Aktif', number_format($stats['vendor_aktif'], 0, ',', '.')],
         ['account_balance_wallet', 'Dana Masuk', 'Rp ' . number_format($stats['dana_masuk'], 0, ',', '.')],
         ['event_available', 'Booking Berjalan', number_format($stats['booking_aktif'], 0, ',', '.')],
     ] as [$icon, $label, $value])
-    <div class="bg-surface-white border border-border-subtle rounded-2xl p-6">
+    <div class="bg-surface-white border border-border-subtle rounded-2xl p-4 sm:p-6 min-w-0">
         <span class="material-symbols-outlined text-[#6F1D33] mb-3">{{ $icon }}</span>
         <p class="text-[12px] text-on-surface-variant mb-1">{{ $label }}</p>
-        <h3 class="text-[22px] font-bold text-on-surface whitespace-nowrap">{{ $value }}</h3>
+        <h3 class="text-[17px] sm:text-[22px] font-bold text-on-surface break-words">{{ $value }}</h3>
     </div>
     @endforeach
 </div>

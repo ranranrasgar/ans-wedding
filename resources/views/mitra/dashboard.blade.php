@@ -15,7 +15,7 @@
         ] as [$label, $value])
         <div class="bg-surface-white border border-border-subtle rounded-[16px] p-5">
             <p class="font-body-sm text-body-sm text-on-surface-variant mb-1">{{ $label }}</p>
-            <p class="font-headline-md text-headline-md text-primary whitespace-nowrap">{{ $value }}</p>
+            <p class="font-headline-md text-[18px] sm:text-headline-md text-primary break-words">{{ $value }}</p>
         </div>
         @endforeach
     </div>
