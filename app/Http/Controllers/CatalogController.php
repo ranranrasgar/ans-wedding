@@ -6,7 +6,10 @@ use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\Package;
 use App\Models\Service;
+use App\Models\Review;
 use App\Models\Vendor;
+use App\Models\VendorAvailability;
+use Illuminate\Support\Carbon;
 
 class CatalogController extends Controller
 {
@@ -88,11 +91,62 @@ class CatalogController extends Controller
 
     public function packageDetail($slug)
     {
-        $package = Package::with(['vendor', 'category', 'items.service.media'])
+        $package = Package::with(['vendor', 'category', 'items.service.media', 'items.service.category'])
             ->where('slug', $slug)
             ->firstOrFail();
 
-        return view('paket.detail', compact('package'));
+        $published = Review::where('package_id', $package->id)->where('status', 'published');
+        $reviews = (clone $published)->with('user')->latest()->limit(10)->get();
+
+        // Kategori layanan yang tercakup dalam paket, untuk "Sorotan Pengalaman".
+        $highlights = $package->items->pluck('service.category.name')->filter()->unique()->values();
+
+        return view('paket.detail', [
+            'package' => $package,
+            'reviews' => $reviews,
+            // Angka dari ulasan yang benar-benar ada, bukan kolom cache di tabel packages.
+            'reviewCount' => (clone $published)->count(),
+            'reviewAverage' => (float) (clone $published)->avg('rating'),
+            'highlights' => $highlights,
+            'whatsappUrl' => $this->whatsappUrl($package),
+        ]);
+    }
+
+    /** Cek apakah vendor paket masih menerima booking pada tanggal tertentu. */
+    public function packageAvailability(Request $request, string $slug)
+    {
+        $package = Package::where('slug', $slug)->firstOrFail();
+        $data = $request->validate(['tanggal' => ['required', 'date', 'after:today']]);
+
+        $taken = VendorAvailability::where('vendor_id', $package->vendor_id)
+            ->whereDate('date', $data['tanggal'])
+            ->whereIn('status', ['booked', 'blocked'])
+            ->exists();
+
+        $label = Carbon::parse($data['tanggal'])->translatedFormat('d F Y');
+
+        return response()->json([
+            'available' => ! $taken,
+            'message' => $taken
+                ? "Maaf, vendor tidak tersedia pada {$label}. Silakan pilih tanggal lain."
+                : "Tanggal {$label} masih tersedia.",
+        ]);
+    }
+
+    /** Tautan WhatsApp vendor (nomor lokal 08… diubah ke 628…), atau null bila tidak ada nomor. */
+    private function whatsappUrl(Package $package): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $package->vendor?->phone);
+        if ($digits === '') {
+            return null;
+        }
+        if (str_starts_with($digits, '0')) {
+            $digits = '62' . substr($digits, 1);
+        }
+
+        $text = 'Halo ' . $package->vendor->name . ', saya tertarik dengan paket "' . $package->name . '" di Ans Wedding.';
+
+        return 'https://wa.me/' . $digits . '?text=' . rawurlencode($text);
     }
 
     public function vendors(Request $request)

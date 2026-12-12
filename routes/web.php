@@ -28,6 +28,7 @@ Route::delete('/paket/custom/{slug}', [BuildWeddingController::class, 'remove'])
 
 // Place detail route after custom routes to avoid conflict with "custom"
 Route::get('/paket/{slug}', [CatalogController::class, 'packageDetail']);
+Route::get('/paket/{slug}/ketersediaan', [CatalogController::class, 'packageAvailability']);
 
 Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'show']);
@@ -35,6 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout/selesai', [CheckoutController::class, 'success']);
     Route::get('/booking/{number}', [BookingController::class, 'show']);
     Route::post('/booking/{number}/bayar', [BookingController::class, 'pay']);
+    Route::post('/booking/{number}/ulasan', [BookingController::class, 'review']);
 });
 
 // Portal vendor (mitra)

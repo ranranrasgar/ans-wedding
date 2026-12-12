@@ -21,6 +21,9 @@
     @if(session('error'))
     <div class="mb-lg rounded-[12px] border border-error bg-error-container/30 px-md py-sm font-body-sm text-body-sm text-error">{{ session('error') }}</div>
     @endif
+    @if(session('status'))
+    <div class="mb-lg rounded-[12px] bg-surface-container-low px-md py-sm font-body-sm text-body-sm text-on-surface">{{ session('status') }}</div>
+    @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
         <div class="lg:col-span-8 space-y-xl">
@@ -65,6 +68,31 @@
                     @endforeach
                 </ol>
             </section>
+
+            @if($booking->review)
+            <section class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg">
+                <h2 class="font-headline-md text-headline-md text-primary mb-sm">Ulasan Anda</h2>
+                <p class="text-secondary mb-1">{{ str_repeat('★', $booking->review->rating) }}{{ str_repeat('☆', 5 - $booking->review->rating) }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface">{{ $booking->review->comment }}</p>
+            </section>
+            @elseif($booking->status === 'completed')
+            <section class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg">
+                <h2 class="font-headline-md text-headline-md text-primary mb-sm">Beri Ulasan</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Bagaimana pengalaman Anda dengan {{ $booking->vendor->name }}? Ulasan Anda tampil di halaman paket dan membantu pasangan lain.</p>
+                <form method="POST" action="{{ url('/booking/' . $booking->booking_number . '/ulasan') }}" class="space-y-md" x-data="{ rating: {{ (int) old('rating', 5) }} }">
+                    @csrf
+                    <input type="hidden" name="rating" :value="rating">
+                    <div class="flex gap-1 text-[28px]">
+                        @for($i = 1; $i <= 5; $i++)
+                        <button type="button" @click="rating = {{ $i }}" :class="rating >= {{ $i }} ? 'text-secondary' : 'text-outline-variant'" aria-label="{{ $i }} bintang">★</button>
+                        @endfor
+                    </div>
+                    <x-input-error :messages="$errors->get('rating')" />
+                    <textarea name="comment" rows="3" maxlength="2000" placeholder="Ceritakan pengalaman Anda (opsional)" class="w-full bg-surface-white border border-border-subtle rounded px-md py-sm font-body-sm text-body-sm focus:outline-none focus:border-secondary">{{ old('comment') }}</textarea>
+                    <button type="submit" class="bg-primary text-on-primary font-label-md text-label-md px-lg py-sm rounded hover:opacity-90">Kirim Ulasan</button>
+                </form>
+            </section>
+            @endif
         </div>
 
         <!-- Tagihan -->

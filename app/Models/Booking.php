@@ -81,6 +81,11 @@ class Booking extends Model
         return $this->hasMany(Payment::class)->latest();
     }
 
+    public function review()
+    {
+        return $this->hasOne(Review::class);
+    }
+
     public function histories()
     {
         return $this->hasMany(BookingStatusHistory::class)->oldest();

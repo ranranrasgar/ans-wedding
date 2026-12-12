@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\Review;
 use App\Services\Midtrans;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -31,9 +32,38 @@ class BookingController extends Controller
             $booking->refresh();
         }
 
-        $booking->load(['vendor', 'items', 'payments', 'histories', 'weddingProfile']);
+        $booking->load(['vendor', 'items', 'payments', 'histories', 'weddingProfile', 'review']);
 
         return view('booking.show', compact('booking'));
+    }
+
+    /** Ulasan hanya untuk booking milik sendiri yang sudah selesai, satu kali per booking. */
+    public function review(Request $request, string $number)
+    {
+        $booking = $this->findOwned($request, $number);
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        if ($booking->status !== 'completed') {
+            return back()->with('error', 'Ulasan bisa ditulis setelah acara selesai.');
+        }
+        if ($booking->review()->exists()) {
+            return back()->with('error', 'Anda sudah memberi ulasan untuk booking ini.');
+        }
+
+        Review::create($data + [
+            'user_id' => $booking->user_id,
+            'booking_id' => $booking->id,
+            'vendor_id' => $booking->vendor_id,
+            'package_id' => $booking->package_id,
+            'is_verified' => true,
+            'status' => 'published',
+        ]);
+        Review::refreshAggregates($booking->vendor_id, $booking->package_id);
+
+        return back()->with('status', 'Terima kasih atas ulasan Anda!');
     }
 
     public function pay(Request $request, string $number)

@@ -27,7 +27,7 @@
                     @endif
                     <div class="flex items-center text-secondary">
                         <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
-                        <span class="font-label-md text-label-md ml-1">{{ number_format($package->average_rating, 1) }} ({{ $package->total_reviews ?? 0 }} Ulasan)</span>
+                        <span class="font-label-md text-label-md ml-1">{{ $reviewCount ? number_format($reviewAverage, 1) . ' (' . $reviewCount . ' Ulasan)' : 'Belum ada ulasan' }}</span>
                     </div>
                 </div>
                 <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-primary mb-md">{{ $package->name }}</h1>
@@ -67,13 +67,15 @@
                                 <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $package->vendor->name ?? 'Vendor Utama' }}</p>
                             </div>
                         </div>
+                        @foreach($highlights as $highlight)
                         <div class="flex items-start gap-3">
                             <span class="material-symbols-outlined text-secondary mt-1">check_circle</span>
                             <div>
-                                <p class="font-label-md text-label-md text-on-surface">Dekorasi Custom</p>
-                                <p class="font-body-sm text-body-sm text-on-surface-variant">Konsep floral yang disesuaikan dengan palet warna impian Anda.</p>
+                                <p class="font-label-md text-label-md text-on-surface">{{ $highlight }}</p>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">Termasuk dalam paket ini</p>
                             </div>
                         </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -97,32 +99,19 @@
             </div>
             <div class="tab-content font-body-md text-body-md text-text-variant" id="ulasan">
                 <div class="space-y-lg">
+                    @forelse($reviews as $review)
                     <div class="pb-md border-b border-border-subtle">
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="flex text-secondary" style="font-variation-settings: 'FILL' 1;">
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                            </div>
-                            <span class="font-label-md text-label-md text-on-surface">Amanda &amp; Reza</span>
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="text-secondary text-[18px] tracking-wider" aria-label="{{ $review->rating }} dari 5">{{ str_repeat("★", $review->rating) }}<span class="text-outline-variant">{{ str_repeat("★", 5 - $review->rating) }}</span></span>
+                            <span class="font-label-md text-label-md text-on-surface">{{ $review->user?->full_name ?? "Customer" }}</span>
+                            @if($review->is_verified)<span class="font-label-sm text-label-sm text-on-surface-variant">· Booking terverifikasi</span>@endif
+                            <span class="font-label-sm text-label-sm text-outline ml-auto">{{ $review->created_at->translatedFormat("d M Y") }}</span>
                         </div>
-                        <p class="font-body-sm text-body-sm italic">"Pernikahan impian yang menjadi kenyataan. Dekorasi taman sangat elegan dan tidak berlebihan, sesuai dengan gaya yang kami inginkan. Tim Ans Wedding sangat profesional."</p>
+                        @if($review->comment)<p class="font-body-sm text-body-sm italic">"{{ $review->comment }}"</p>@endif
                     </div>
-                    <div class="pb-md border-b border-border-subtle">
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="flex text-secondary" style="font-variation-settings: 'FILL' 1;">
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                                <span class="material-symbols-outlined text-[18px]">star</span>
-                            </div>
-                            <span class="font-label-md text-label-md text-on-surface">Sarah &amp; David</span>
-                        </div>
-                        <p class="font-body-sm text-body-sm italic">"Pengalaman fine dining yang luar biasa. Tamu-tamu kami sangat memuji makanan dan suasana romantis di malam hari. Sangat direkomendasikan!"</p>
-                    </div>
+                    @empty
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">Belum ada ulasan untuk paket ini. Ulasan ditulis oleh pasangan yang acaranya sudah selesai.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -138,16 +127,40 @@
                     <a href="{{ url('/checkout?package=' . $package->slug) }}" class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors flex justify-center items-center gap-2">
                         Pesan Sekarang <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
                     </a>
-                    <button class="w-full bg-transparent border border-outline-variant text-text-variant py-3 rounded-lg font-label-md text-label-md hover:border-secondary hover:text-secondary transition-colors">
-                        Tanya Ketersediaan
-                    </button>
+                    <div x-data="{
+                            open: false, date: '', loading: false, result: null,
+                            async check() {
+                                if (!this.date) return;
+                                this.loading = true; this.result = null;
+                                const res = await fetch('{{ url('/paket/' . $package->slug . '/ketersediaan') }}?tanggal=' + this.date, { headers: { Accept: 'application/json' } });
+                                const body = await res.json();
+                                this.result = res.ok ? body : { available: false, message: body.errors?.tanggal?.[0] ?? 'Tanggal tidak valid.' };
+                                this.loading = false;
+                            }
+                        }">
+                        <button type="button" @click="open = !open" class="w-full bg-transparent border border-outline-variant text-text-variant py-3 rounded-lg font-label-md text-label-md hover:border-secondary hover:text-secondary transition-colors">
+                            Tanya Ketersediaan
+                        </button>
+                        <div x-show="open" x-cloak class="mt-3 space-y-2">
+                            <div class="flex gap-2">
+                                <input type="date" x-model="date" min="{{ now()->addDay()->toDateString() }}" aria-label="Tanggal pernikahan"
+                                       class="flex-1 bg-surface-white border border-border-subtle rounded-lg px-3 py-2 font-body-sm text-body-sm focus:outline-none focus:border-secondary">
+                                <button type="button" @click="check()" :disabled="!date || loading" class="px-4 rounded-lg bg-primary text-on-primary font-label-md text-label-md disabled:opacity-50">
+                                    <span x-text="loading ? 'Cek…' : 'Cek'"></span>
+                                </button>
+                            </div>
+                            <p x-show="result" x-text="result?.message" :class="result?.available ? 'text-[#1E5B2D]' : 'text-error'" class="font-body-sm text-body-sm"></p>
+                        </div>
+                    </div>
                 </div>
+                @if($whatsappUrl)
                 <div class="border-t border-border-subtle pt-md">
                     <p class="font-label-md text-label-md text-on-surface mb-2">Punya pertanyaan spesifik?</p>
-                    <button class="text-primary font-label-md text-label-md hover:underline decoration-primary flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[18px]">chat</span> Chat dengan Wedding Planner
-                    </button>
+                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="text-primary font-label-md text-label-md hover:underline decoration-primary flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[18px]">chat</span> Chat dengan {{ $package->vendor->name }} via WhatsApp
+                    </a>
                 </div>
+                @endif
             </div>
         </div>
     </div>
