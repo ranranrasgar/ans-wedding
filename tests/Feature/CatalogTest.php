@@ -140,4 +140,43 @@ class CatalogTest extends TestCase
 
         $this->get('/')->assertSee(url('/kategori/dekorasi'), false);
     }
+
+    public function test_navbar_renders_layanan_dropdown_with_active_category_submenus(): void
+    {
+        $catering = Category::create(['name' => 'Catering', 'slug' => 'catering', 'icon' => 'restaurant']);
+        Category::create(['name' => 'Complete Wedding', 'slug' => 'complete-wedding']);
+        Category::create(['name' => 'Kategori Nonaktif', 'slug' => 'nonaktif', 'status' => 'inactive']);
+        Category::create(['name' => 'Sub Catering', 'slug' => 'sub-catering', 'parent_id' => $catering->id]);
+
+        $this->get('/paket')
+            ->assertOk()
+            ->assertSee('Layanan')
+            ->assertSee(url('/kategori/catering'), false)
+            ->assertSee('Catering')
+            ->assertDontSee('Kategori Nonaktif')
+            ->assertDontSee('Sub Catering');
+    }
+
+    public function test_category_page_supports_search_city_filter_and_sort(): void
+    {
+        $cat = Category::create(['name' => 'Catering', 'slug' => 'catering']);
+        $jakartaVendor = $this->vendor(['name' => 'Dapur Jakarta', 'city' => 'Jakarta']);
+        $bandungVendor = $this->vendor(['name' => 'Rasa Bandung', 'city' => 'Bandung']);
+
+        $s1 = Service::factory()->create(['name' => 'Prasmanan Gold', 'price' => 200_000, 'vendor_id' => $jakartaVendor->id, 'category_id' => $cat->id]);
+        $s2 = Service::factory()->create(['name' => 'Prasmanan Silver', 'price' => 100_000, 'vendor_id' => $bandungVendor->id, 'category_id' => $cat->id]);
+
+        foreach ([$s1, $s2] as $svc) {
+            ServiceMedia::create(['service_id' => $svc->id, 'media_type' => 'image', 'url' => 'https://example.test/c.jpg', 'sort_order' => 1]);
+        }
+
+        $this->get('/kategori/catering?kota=Bandung')
+            ->assertOk()
+            ->assertSee('Prasmanan Silver')
+            ->assertDontSee('Prasmanan Gold');
+
+        $this->get('/kategori/catering?urut=harga_tertinggi')
+            ->assertOk()
+            ->assertSeeInOrder(['Prasmanan Gold', 'Prasmanan Silver']);
+    }
 }

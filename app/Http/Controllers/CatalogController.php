@@ -199,19 +199,41 @@ class CatalogController extends Controller
         return view('vendor.index', compact('vendors', 'filters', 'categories'));
     }
 
-    public function category($slug)
+    public function category(Request $request, $slug)
     {
         $category = Category::where('slug', $slug)->where('status', 'active')->firstOrFail();
 
-        $services = Service::with(['vendor', 'media'])
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'kota' => ['nullable', 'string', 'max:100'],
+            'urut' => ['nullable', 'in:harga_terendah,harga_tertinggi,terbaru'],
+        ]);
+
+        $query = Service::with(['vendor', 'media'])
             ->where('category_id', $category->id)
             ->where('status', 'active')
             ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
-            ->whereHas('media', fn ($m) => $m->whereNotNull('url')->where('url', '!=', ''))
-            ->orderBy('price')
-            ->paginate(12);
+            ->whereHas('media', fn ($m) => $m->whereNotNull('url')->where('url', '!=', ''));
 
-        return view('kategori.show', compact('category', 'services'));
+        if ($q = $filters['q'] ?? null) {
+            $query->where(fn ($w) => $w
+                ->where('name', 'like', "%{$q}%")
+                ->orWhere('short_description', 'like', "%{$q}%")
+                ->orWhereHas('vendor', fn ($v) => $v->where('name', 'like', "%{$q}%")));
+        }
+        if ($city = $filters['kota'] ?? null) {
+            $query->whereHas('vendor', fn ($v) => $v->where('city', 'like', "%{$city}%"));
+        }
+
+        match ($filters['urut'] ?? 'harga_terendah') {
+            'harga_tertinggi' => $query->orderByDesc('price'),
+            'terbaru' => $query->latest(),
+            default => $query->orderBy('price'),
+        };
+
+        $services = $query->paginate(12)->withQueryString();
+
+        return view('kategori.show', compact('category', 'services', 'filters'));
     }
 
     public function vendorDetail($slug)
