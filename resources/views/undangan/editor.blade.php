@@ -410,8 +410,8 @@
         <form method="POST" action="{{ route('invitation.gallery.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end p-4 rounded-xl bg-surface border border-border-subtle">
             @csrf
             <div class="md:col-span-2">
-                <label class="font-label-sm text-xs mb-1 block">Pilih Foto (Bisa banyak file, maks 4MB/foto)</label>
-                <input type="file" name="photos[]" accept="image/*" multiple required class="text-sm w-full">
+                <label class="font-label-sm text-xs mb-1 block">Pilih Foto atau Video (Bisa banyak file; foto auto-resize, video maks 40MB)</label>
+                <input type="file" name="photos[]" accept="image/*,video/mp4,video/webm,video/quicktime" data-video-max-mb="40" multiple required class="text-sm w-full">
             </div>
             <div>
                 <label class="font-label-sm text-xs mb-1 block">Kategori Album</label>
@@ -433,7 +433,11 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             @foreach($album->media as $photo)
             <div class="group relative rounded-xl overflow-hidden border border-border-subtle bg-surface-container-high aspect-square">
-                <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Foto album' }}" class="w-full h-full object-cover">
+                @if($photo->isVideo())
+                    <video src="{{ $photo->url }}" controls preload="metadata" playsinline class="w-full h-full object-cover"></video>
+                @else
+                    <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Foto album' }}" class="w-full h-full object-cover">
+                @endif
                 <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/75 to-transparent flex items-center justify-between gap-2 text-white text-[11px]">
                     <span class="uppercase tracking-wider">{{ $photo->category ?? 'album' }}</span>
                     <form method="POST" action="{{ route('invitation.gallery.destroy', $photo->id) }}" onsubmit="return confirm('Hapus foto ini?')">

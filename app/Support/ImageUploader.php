@@ -3,12 +3,11 @@
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * Mengoptimalkan upload gambar di server (koreksi orientasi EXIF, resize proporsional beresolusi tinggi,
- * dan kompresi JPEG/PNG tajam) sekaligus menggantikan file lama di disk public.
+ * dan kompresi JPEG/PNG tajam) lalu menyimpannya melalui MediaStorage (disk public / Cloudflare R2).
  */
 class ImageUploader
 {
@@ -19,16 +18,14 @@ class ImageUploader
         int $maxDimension = 1600,
         int $quality = 88,
     ): string {
-        if ($currentUrl && str_starts_with($currentUrl, '/storage/')) {
-            Storage::disk('public')->delete(substr($currentUrl, strlen('/storage/')));
-        }
+        MediaStorage::deleteByUrl($currentUrl);
 
         $directory = trim($directory, '/');
         $raw = @file_get_contents($file->getRealPath());
         $image = ($raw && function_exists('imagecreatefromstring')) ? @imagecreatefromstring($raw) : false;
 
         if (! $image) {
-            return '/storage/' . ltrim($file->store($directory, 'public'), '/');
+            return MediaStorage::storeUploadedFile($file, $directory);
         }
 
         $image = self::applyExifOrientation($image, $file);
@@ -38,11 +35,9 @@ class ImageUploader
         $needsResize = $origW > $maxDimension || $origH > $maxDimension;
         $isHeavy = ($file->getSize() ?: 0) > 450 * 1024;
 
-        // Gambar kecil (mis. ikon/mock test) yang tidak melewati batas cukup disimpan langsung bila bukan JPEG berat.
+        // Gambar kecil (mis. ikon/mock test) yang sudah ringan cukup diteruskan langsung tanpa re-encode.
         if (! $needsResize && ! $isHeavy) {
-            imagedestroy($image);
-
-            return '/storage/' . ltrim($file->store($directory, 'public'), '/');
+            return MediaStorage::storeUploadedFile($file, $directory);
         }
 
         if ($needsResize) {
@@ -74,23 +69,23 @@ class ImageUploader
         if ($hasAlpha) {
             imagepng($canvas, null, 7);
             $ext = 'png';
+            $outMime = 'image/png';
         } else {
             imagejpeg($canvas, null, $quality);
             $ext = 'jpg';
+            $outMime = 'image/jpeg';
         }
         $encoded = ob_get_clean();
 
-        imagedestroy($image);
-        imagedestroy($canvas);
-
         if (! $encoded) {
-            return '/storage/' . ltrim($file->store($directory, 'public'), '/');
+            return MediaStorage::storeUploadedFile($file, $directory);
         }
 
-        $path = $directory . '/' . Str::random(40) . '.' . $ext;
-        Storage::disk('public')->put($path, $encoded);
-
-        return '/storage/' . $path;
+        return MediaStorage::putContents(
+            $directory . '/' . Str::random(40) . '.' . $ext,
+            $encoded,
+            $outMime,
+        );
     }
 
     private static function applyExifOrientation(\GdImage $image, UploadedFile $file): \GdImage
@@ -109,13 +104,7 @@ class ImageUploader
             default => false,
         };
 
-        if ($rotated instanceof \GdImage) {
-            imagedestroy($image);
-
-            return $rotated;
-        }
-
-        return $image;
+        return $rotated instanceof \GdImage ? $rotated : $image;
     }
 
     private static function hasTransparency(\GdImage $image, int $w, int $h): bool
@@ -124,7 +113,6 @@ class ImageUploader
             return true;
         }
 
-        // Sampling beberapa titik saja agar hemat CPU.
         $stepX = max(1, intdiv($w, 12));
         $stepY = max(1, intdiv($h, 12));
         for ($x = 0; $x < $w; $x += $stepX) {

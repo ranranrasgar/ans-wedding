@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Vendor;
 use App\Models\VendorPayout;
 use App\Services\VendorBalance;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -92,7 +93,7 @@ class PayoutController extends Controller
 
             $proofUrl = $payout->proof_url;
             if ($request->hasFile('proof')) {
-                $proofUrl = '/storage/' . ltrim($request->file('proof')->store('payouts/proofs', 'public'), '/');
+                $proofUrl = MediaStorage::replaceFile($request->file('proof'), 'payouts/proofs', $payout->proof_url);
             }
 
             $payout->update([

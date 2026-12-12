@@ -112,7 +112,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     @foreach($galleryPhotos as $photo)
                     <div class="rounded-2xl overflow-hidden border border-black/5 aspect-[4/3] bg-black/5">
-                        <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Galeri' }}" class="w-full h-full object-cover">
+                        @if($photo->isVideo())
+                            <video src="{{ $photo->url }}" controls preload="metadata" playsinline class="w-full h-full object-cover"></video>
+                        @else
+                            <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Galeri' }}" class="w-full h-full object-cover">
+                        @endif
                     </div>
                     @endforeach
                 </div>
@@ -247,7 +251,11 @@
                         <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                             @foreach($galleryPhotos->take(9) as $photo)
                             <div class="aspect-square rounded-2xl overflow-hidden bg-black/5">
-                                <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Galeri' }}" loading="lazy" class="w-full h-full object-cover">
+                                @if($photo->isVideo())
+                                    <video src="{{ $photo->url }}" controls preload="metadata" playsinline class="w-full h-full object-cover"></video>
+                                @else
+                                    <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Galeri' }}" loading="lazy" class="w-full h-full object-cover">
+                                @endif
                             </div>
                             @endforeach
                         </div>

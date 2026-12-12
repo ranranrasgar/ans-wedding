@@ -17,4 +17,12 @@ class AlbumMedia extends Model
     {
         return $this->belongsTo(Album::class);
     }
+
+    public function isVideo(): bool
+    {
+        $path = (string) parse_url((string) $this->url, PHP_URL_PATH);
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return in_array($ext, ['mp4', 'webm', 'mov', 'm4v', 'ogv'], true);
+    }
 }

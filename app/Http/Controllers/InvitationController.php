@@ -11,11 +11,10 @@ use App\Services\InvitationAccess;
 use App\Services\Midtrans;
 use App\Support\ImageUploader;
 use App\Support\InvitationTemplates;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -184,12 +183,13 @@ class InvitationController extends Controller
             $payload['groom_photo_url'] = ImageUploader::replacePublic($request->file('groom_photo'), 'invitations/photos', $invitation->groom_photo_url, 1000, 88);
         }
         if ($request->hasFile('soundtrack_file')) {
-            $payload['soundtrack_url'] = $this->replacePublicFile($request->file('soundtrack_file'), 'invitations/audio', $invitation->soundtrack_url);
+            $payload['soundtrack_url'] = MediaStorage::replaceFile($request->file('soundtrack_file'), 'invitations/audio', $invitation->soundtrack_url);
             $payload['soundtrack_preset'] = 'custom';
             $payload['soundtrack_title'] = $payload['soundtrack_title'] ?: pathinfo($request->file('soundtrack_file')->getClientOriginalName(), PATHINFO_FILENAME);
         } elseif (! empty($data['soundtrack_url']) && ($data['soundtrack_preset'] ?? '') === 'custom') {
             $payload['soundtrack_url'] = trim($data['soundtrack_url']);
         } elseif (($data['soundtrack_preset'] ?? '') !== 'custom') {
+            MediaStorage::deleteByUrl($invitation->soundtrack_url);
             $payload['soundtrack_url'] = null;
         }
 
@@ -202,9 +202,12 @@ class InvitationController extends Controller
     {
         $request->validate([
             'photos' => ['required', 'array', 'min:1', 'max:10'],
-            'photos.*' => ['required', 'image', 'max:4096'],
+            'photos.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,mp4,webm,mov', 'max:40960'],
             'category' => ['nullable', 'string', 'max:50'],
             'caption' => ['nullable', 'string', 'max:255'],
+        ], [
+            'photos.*.mimes' => 'Format file galeri harus berupa foto (JPG/PNG/WebP/GIF) atau video (MP4/WebM/MOV).',
+            'photos.*.max' => 'Ukuran setiap file foto atau video maksimal 40 MB.',
         ]);
 
         $user = $request->user();
@@ -212,8 +215,12 @@ class InvitationController extends Controller
         $album = $this->ensureAlbum($user, $profile);
         $nextOrder = (int) $album->media()->max('sort_order') + 1;
 
-        foreach ($request->file('photos') as $photo) {
-            $url = ImageUploader::replacePublic($photo, 'albums/media', null, 1600, 88);
+        foreach ($request->file('photos') as $mediaFile) {
+            $isVideo = str_starts_with(strtolower((string) $mediaFile->getMimeType()), 'video/');
+            $url = $isVideo
+                ? MediaStorage::replaceFile($mediaFile, 'albums/media')
+                : ImageUploader::replacePublic($mediaFile, 'albums/media', null, 1600, 88);
+
             AlbumMedia::create([
                 'album_id' => $album->id,
                 'url' => $url,
@@ -222,12 +229,12 @@ class InvitationController extends Controller
                 'sort_order' => $nextOrder++,
             ]);
 
-            if (! $album->cover_url) {
+            if (! $album->cover_url && ! $isVideo) {
                 $album->update(['cover_url' => $url]);
             }
         }
 
-        return redirect('/undangan-saya#galeri')->with('status', 'Foto galeri berhasil ditambahkan ke album.');
+        return redirect('/undangan-saya#galeri')->with('status', 'Media galeri berhasil ditambahkan ke album.');
     }
 
     public function destroyGalleryPhoto(Request $request, string $id): RedirectResponse
@@ -235,16 +242,15 @@ class InvitationController extends Controller
         $album = Album::where('user_id', $request->user()->id)->firstOrFail();
         $media = $album->media()->findOrFail($id);
 
-        if (str_starts_with($media->url, '/storage/')) {
-            Storage::disk('public')->delete(substr($media->url, strlen('/storage/')));
-        }
+        MediaStorage::deleteByUrl($media->url);
         $media->delete();
 
         if ($album->cover_url === $media->url) {
-            $album->update(['cover_url' => $album->media()->first()?->url]);
+            $nextCover = $album->media()->get()->first(fn (AlbumMedia $item) => ! $item->isVideo())?->url;
+            $album->update(['cover_url' => $nextCover]);
         }
 
-        return redirect('/undangan-saya#galeri')->with('status', 'Foto dihapus dari album.');
+        return redirect('/undangan-saya#galeri')->with('status', 'Media dihapus dari album.');
     }
 
     public function pay(Request $request): RedirectResponse
@@ -380,14 +386,5 @@ class InvitationController extends Controller
                 'status' => 'active',
             ]
         );
-    }
-
-    private function replacePublicFile(UploadedFile $file, string $directory, ?string $currentUrl): string
-    {
-        if ($currentUrl && str_starts_with($currentUrl, '/storage/')) {
-            Storage::disk('public')->delete(substr($currentUrl, strlen('/storage/')));
-        }
-
-        return '/storage/' . ltrim($file->store($directory, 'public'), '/');
     }
 }

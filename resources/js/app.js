@@ -109,8 +109,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const isLogo = input.name === 'logo' || input.id === 'logo';
             const maxDim = Number(input.dataset.maxDim || (isLogo ? 800 : 1600));
             const maxMb = Number(input.dataset.maxMb || (isLogo ? 2 : 3));
+            const videoMaxMb = Number(input.dataset.videoMaxMb || 40);
 
-            setStatusNote(input, 'Mengoptimalkan resolusi foto agar tetap tajam & cepat disimpan...');
+            setStatusNote(input, 'Memproses file media agar optimal & siap diunggah...');
 
             const form = input.closest('form');
             const submitBtns = form ? Array.from(form.querySelectorAll('button[type="submit"], button:not([type])')) : [];
@@ -121,13 +122,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 let origTotal = 0;
                 let newTotal = 0;
                 let lastDim = '';
-                let tooLarge = false;
+                let errorMsg = '';
 
                 for (const rawFile of files) {
                     origTotal += rawFile.size;
+                    if (rawFile.type.startsWith('video/')) {
+                        if (rawFile.size > videoMaxMb * 1024 * 1024) {
+                            errorMsg = `Ukuran video melebihi batas maksimal ${videoMaxMb} MB.`;
+                            break;
+                        }
+                        newTotal += rawFile.size;
+                        dt.items.add(rawFile);
+                        continue;
+                    }
+
                     const res = await resizeImageFile(rawFile, maxDim, 0.88);
                     if (res.file.size > maxMb * 1024 * 1024) {
-                        tooLarge = true;
+                        errorMsg = `Ukuran gambar melebihi batas maksimal ${maxMb} MB.`;
+                        break;
                     }
                     newTotal += res.file.size;
                     if (res.width && res.height) {
@@ -136,9 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     dt.items.add(res.file);
                 }
 
-                if (tooLarge) {
+                if (errorMsg) {
                     input.value = '';
-                    setStatusNote(input, `Ukuran gambar melebihi batas maksimal ${maxMb} MB.`, true);
+                    setStatusNote(input, errorMsg, true);
                     return;
                 }
 

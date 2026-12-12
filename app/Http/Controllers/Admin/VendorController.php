@@ -9,10 +9,9 @@ use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Vendor;
 use App\Support\ImageUploader;
+use App\Support\MediaStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class VendorController extends Controller
@@ -187,9 +186,9 @@ class VendorController extends Controller
             ->values();
 
         $site = Setting::allValues();
-        $siteLogoData = $this->toBase64DataUri(public_path('logo.png'), true);
-        $coverData = $this->resolveAssetToDataUri($vendor->cover_url);
-        $logoData = $this->resolveAssetToDataUri($vendor->logo_url);
+        $siteLogoData = MediaStorage::fileToDataUri(public_path('logo.png'));
+        $coverData = MediaStorage::readImageDataUri($vendor->cover_url);
+        $logoData = MediaStorage::readImageDataUri($vendor->logo_url);
 
         $pdf = Pdf::loadView('admin.vendor.pdf', [
             'vendor' => $vendor,
@@ -228,50 +227,5 @@ class VendorController extends Controller
         $vendor->update($data);
 
         return back()->with('status', $vendor->name . ' kini ' . self::STATUS[$data['status']] . '.');
-    }
-
-    private function resolveAssetToDataUri(?string $url): ?string
-    {
-        if (! filled($url)) {
-            return null;
-        }
-
-        if (str_starts_with($url, '/storage/')) {
-            $rel = substr($url, strlen('/storage/'));
-            if (Storage::disk('public')->exists($rel)) {
-                return $this->toBase64DataUri(Storage::disk('public')->path($rel), true);
-            }
-        }
-
-        if (app()->runningUnitTests()) {
-            return null;
-        }
-
-        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
-            try {
-                $resp = Http::timeout(3)->get($url);
-                if ($resp->successful() && str_starts_with((string) $resp->header('Content-Type'), 'image/')) {
-                    $mime = strtok((string) $resp->header('Content-Type'), ';');
-
-                    return 'data:' . $mime . ';base64,' . base64_encode($resp->body());
-                }
-            } catch (\Throwable) {
-                return null;
-            }
-        }
-
-        return null;
-    }
-
-    private function toBase64DataUri(string $path, bool $isLocalPath = false): ?string
-    {
-        if (! $isLocalPath || ! is_file($path)) {
-            return null;
-        }
-
-        $mime = mime_content_type($path) ?: 'image/png';
-        $bytes = @file_get_contents($path);
-
-        return $bytes ? 'data:' . $mime . ';base64,' . base64_encode($bytes) : null;
     }
 }
