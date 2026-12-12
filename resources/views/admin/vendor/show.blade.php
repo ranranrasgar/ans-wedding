@@ -152,13 +152,14 @@
                         $isPrimaryVideo = $primaryMedia?->media_type === 'video' && ! $primaryMedia?->thumbnail_url && filled($primaryMedia?->url);
                         $thumbSrc = $primaryMedia?->thumbnail_url ?: ($isPrimaryVideo ? null : $primaryMedia?->url);
                     @endphp
-                    <div class="border border-border-subtle rounded-xl p-4 flex flex-col sm:flex-row gap-4 bg-surface/40">
+                    <a href="{{ route('admin.vendors.services.show', [$vendor->id, $service->id]) }}"
+                       class="border border-border-subtle rounded-xl p-4 flex flex-col sm:flex-row gap-4 bg-surface/40 hover:border-[#6F1D33] hover:bg-surface-white hover:shadow-sm transition-all group cursor-pointer">
                         <div class="w-full sm:w-32 h-28 rounded-xl overflow-hidden shrink-0 border border-border-subtle relative bg-surface-container-high">
                             @if($isPrimaryVideo)
                                 <video src="{{ $primaryMedia->url }}#t=0.5" class="w-full h-full object-cover" muted preload="metadata" playsinline></video>
                                 <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-medium">Video</span>
                             @else
-                                @include('partials.photo', ['src' => $thumbSrc, 'alt' => $service->name, 'class' => 'w-full h-full object-cover'])
+                                @include('partials.photo', ['src' => $thumbSrc, 'alt' => $service->name, 'class' => 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105'])
                             @endif
                             @if($sortedMedia->count() > 1)
                                 <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-medium">+{{ $sortedMedia->count() - 1 }} media</span>
@@ -169,7 +170,7 @@
                             <div>
                                 <div class="flex flex-wrap items-start justify-between gap-2 mb-1">
                                     <div class="flex flex-wrap items-center gap-2 min-w-0">
-                                        <h4 class="font-semibold text-[15px] text-on-surface">{{ $service->name }}</h4>
+                                        <h4 class="font-semibold text-[15px] text-on-surface group-hover:text-[#6F1D33] transition-colors">{{ $service->name }}</h4>
                                         @include('admin._badge', [
                                             'text' => $service->status === 'active' ? 'Aktif' : 'Nonaktif',
                                             'tone' => $service->status === 'active' ? 'ok' : 'muted',
@@ -195,18 +196,23 @@
                                 @endif
                             </div>
 
-                            @if($sortedMedia->count() > 1)
-                                <div class="flex items-center gap-1.5 pt-1 overflow-x-auto">
-                                    @foreach($sortedMedia->take(5) as $media)
-                                        @php $mThumb = $media->thumbnail_url ?: ($media->media_type === 'video' ? null : $media->url); @endphp
-                                        <div class="w-10 h-10 rounded-md overflow-hidden border border-border-subtle shrink-0 bg-surface-container-high">
-                                            @include('partials.photo', ['src' => $mThumb, 'alt' => $media->alt_text ?: $service->name, 'class' => 'w-full h-full object-cover'])
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                @if($sortedMedia->count() > 1)
+                                    <div class="flex items-center gap-1.5 overflow-x-auto">
+                                        @foreach($sortedMedia->take(5) as $media)
+                                            @php $mThumb = $media->thumbnail_url ?: ($media->media_type === 'video' ? null : $media->url); @endphp
+                                            <div class="w-10 h-10 rounded-md overflow-hidden border border-border-subtle shrink-0 bg-surface-container-high">
+                                                @include('partials.photo', ['src' => $mThumb, 'alt' => $media->alt_text ?: $service->name, 'class' => 'w-full h-full object-cover'])
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <span></span>
+                                @endif
+                                <span class="text-[12px] font-semibold text-[#6F1D33] group-hover:underline ml-auto">Lihat detail &rarr;</span>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 @empty
                     <div class="p-6 bg-surface-variant/30 border border-border-subtle rounded-xl text-center text-[13px] text-on-surface-variant">
                         Belum ada layanan aktif.
@@ -225,12 +231,13 @@
                             @php
                                 $cThumb = $comp->media->sortBy('sort_order')->first()?->thumbnail_url ?: $comp->media->sortBy('sort_order')->first()?->url;
                             @endphp
-                            <div class="border border-border-subtle rounded-xl p-3 flex items-center gap-3 bg-surface/30">
+                            <a href="{{ route('admin.vendors.services.show', [$vendor->id, $comp->id]) }}"
+                               class="border border-border-subtle rounded-xl p-3 flex items-center gap-3 bg-surface/30 hover:border-[#6F1D33] hover:bg-surface-white transition-all group">
                                 <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-border-subtle bg-surface-container-high">
                                     @include('partials.photo', ['src' => $cThumb, 'alt' => $comp->name, 'class' => 'w-full h-full object-cover'])
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-[12px] font-semibold text-on-surface truncate">{{ $comp->name }}</p>
+                                    <p class="text-[12px] font-semibold text-on-surface truncate group-hover:text-[#6F1D33]">{{ $comp->name }}</p>
                                     <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
                                         @if($comp->category)
                                             <span class="text-[10px] font-medium uppercase tracking-wider text-on-surface-variant">{{ $comp->category->name }}</span>
@@ -238,7 +245,8 @@
                                         @include('admin._badge', ['text' => 'Termasuk Paket', 'tone' => 'muted'])
                                     </div>
                                 </div>
-                            </div>
+                                <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-[#6F1D33]">chevron_right</span>
+                            </a>
                         @endforeach
                     </div>
                 </div>
@@ -259,10 +267,16 @@
             @else
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($vendor->packages as $package)
-                        <div class="border border-border-subtle rounded-xl overflow-hidden bg-surface-white flex flex-col">
+                        <div class="border border-border-subtle rounded-xl overflow-hidden bg-surface-white flex flex-col hover:border-[#6F1D33] transition-colors group">
                             <div class="aspect-[16/9] overflow-hidden relative bg-surface-container-high">
-                                @include('partials.photo', ['src' => $package->cover_url, 'alt' => $package->name, 'class' => 'w-full h-full object-cover'])
-                                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                                @if($package->status === 'active')
+                                    <a href="{{ url('/paket/' . $package->slug) }}" target="_blank" class="block w-full h-full">
+                                        @include('partials.photo', ['src' => $package->cover_url, 'alt' => $package->name, 'class' => 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105'])
+                                    </a>
+                                @else
+                                    @include('partials.photo', ['src' => $package->cover_url, 'alt' => $package->name, 'class' => 'w-full h-full object-cover'])
+                                @endif
+                                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 pointer-events-none">
                                     @include('admin._badge', [
                                         'text' => $package->status === 'active' ? 'Aktif' : 'Nonaktif',
                                         'tone' => $package->status === 'active' ? 'ok' : 'muted',
@@ -274,7 +288,11 @@
                                     @if($package->category)
                                         <p class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-0.5">{{ $package->category->name }}</p>
                                     @endif
-                                    <h4 class="font-semibold text-[14px] text-on-surface">{{ $package->name }}</h4>
+                                    @if($package->status === 'active')
+                                        <a href="{{ url('/paket/' . $package->slug) }}" target="_blank" class="block font-semibold text-[14px] text-on-surface group-hover:text-[#6F1D33] transition-colors">{{ $package->name }}</a>
+                                    @else
+                                        <h4 class="font-semibold text-[14px] text-on-surface">{{ $package->name }}</h4>
+                                    @endif
                                     <p class="text-[13px] font-bold text-[#6F1D33] mt-1">Mulai {{ $rp($package->base_price) }}</p>
                                     @if($package->items->isNotEmpty())
                                         <ul class="mt-2 space-y-0.5 text-[11px] text-on-surface-variant list-disc list-inside">

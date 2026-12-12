@@ -58,14 +58,14 @@
                     <div class="flex flex-col gap-4">
                         @forelse($services as $service)
                         @php $photo = $service->media->sortBy('sort_order')->first(); @endphp
-                        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-4 flex flex-col sm:flex-row gap-6">
-                            <div class="w-full sm:w-40 h-32 rounded-[12px] overflow-hidden shrink-0">
-                                @include('partials.photo', ['src' => $photo?->url, 'alt' => $service->name, 'class' => 'w-full h-full object-cover'])
-                            </div>
+                        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-4 flex flex-col sm:flex-row gap-6 hover:border-primary transition-colors">
+                            <a href="{{ url('/layanan/' . $service->slug) }}" class="w-full sm:w-40 h-32 rounded-[12px] overflow-hidden shrink-0 block">
+                                @include('partials.photo', ['src' => $photo?->url, 'alt' => $service->name, 'class' => 'w-full h-full object-cover hover:scale-105 transition-transform duration-500'])
+                            </a>
                             <div class="flex-1 flex flex-col justify-between gap-3">
                                 <div>
                                     <div class="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-1">
-                                        <h3 class="font-headline-md text-headline-md text-on-surface">{{ $service->name }}</h3>
+                                        <a href="{{ url('/layanan/' . $service->slug) }}" class="font-headline-md text-headline-md text-on-surface hover:text-primary transition-colors">{{ $service->name }}</a>
                                         <span class="font-label-md text-label-md text-primary font-bold shrink-0 whitespace-nowrap">
                                             {{ $service->price_type === 'starting_from' ? 'Mulai ' : '' }}{{ $rp($service->price) }}{{ $service->unit ? ' / ' . $service->unit : '' }}
                                         </span>
@@ -78,9 +78,12 @@
                                     @endif
                                     <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{{ $service->short_description ?: $service->description }}</p>
                                 </div>
-                                @if($service->category)
-                                <a href="{{ url('/paket/custom/' . $service->category->slug) }}" class="self-start font-label-md text-label-md text-primary hover:underline">Pilih di Bangun Pernikahanmu &rarr;</a>
-                                @endif
+                                <div class="flex flex-wrap items-center gap-4">
+                                    <a href="{{ url('/layanan/' . $service->slug) }}" class="font-label-md text-label-md text-on-surface hover:text-primary hover:underline">Lihat detail &amp; menu &rarr;</a>
+                                    @if($service->category)
+                                    <a href="{{ url('/paket/custom/' . $service->category->slug) }}" class="font-label-md text-label-md text-primary hover:underline">Pilih di Bangun Pernikahanmu &rarr;</a>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                         @empty

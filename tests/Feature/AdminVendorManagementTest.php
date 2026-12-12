@@ -391,4 +391,141 @@ class AdminVendorManagementTest extends TestCase
             ->assertSee('Belum ada portofolio.')
             ->assertSee('Belum ada ulasan.');
     }
+
+    public function test_admin_vendor_service_cards_link_to_service_detail_with_gallery_menu_and_reviews(): void
+    {
+        $catering = Category::create(['name' => 'Catering', 'slug' => 'catering', 'sort_order' => 1]);
+        $paketCat = Category::create(['name' => 'Complete Wedding', 'slug' => 'complete-wedding', 'sort_order' => 2]);
+
+        $vendor = Vendor::factory()->create(['name' => 'ANS', 'slug' => 'ans', 'city' => 'Bandung']);
+        $otherVendor = Vendor::factory()->create(['name' => 'Vendor Lain', 'slug' => 'vendor-lain', 'city' => 'Jakarta']);
+
+        $service = Service::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $catering->id,
+            'name' => 'Catering Paket 1 — Menu Ayam',
+            'slug' => 'catering-paket-1-menu-ayam',
+            'short_description' => 'Ringkasan singkat.',
+            'description' => "Detail Menu Lengkap:\n- Nasi Putih\n- Chicken Mushroom Nuts\n- Kakap Asam Manis",
+            'price' => 30_000,
+            'price_type' => 'fixed',
+            'unit' => 'pax',
+            'status' => 'active',
+        ]);
+        ServiceMedia::create([
+            'service_id' => $service->id,
+            'media_type' => 'image',
+            'url' => 'https://answedding.com/media/vendors/ans/catering_table_setting.jpg',
+            'sort_order' => 1,
+        ]);
+        ServiceMedia::create([
+            'service_id' => $service->id,
+            'media_type' => 'image',
+            'url' => 'https://answedding.com/media/vendors/ans/flyer_catering_menu.jpg',
+            'sort_order' => 2,
+        ]);
+
+        $otherService = Service::factory()->create([
+            'vendor_id' => $otherVendor->id,
+            'category_id' => $catering->id,
+            'name' => 'Layanan Milik Vendor Lain',
+            'status' => 'active',
+        ]);
+
+        $package = Package::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $paketCat->id,
+            'name' => 'Special Wedding Promo',
+            'base_price' => 35_000_000,
+            'status' => 'active',
+        ]);
+        PackageItem::create(['package_id' => $package->id, 'service_id' => $service->id, 'quantity' => 1]);
+
+        $reviewer = User::factory()->create(['full_name' => 'Ayu Lestari']);
+        Review::create([
+            'user_id' => $reviewer->id,
+            'booking_id' => null,
+            'vendor_id' => $vendor->id,
+            'service_id' => $service->id,
+            'rating' => 5,
+            'comment' => 'Hidangan prasmanan hangat dan lezat.',
+            'is_verified' => true,
+            'status' => 'published',
+        ]);
+
+        $detailUrl = route('admin.vendors.services.show', [$vendor->id, $service->id]);
+
+        $this->actingAs($this->admin)->get('/admin/vendors/' . $vendor->id)
+            ->assertOk()
+            ->assertSee($detailUrl, false)
+            ->assertSee('Lihat detail');
+
+        $this->actingAs($this->admin)->get($detailUrl)
+            ->assertOk()
+            ->assertSee('Catering Paket 1 — Menu Ayam')
+            ->assertSee('Chicken Mushroom Nuts')
+            ->assertSee('Kakap Asam Manis')
+            ->assertSee('catering_table_setting.jpg', false)
+            ->assertSee('flyer_catering_menu.jpg', false)
+            ->assertSee('Special Wedding Promo')
+            ->assertSee('Hidangan prasmanan hangat dan lezat.')
+            ->assertSee('Ayu Lestari');
+
+        // Isolasi vendor: service milik vendor lain mengembalikan 404
+        $this->actingAs($this->admin)
+            ->get(route('admin.vendors.services.show', [$vendor->id, $otherService->id]))
+            ->assertNotFound();
+
+        // Non-admin ditolak (403)
+        $this->actingAs($reviewer)->get($detailUrl)->assertForbidden();
+    }
+
+    public function test_public_service_detail_page_renders_full_menu_gallery_reviews_and_blocks_inactive(): void
+    {
+        $catering = Category::create(['name' => 'Catering', 'slug' => 'catering', 'sort_order' => 1]);
+        $vendor = Vendor::factory()->create(['name' => 'ANS', 'slug' => 'ans', 'city' => 'Bandung', 'status' => 'active']);
+
+        $active = Service::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $catering->id,
+            'name' => 'Catering Paket 2 Spesial',
+            'slug' => 'catering-paket-2-spesial',
+            'description' => "Detail Rincian Menu:\n- Rendang Sapi\n- Baso Tahu & Thai Tea",
+            'price' => 40_000,
+            'unit' => 'pax',
+            'status' => 'active',
+        ]);
+        ServiceMedia::create([
+            'service_id' => $active->id,
+            'media_type' => 'image',
+            'url' => 'https://answedding.com/media/vendors/ans/catering_chef_live.jpg',
+            'sort_order' => 1,
+        ]);
+
+        $inactive = Service::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $catering->id,
+            'name' => 'Komponen Paket Internal',
+            'slug' => 'komponen-paket-internal',
+            'price' => 0,
+            'status' => 'inactive',
+        ]);
+
+        $this->get('/vendor/ans')
+            ->assertOk()
+            ->assertSee('/layanan/catering-paket-2-spesial', false);
+
+        $this->get('/kategori/catering')
+            ->assertOk()
+            ->assertSee('/layanan/catering-paket-2-spesial', false);
+
+        $this->get('/layanan/catering-paket-2-spesial')
+            ->assertOk()
+            ->assertSee('Catering Paket 2 Spesial')
+            ->assertSee('Rendang Sapi')
+            ->assertSee('Baso Tahu &amp; Thai Tea', false)
+            ->assertSee('catering_chef_live.jpg', false);
+
+        $this->get('/layanan/komponen-paket-internal')->assertNotFound();
+    }
 }

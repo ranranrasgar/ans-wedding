@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\Package;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Vendor;
@@ -117,6 +118,45 @@ class VendorController extends Controller
             'bookings' => Booking::with(['vendor', 'weddingProfile'])->where('vendor_id', $vendor->id)->latest()->limit(10)->get(),
             'verification' => self::VERIFICATION,
             'statuses' => self::STATUS,
+        ]);
+    }
+
+    public function showService(string $id, string $serviceId)
+    {
+        $vendor = Vendor::findOrFail($id);
+
+        $service = $vendor->services()
+            ->with(['category', 'media' => fn ($q) => $q->orderBy('sort_order')])
+            ->findOrFail($serviceId);
+
+        $packages = Package::where('vendor_id', $vendor->id)
+            ->whereHas('items', fn ($q) => $q->where('service_id', $service->id))
+            ->orderBy('base_price')
+            ->get();
+
+        $publishedQuery = Review::where('service_id', $service->id)->where('status', 'published');
+        $reviewCount = (clone $publishedQuery)->count();
+        $reviewAverage = $reviewCount > 0 ? round((float) (clone $publishedQuery)->avg('rating'), 1) : 0.0;
+
+        $ratingCounts = (clone $publishedQuery)
+            ->selectRaw('rating, COUNT(*) as total')
+            ->groupBy('rating')
+            ->pluck('total', 'rating');
+
+        $reviews = Review::with('user')
+            ->where('service_id', $service->id)
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('admin.vendor.service-show', [
+            'vendor' => $vendor,
+            'service' => $service,
+            'packages' => $packages,
+            'reviews' => $reviews,
+            'reviewCount' => $reviewCount,
+            'reviewAverage' => $reviewAverage,
+            'ratingCounts' => $ratingCounts,
         ]);
     }
 

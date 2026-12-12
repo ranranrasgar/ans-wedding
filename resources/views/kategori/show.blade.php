@@ -30,16 +30,16 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($services as $service)
-        <div class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col">
+        <div class="bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:border-primary transition-colors">
             <div class="p-2 pb-0">
-                <div class="aspect-[4/3] w-full rounded-[12px] overflow-hidden bg-surface-container-high">
+                <a href="{{ url('/layanan/' . $service->slug) }}" class="block aspect-[4/3] w-full rounded-[12px] overflow-hidden bg-surface-container-high">
                     @if($image = $service->media->sortBy('sort_order')->first())
-                    <img class="w-full h-full object-cover" alt="{{ $image->alt_text ?? $service->name }}" src="{{ $image->url }}"/>
+                    <img class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" alt="{{ $image->alt_text ?? $service->name }}" src="{{ $image->url }}"/>
                     @endif
-                </div>
+                </a>
             </div>
             <div class="p-5 flex flex-col grow">
-                <h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">{{ $service->name }}</h3>
+                <a href="{{ url('/layanan/' . $service->slug) }}" class="font-headline-md text-headline-md text-on-surface hover:text-primary transition-colors mb-1 line-clamp-2">{{ $service->name }}</a>
                 <a href="{{ url('/vendor/' . $service->vendor->slug) }}" class="flex items-center gap-1 text-on-surface-variant hover:text-primary mb-2">
                     <span class="material-symbols-outlined text-[16px]">storefront</span>
                     <span class="font-body-sm text-body-sm">{{ $service->vendor->name }} · {{ $service->vendor->city }}</span>

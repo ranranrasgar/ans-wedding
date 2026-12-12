@@ -265,4 +265,32 @@ class CatalogController extends Controller
             'whatsappUrl' => $this->whatsappUrl($vendor),
         ]);
     }
+
+    public function serviceDetail(string $slug)
+    {
+        $service = Service::with([
+            'vendor',
+            'category',
+            'media' => fn ($q) => $q->orderBy('sort_order'),
+        ])
+            ->where('slug', $slug)
+            ->where('status', 'active')
+            ->whereHas('vendor', fn ($q) => $q->where('status', 'active'))
+            ->firstOrFail();
+
+        $published = Review::where('service_id', $service->id)->where('status', 'published');
+        $reviewCount = (clone $published)->count();
+        $reviewAverage = $reviewCount > 0 ? round((float) (clone $published)->avg('rating'), 1) : 0.0;
+
+        $reviews = (clone $published)->with('user')->latest()->paginate(10)->withQueryString();
+
+        return view('layanan.detail', [
+            'service' => $service,
+            'vendor' => $service->vendor,
+            'reviews' => $reviews,
+            'reviewCount' => $reviewCount,
+            'reviewAverage' => $reviewAverage,
+            'whatsappUrl' => $this->whatsappUrl($service->vendor, 'layanan "' . $service->name . '"'),
+        ]);
+    }
 }

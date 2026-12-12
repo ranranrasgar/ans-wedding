@@ -107,6 +107,7 @@ Route::get('/vendor/{slug}', [CatalogController::class, 'vendorDetail']);
 Route::get('/vendor/{slug}/ketersediaan', [CatalogController::class, 'vendorAvailability']);
 
 Route::get('/kategori/{slug}', [CatalogController::class, 'category']);
+Route::get('/layanan/{slug}', [CatalogController::class, 'serviceDetail']);
 
 Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
@@ -148,6 +149,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/vendors', [Admin\VendorController::class, 'index'])->name('admin.vendors');
     Route::get('/admin/vendors/{id}', [Admin\VendorController::class, 'show'])->name('admin.vendors.show');
+    Route::get('/admin/vendors/{vendor}/services/{service}', [Admin\VendorController::class, 'showService'])->name('admin.vendors.services.show');
     Route::get('/admin/vendors/{id}/edit', [Admin\VendorController::class, 'edit'])->name('admin.vendors.edit');
     Route::put('/admin/vendors/{id}', [Admin\VendorController::class, 'update'])->name('admin.vendors.update');
     Route::delete('/admin/vendors/{id}', [Admin\VendorController::class, 'destroy'])->name('admin.vendors.destroy');
