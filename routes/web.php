@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BuildWeddingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
@@ -13,29 +14,12 @@ Route::get('/inspirasi', function () {
 
 Route::get('/paket', [CatalogController::class, 'packages']);
 
-Route::get('/paket/custom', function () {
-    return view('paket.custom');
-});
-
-Route::get('/paket/custom/dekorasi', function () {
-    return view('paket.custom-dekorasi');
-});
-
-Route::get('/paket/custom/makeup', function () {
-    return view('paket.custom-makeup');
-});
-
-Route::get('/paket/custom/dokumentasi', function () {
-    return view('paket.custom-dokumentasi');
-});
-
-Route::get('/paket/custom/hiburan', function () {
-    return view('paket.custom-hiburan');
-});
-
-Route::get('/paket/custom/review', function () {
-    return view('paket.custom-review');
-});
+Route::get('/paket/custom', [BuildWeddingController::class, 'start']);
+Route::delete('/paket/custom', [BuildWeddingController::class, 'reset']);
+Route::get('/paket/custom/review', [BuildWeddingController::class, 'review']);
+Route::get('/paket/custom/{slug}', [BuildWeddingController::class, 'step']);
+Route::post('/paket/custom/{slug}', [BuildWeddingController::class, 'select']);
+Route::delete('/paket/custom/{slug}', [BuildWeddingController::class, 'remove']);
 
 // Place detail route after custom routes to avoid conflict with "custom"
 Route::get('/paket/{slug}', [CatalogController::class, 'packageDetail']);

@@ -1,0 +1,81 @@
+@extends('layouts.main')
+
+@section('content')
+<div class="bg-surface-white pb-xl pt-10 md:pt-16">
+    <div class="max-w-container-max mx-auto px-margin-mobile md:px-gutter">
+
+        @include('components.paket-stepper', ['currentStep' => $steps->search(fn ($s) => $s->id === $category->id) + 1])
+
+        <div class="flex flex-col lg:flex-row gap-10 items-start">
+
+            <!-- Pilihan Layanan -->
+            <div class="w-full lg:w-2/3">
+                <h2 class="font-display-lg text-display-lg md:text-[56px] text-primary mb-4 leading-tight">Pilih {{ $category->name }}</h2>
+                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-12">
+                    {{ $category->description ?? 'Pilih layanan ' . $category->name . ' dari vendor mitra kami, atau lewati langkah ini.' }}
+                </p>
+
+                @php $chosen = $selection->get($category->id); @endphp
+                @if($chosen)
+                <form method="POST" action="{{ url('/paket/custom/' . $category->slug) }}" class="mb-8 flex items-center justify-between gap-4 bg-surface-container-low rounded-xl px-5 py-4">
+                    @csrf
+                    @method('DELETE')
+                    <span class="font-body-sm text-body-sm text-on-surface">Terpilih: <strong>{{ $chosen->name }}</strong></span>
+                    <button type="submit" class="font-label-sm text-label-sm text-primary hover:underline">Hapus pilihan</button>
+                </form>
+                @endif
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @forelse($services as $service)
+                    @php $isChosen = $chosen?->id === $service->id; @endphp
+                    <div class="bg-surface-white border {{ $isChosen ? 'border-primary' : 'border-border-subtle' }} rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.04)] flex flex-col">
+                        <div class="h-48 overflow-hidden bg-surface-dim">
+                            @if($image = $service->media->sortBy('sort_order')->first())
+                            <img src="{{ $image->url }}" alt="{{ $image->alt_text ?? $service->name }}" class="w-full h-full object-cover">
+                            @endif
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <h3 class="font-headline-md text-headline-md text-primary mb-1">{{ $service->name }}</h3>
+                            <a href="{{ url('/vendor/' . $service->vendor->slug) }}" class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary mb-3">{{ $service->vendor->name }} · {{ $service->vendor->city }}</a>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant flex-1 mb-6">{{ $service->short_description }}</p>
+                            <div class="flex justify-between items-end">
+                                <div>
+                                    <span class="font-label-sm text-label-sm text-on-surface-variant block mb-1">{{ $service->price_type === 'starting_from' ? 'Mulai dari' : 'Harga' }}</span>
+                                    <span class="font-label-md text-label-md text-on-surface">Rp {{ number_format($service->price, 0, ',', '.') }}@if($service->unit)<span class="text-on-surface-variant"> / {{ $service->unit }}</span>@endif</span>
+                                </div>
+                                @if($isChosen)
+                                <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center" title="Terpilih">
+                                    <span class="material-symbols-outlined text-[20px]">check</span>
+                                </span>
+                                @else
+                                <form method="POST" action="{{ url('/paket/custom/' . $category->slug) }}">
+                                    @csrf
+                                    <input type="hidden" name="service_id" value="{{ $service->id }}">
+                                    <button type="submit" class="w-10 h-10 rounded-full border border-border-subtle flex items-center justify-center text-on-surface-variant hover:bg-primary hover:text-on-primary hover:border-primary transition-colors" title="Pilih layanan ini">
+                                        <span class="material-symbols-outlined text-[20px]">add</span>
+                                    </button>
+                                </form>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="col-span-full py-12 text-center text-on-surface-variant">
+                        <p>Belum ada layanan {{ $category->name }}. Silakan lanjut ke langkah berikutnya.</p>
+                    </div>
+                    @endforelse
+                </div>
+
+                @if($services->hasPages())
+                <div class="mt-xl pt-8 border-t border-border-subtle">
+                    {{ $services->links() }}
+                </div>
+                @endif
+            </div>
+
+            @include('components.paket-sidebar')
+
+        </div>
+    </div>
+</div>
+@endsection

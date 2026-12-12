@@ -47,12 +47,13 @@ class DatabaseSeeder extends Seeder
         DB::table('user_roles')->insert(['user_id' => $vendorUser1->id, 'role_id' => $vendorRole->id]);
 
         // 3. Categories
-        $catDekorasi = Category::create(['name' => 'Dekorasi', 'slug' => 'dekorasi']);
-        $catMakeup = Category::create(['name' => 'Make Up', 'slug' => 'make-up']);
-        $catDokumentasi = Category::create(['name' => 'Dokumentasi', 'slug' => 'dokumentasi']);
-        $catHiburan = Category::create(['name' => 'Hiburan', 'slug' => 'hiburan']);
+        $catCatering = Category::create(['name' => 'Catering', 'slug' => 'catering', 'sort_order' => 1]);
+        $catDekorasi = Category::create(['name' => 'Dekorasi', 'slug' => 'dekorasi', 'sort_order' => 2]);
+        $catMakeup = Category::create(['name' => 'Make Up', 'slug' => 'make-up', 'sort_order' => 3]);
+        $catDokumentasi = Category::create(['name' => 'Dokumentasi', 'slug' => 'dokumentasi', 'sort_order' => 4]);
+        $catHiburan = Category::create(['name' => 'Hiburan', 'slug' => 'hiburan', 'sort_order' => 5]);
         
-        $catPaketComplete = Category::create(['name' => 'Complete Wedding', 'slug' => 'complete-wedding']);
+        $catPaketComplete = Category::create(['name' => 'Complete Wedding', 'slug' => 'complete-wedding', 'sort_order' => 6]);
 
         // 4. Vendor
         $vendor1 = Vendor::create([
