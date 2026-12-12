@@ -20,21 +20,21 @@
 
     <!-- Ringkasan Keuangan Vendor -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-md mb-xl">
-        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-lg">
+        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-md sm:p-lg min-w-0">
             <p class="font-label-sm text-label-sm text-on-surface-variant">Total Uang Masuk (Midtrans)</p>
-            <p class="font-headline-lg text-headline-lg text-primary mt-1">{{ $rp($summary['gross_paid']) }}</p>
+            <p class="font-headline-lg text-[18px] sm:text-headline-lg text-primary mt-1 break-words">{{ $rp($summary['gross_paid']) }}</p>
         </div>
-        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-lg">
+        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-md sm:p-lg min-w-0">
             <p class="font-label-sm text-label-sm text-on-surface-variant">Komisi Platform ({{ $summary['commission_rate'] }}%)</p>
-            <p class="font-headline-lg text-headline-lg text-on-surface mt-1">{{ $rp($summary['platform_fee']) }}</p>
+            <p class="font-headline-lg text-[18px] sm:text-headline-lg text-on-surface mt-1 break-words">{{ $rp($summary['platform_fee']) }}</p>
         </div>
-        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-lg">
+        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-md sm:p-lg min-w-0">
             <p class="font-label-sm text-label-sm text-on-surface-variant">Hak Bersih Vendor</p>
-            <p class="font-headline-lg text-headline-lg text-on-surface mt-1">{{ $rp($summary['net_earned']) }}</p>
+            <p class="font-headline-lg text-[18px] sm:text-headline-lg text-on-surface mt-1 break-words">{{ $rp($summary['net_earned']) }}</p>
         </div>
-        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-lg">
+        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-md sm:p-lg min-w-0">
             <p class="font-label-sm text-label-sm text-on-surface-variant">Saldo Siap Dicairkan</p>
-            <p class="font-headline-lg text-headline-lg text-primary mt-1">{{ $rp($summary['available_balance']) }}</p>
+            <p class="font-headline-lg text-[18px] sm:text-headline-lg text-primary mt-1 break-words">{{ $rp($summary['available_balance']) }}</p>
         </div>
     </section>
 

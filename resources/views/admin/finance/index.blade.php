@@ -22,7 +22,7 @@
     ] as [$label, $value, $hint])
     <div class="bg-surface-white border border-border-subtle rounded-2xl p-6">
         <p class="text-[12px] text-on-surface-variant mb-1">{{ $label }}</p>
-        <h3 class="text-[22px] font-bold text-on-surface whitespace-nowrap">{{ $value }}</h3>
+        <h3 class="text-[17px] sm:text-[22px] font-bold text-on-surface break-words">{{ $value }}</h3>
         <p class="text-[11px] text-on-surface-variant mt-1">{{ $hint }}</p>
     </div>
     @endforeach

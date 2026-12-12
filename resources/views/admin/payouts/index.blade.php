@@ -21,21 +21,21 @@
 
 <!-- KPI Cards -->
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="bg-surface-white border border-border-subtle rounded-2xl p-5">
+    <div class="bg-surface-white border border-border-subtle rounded-2xl p-4 sm:p-5 min-w-0">
         <p class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Total Masuk (Midtrans)</p>
-        <p class="text-[22px] font-bold text-[#470519] mt-1">{{ $rp($stats['gross_paid']) }}</p>
+        <p class="text-[17px] sm:text-[22px] font-bold text-[#470519] mt-1 break-words">{{ $rp($stats['gross_paid']) }}</p>
     </div>
-    <div class="bg-surface-white border border-border-subtle rounded-2xl p-5">
+    <div class="bg-surface-white border border-border-subtle rounded-2xl p-4 sm:p-5 min-w-0">
         <p class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Estimasi Komisi ({{ $stats['commission_rate'] }}%)</p>
-        <p class="text-[22px] font-bold text-on-surface mt-1">{{ $rp($stats['platform_fee']) }}</p>
+        <p class="text-[17px] sm:text-[22px] font-bold text-on-surface mt-1 break-words">{{ $rp($stats['platform_fee']) }}</p>
     </div>
-    <div class="bg-surface-white border border-border-subtle rounded-2xl p-5">
+    <div class="bg-surface-white border border-border-subtle rounded-2xl p-4 sm:p-5 min-w-0">
         <p class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Menunggu / Diproses ({{ $stats['pending_count'] }})</p>
-        <p class="text-[22px] font-bold text-[#6F1D33] mt-1">{{ $rp($stats['pending_total']) }}</p>
+        <p class="text-[17px] sm:text-[22px] font-bold text-[#6F1D33] mt-1 break-words">{{ $rp($stats['pending_total']) }}</p>
     </div>
-    <div class="bg-surface-white border border-border-subtle rounded-2xl p-5">
+    <div class="bg-surface-white border border-border-subtle rounded-2xl p-4 sm:p-5 min-w-0">
         <p class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Sudah Ditransfer</p>
-        <p class="text-[22px] font-bold text-emerald-700 mt-1">{{ $rp($stats['paid_total']) }}</p>
+        <p class="text-[17px] sm:text-[22px] font-bold text-emerald-700 mt-1 break-words">{{ $rp($stats['paid_total']) }}</p>
     </div>
 </div>
 

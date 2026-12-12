@@ -167,3 +167,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// PWA: daftarkan service worker hanya di halaman aplikasi (yang memuat manifest), bukan di undangan tamu.
+if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}

@@ -28,10 +28,10 @@
         Akun Anda sedang menunggu verifikasi admin. Layanan sudah tampil di katalog, namun tanpa lencana "Terverifikasi".
     </p>
     @endif
-    <nav class="flex flex-wrap gap-x-6 gap-y-2">
+    <nav x-data x-init="$el.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' })" class="flex gap-x-6 overflow-x-auto whitespace-nowrap -mx-margin-mobile px-margin-mobile md:mx-0 md:px-0 [scrollbar-width:none]">
         @foreach($tabs as $path => $label)
         @php $active = $path === '/mitra' ? request()->is('mitra') || request()->is('mitra/booking/*') : request()->is(ltrim($path, '/') . '*'); @endphp
-        <a href="{{ url($path) }}" class="pb-3 font-label-md text-label-md border-b-2 {{ $active ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-primary' }}">{{ $label }}</a>
+        <a href="{{ url($path) }}" @if($active) aria-current="page" @endif class="shrink-0 pb-3 font-label-md text-label-md border-b-2 {{ $active ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-primary' }}">{{ $label }}</a>
         @endforeach
     </nav>
 </div>

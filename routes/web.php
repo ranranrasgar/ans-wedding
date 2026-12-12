@@ -25,6 +25,7 @@ Route::domain('{subdomain}.' . config('app.base_domain'))
     });
 
 Route::get('/', [HomeController::class, 'index']);
+Route::get('/manifest.webmanifest', App\Http\Controllers\ManifestController::class);
 
 Route::get('/inspirasi', [PortfolioController::class, 'inspiration']);
 
