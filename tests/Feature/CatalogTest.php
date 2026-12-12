@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Package;
 use App\Models\Service;
+use App\Models\ServiceMedia;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -111,15 +112,21 @@ class CatalogTest extends TestCase
         $dekorasi = Category::create(['name' => 'Dekorasi', 'slug' => 'dekorasi']);
         $makeup = Category::create(['name' => 'Make Up', 'slug' => 'make-up']);
 
-        Service::factory()->create(['name' => 'Dekor Pelaminan', 'vendor_id' => $this->vendor()->id, 'category_id' => $dekorasi->id]);
-        Service::factory()->create(['name' => 'Rias Pengantin', 'vendor_id' => $this->vendor()->id, 'category_id' => $makeup->id]);
-        Service::factory()->create(['name' => 'Dekor Vendor Tutup', 'vendor_id' => $this->vendor(['status' => 'inactive'])->id, 'category_id' => $dekorasi->id]);
+        $s1 = Service::factory()->create(['name' => 'Dekor Pelaminan', 'vendor_id' => $this->vendor()->id, 'category_id' => $dekorasi->id]);
+        $s2 = Service::factory()->create(['name' => 'Rias Pengantin', 'vendor_id' => $this->vendor()->id, 'category_id' => $makeup->id]);
+        $s3 = Service::factory()->create(['name' => 'Dekor Vendor Tutup', 'vendor_id' => $this->vendor(['status' => 'inactive'])->id, 'category_id' => $dekorasi->id]);
+        $s4 = Service::factory()->create(['name' => 'Dekor Tanpa Foto', 'vendor_id' => $this->vendor()->id, 'category_id' => $dekorasi->id]);
+
+        foreach ([$s1, $s2, $s3] as $svc) {
+            ServiceMedia::create(['service_id' => $svc->id, 'media_type' => 'image', 'url' => 'https://example.test/foto.jpg', 'sort_order' => 1]);
+        }
 
         $this->get('/kategori/dekorasi')
             ->assertOk()
             ->assertSee('Dekor Pelaminan')
             ->assertDontSee('Rias Pengantin')
-            ->assertDontSee('Dekor Vendor Tutup');
+            ->assertDontSee('Dekor Vendor Tutup')
+            ->assertDontSee('Dekor Tanpa Foto');
     }
 
     public function test_unknown_category_returns_404(): void

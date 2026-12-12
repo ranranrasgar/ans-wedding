@@ -34,7 +34,13 @@
         <div class="w-full max-w-[420px]">
             <img src="{{ asset('logo.png') }}" alt="Ans Wedding Logo" class="h-16 mb-6">
             <h2 class="font-display-lg text-4xl lg:text-[44px] leading-[1.1] text-primary mb-3 font-bold font-['Playfair_Display']">Client<br>Portal</h2>
-            <p class="font-body-sm text-sm text-on-surface-variant mb-8">Silakan masuk ke akun Anda.</p>
+            <p class="font-body-sm text-sm text-on-surface-variant mb-6">Silakan masuk ke akun Anda.</p>
+
+            @if(! empty(session('build_wedding')) || str_contains((string) session('url.intended'), '/checkout'))
+            <div class="mb-5 rounded-lg border border-primary/30 bg-surface-container-low px-4 py-3 text-xs text-primary leading-relaxed">
+                Pilihan layanan pernikahan Anda sudah tersimpan. Silakan masuk atau daftar calon pengantin untuk langsung melanjutkan ke formulir pemesanan &amp; pembayaran.
+            </div>
+            @endif
 
             <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-5">
                 @csrf

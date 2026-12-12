@@ -43,7 +43,10 @@ class CatalogController extends Controller
             'urut' => ['nullable', 'in:' . implode(',', array_keys(self::PACKAGE_SORTS))],
         ]);
 
-        $query = Package::with(['vendor', 'category'])->where('status', 'active');
+        $query = Package::with(['vendor', 'category'])
+            ->where('status', 'active')
+            ->whereNotNull('cover_url')
+            ->where('cover_url', '!=', '');
 
         if ($q = $filters['q'] ?? null) {
             $query->where(fn ($w) => $w->where('name', 'like', "%{$q}%")->orWhere('description', 'like', "%{$q}%"));
@@ -204,6 +207,7 @@ class CatalogController extends Controller
             ->where('category_id', $category->id)
             ->where('status', 'active')
             ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
+            ->whereHas('media', fn ($m) => $m->whereNotNull('url')->where('url', '!=', ''))
             ->orderBy('price')
             ->paginate(12);
 

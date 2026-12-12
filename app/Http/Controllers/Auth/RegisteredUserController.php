@@ -62,6 +62,10 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        $default = ! empty($request->session()->get('build_wedding'))
+            ? '/checkout'
+            : route('dashboard', absolute: false);
+
+        return redirect()->intended($default);
     }
 }

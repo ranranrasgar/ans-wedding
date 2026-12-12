@@ -67,7 +67,7 @@
             <div>
                 <label for="photo" class="font-label-md text-label-md mb-xs block">Foto Utama</label>
                 <input id="photo" name="photo" type="file" accept="image/*" class="block w-full font-body-sm text-body-sm"/>
-                <p class="text-[11px] text-on-surface-variant mt-1">JPG/PNG maks. 4 MB. {{ $service->exists ? 'Kosongkan bila tidak diganti.' : '' }}</p>
+                <p class="text-[11px] text-on-surface-variant mt-1">JPG/PNG maks. 4 MB. Disarankan diisi agar layanan tampil di katalog &amp; Bangun Pernikahanmu. {{ $service->exists ? 'Kosongkan bila tidak diganti.' : '' }}</p>
                 <x-input-error :messages="$errors->get('photo')" class="mt-1" />
             </div>
             <div>

@@ -37,7 +37,13 @@
                 <a href="{{ route('register') }}" class="text-center py-2 px-3 rounded-md bg-primary text-on-primary text-[13px] font-semibold">Calon Pengantin</a>
                 <a href="{{ route('vendor.register') }}" class="text-center py-2 px-3 rounded-md text-on-surface-variant hover:text-primary text-[13px] font-semibold">Daftar Vendor</a>
             </div>
-            <p class="font-body-sm text-sm text-on-surface-variant mb-6">Mulai perjalanan menuju hari bahagia Anda.</p>
+            <p class="font-body-sm text-sm text-on-surface-variant mb-5">Mulai perjalanan menuju hari bahagia Anda.</p>
+
+            @if(! empty(session('build_wedding')) || str_contains((string) session('url.intended'), '/checkout'))
+            <div class="mb-5 rounded-lg border border-primary/30 bg-surface-container-low px-4 py-3 text-xs text-primary leading-relaxed">
+                Pilihan paket/layanan Anda sudah tersimpan. Setelah mendaftar, Anda akan langsung diarahkan ke formulir pemesanan &amp; pembayaran.
+            </div>
+            @endif
 
             <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-5">
                 @csrf

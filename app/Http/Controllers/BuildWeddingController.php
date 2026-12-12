@@ -101,7 +101,8 @@ class BuildWeddingController extends Controller
     private function availableServices()
     {
         return Service::where('status', 'active')
-            ->whereHas('vendor', fn ($v) => $v->where('status', 'active'));
+            ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
+            ->whereHas('media', fn ($m) => $m->whereNotNull('url')->where('url', '!=', ''));
     }
 
     /** Layanan terpilih yang masih tersedia, dikunci per category_id, urut sesuai langkah. */

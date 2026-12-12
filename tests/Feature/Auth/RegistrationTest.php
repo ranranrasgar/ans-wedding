@@ -79,4 +79,19 @@ class RegistrationTest extends TestCase
         $this->post('/register', ['phone' => 'telepon saya'])->assertSessionHasErrors('phone');
         $this->assertGuest();
     }
+
+    public function test_registration_preserves_intended_checkout_redirect(): void
+    {
+        $response = $this->withSession([
+            'url.intended' => url('/checkout?package=intimate'),
+        ])->post('/register', [
+            'full_name' => 'Rina & Adi',
+            'email' => 'rina@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'terms' => '1',
+        ]);
+
+        $response->assertRedirect(url('/checkout?package=intimate'));
+    }
 }

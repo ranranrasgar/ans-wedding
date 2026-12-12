@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Service;
+use App\Models\ServiceMedia;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,17 +25,28 @@ class BuildWeddingTest extends TestCase
         Category::create(['name' => 'Complete Wedding', 'slug' => 'complete-wedding']);
     }
 
-    private function service(Category $category, string $name, int $price, array $vendor = []): Service
+    private function service(Category $category, string $name, int $price, array $vendor = [], bool $withPhoto = true): Service
     {
         $vendor = Vendor::factory()->create($vendor + ['status' => 'active']);
 
-        return Service::factory()->create([
+        $service = Service::factory()->create([
             'vendor_id' => $vendor->id,
             'category_id' => $category->id,
             'name' => $name,
             'price' => $price,
             'status' => 'active',
         ]);
+
+        if ($withPhoto) {
+            ServiceMedia::create([
+                'service_id' => $service->id,
+                'media_type' => 'image',
+                'url' => 'https://example.test/service.jpg',
+                'sort_order' => 1,
+            ]);
+        }
+
+        return $service;
     }
 
     public function test_start_redirects_to_first_category_step(): void
@@ -112,5 +124,44 @@ class BuildWeddingTest extends TestCase
 
         $this->delete('/paket/custom')->assertRedirect('/paket/custom');
         $this->get('/paket/custom/review')->assertDontSee('Rias Adat');
+    }
+
+    public function test_services_without_photo_are_hidden_from_steps(): void
+    {
+        $this->service($this->dekorasi, 'Dekor Dengan Foto', 10_000_000, [], true);
+        $this->service($this->dekorasi, 'Dekor Tanpa Foto', 8_000_000, [], false);
+
+        $this->get('/paket/custom/dekorasi')
+            ->assertOk()
+            ->assertSee('Dekor Dengan Foto')
+            ->assertDontSee('Dekor Tanpa Foto');
+    }
+
+    public function test_guest_registering_after_custom_selection_redirects_to_checkout_keeping_items(): void
+    {
+        $dekor = $this->service($this->dekorasi, 'Dekor Taman', 10_000_000);
+        $rias = $this->service($this->makeup, 'Rias Adat', 5_000_000);
+
+        $this->post('/paket/custom/dekorasi', ['service_id' => $dekor->id]);
+        $this->post('/paket/custom/make-up', ['service_id' => $rias->id]);
+
+        // Klik Lanjut ke Pemesanan saat belum login -> ke /login dengan url.intended=/checkout
+        $this->get('/checkout')->assertRedirect('/login');
+
+        // Daftar calon pengantin -> langsung masuk kembali ke /checkout dengan pilihan lengkap
+        $this->post('/register', [
+            'full_name' => 'Nadia Putri',
+            'email' => 'nadia@example.com',
+            'phone' => '081234567800',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'terms' => '1',
+        ])->assertRedirect('/checkout');
+
+        $this->get('/checkout')
+            ->assertOk()
+            ->assertSee('Dekor Taman')
+            ->assertSee('Rias Adat')
+            ->assertSee('Rp 15.000.000');
     }
 }

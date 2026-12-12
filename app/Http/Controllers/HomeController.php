@@ -14,6 +14,8 @@ class HomeController extends Controller
     {
         $featuredPackages = Package::with(['vendor', 'category'])
             ->where('status', 'active')
+            ->whereNotNull('cover_url')
+            ->where('cover_url', '!=', '')
             ->where('featured', true)
             ->limit(3)
             ->get();
@@ -22,6 +24,8 @@ class HomeController extends Controller
         if ($featuredPackages->isEmpty()) {
             $featuredPackages = Package::with(['vendor', 'category'])
                 ->where('status', 'active')
+                ->whereNotNull('cover_url')
+                ->where('cover_url', '!=', '')
                 ->limit(3)
                 ->get();
         }
@@ -29,7 +33,8 @@ class HomeController extends Controller
         $categories = Category::whereNull('parent_id')
             ->where('status', 'active')
             ->withCount(['services' => fn ($s) => $s->where('status', 'active')
-                ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))])
+                ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
+                ->whereHas('media', fn ($m) => $m->whereNotNull('url')->where('url', '!=', ''))])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

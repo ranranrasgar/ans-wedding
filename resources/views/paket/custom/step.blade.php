@@ -1,17 +1,17 @@
 @extends('layouts.main')
 
 @section('content')
-<div class="bg-surface-white pb-xl pt-10 md:pt-16">
+<div class="bg-surface-white pb-24 lg:pb-xl pt-6 md:pt-16">
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-gutter">
 
         @include('components.paket-stepper', ['currentStep' => $steps->search(fn ($s) => $s->id === $category->id) + 1])
 
-        <div class="flex flex-col lg:flex-row gap-10 items-start">
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
 
             <!-- Pilihan Layanan -->
             <div class="w-full lg:w-2/3">
-                <h2 class="font-display-lg text-display-lg md:text-[56px] text-primary mb-4 leading-tight">Pilih {{ $category->name }}</h2>
-                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-12">
+                <h2 class="font-display-lg text-3xl md:text-[56px] text-primary mb-2 md:mb-4 leading-tight">Pilih {{ $category->name }}</h2>
+                <p class="font-body-lg text-sm md:text-body-lg text-on-surface-variant max-w-2xl mb-6 md:mb-12">
                     {{ $category->description ?? 'Pilih layanan ' . $category->name . ' dari vendor mitra kami, atau lewati langkah ini.' }}
                 </p>
 
@@ -28,10 +28,10 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @forelse($services as $service)
                     @php $isChosen = $chosen?->id === $service->id; @endphp
-                    <div class="bg-surface-white border {{ $isChosen ? 'border-primary' : 'border-border-subtle' }} rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.04)] flex flex-col">
-                        <div class="h-48 overflow-hidden bg-surface-dim">
+                    <div data-service-card class="bg-surface-white border {{ $isChosen ? 'border-primary' : 'border-border-subtle' }} rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.04)] flex flex-col">
+                        <div class="h-44 sm:h-48 overflow-hidden bg-surface-dim">
                             @if($image = $service->media->sortBy('sort_order')->first())
-                            <img src="{{ $image->url }}" alt="{{ $image->alt_text ?? $service->name }}" class="w-full h-full object-cover">
+                            <img src="{{ $image->url }}" alt="{{ $image->alt_text ?? $service->name }}" loading="lazy" onerror="this.closest('[data-service-card]')?.remove()" class="w-full h-full object-cover">
                             @endif
                         </div>
                         <div class="p-6 flex-1 flex flex-col">
@@ -75,6 +75,19 @@
 
             @include('components.paket-sidebar')
 
+        </div>
+    </div>
+
+    <!-- Sticky Action Bar (Mobile) -->
+    <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-white/95 backdrop-blur border-t border-border-subtle px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div class="max-w-container-max mx-auto flex items-center justify-between gap-4">
+            <div>
+                <p class="font-label-sm text-[11px] text-on-surface-variant">Estimasi ({{ $selection->count() }}/{{ $steps->count() }} dipilih)</p>
+                <p class="font-headline-md text-base text-primary font-bold">Rp {{ number_format($selection->sum('price'), 0, ',', '.') }}</p>
+            </div>
+            <a href="{{ $nextUrl }}" class="bg-primary text-on-primary font-label-md text-sm px-6 py-3 rounded-full hover:bg-primary-container transition-colors whitespace-nowrap">
+                Lanjut &rarr;
+            </a>
         </div>
     </div>
 </div>
