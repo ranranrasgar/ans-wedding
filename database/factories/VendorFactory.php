@@ -16,8 +16,8 @@ class VendorFactory extends Factory
             'province' => $this->faker->state(),
             'status' => $this->faker->randomElement(['active', 'active', 'active', 'inactive']),
             'verification_status' => $this->faker->randomElement(['verified', 'verified', 'unverified', 'pending']),
-            'average_rating' => $this->faker->randomFloat(1, 4.0, 5.0),
-            'total_reviews' => $this->faker->numberBetween(0, 500),
+            'average_rating' => 0, // diisi dari ulasan asli (Review::refreshAggregates)
+            'total_reviews' => 0,
         ];
     }
 }

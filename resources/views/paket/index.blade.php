@@ -110,16 +110,18 @@
             <a href="{{ url('/paket/' . $package->slug) }}" class="block bg-surface-white border border-border-subtle rounded-[16px] overflow-hidden flex flex-col hover:shadow-[0_4px_20px_rgba(31,27,28,0.08)] transition-shadow duration-300 group cursor-pointer">
                 <div class="p-2 pb-0">
                     <div class="relative w-full h-64 rounded-[12px] overflow-hidden">
-                        <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" alt="{{ $package->name }}" src="{{ $package->cover_url ?? 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070' }}"/>
+                        @include('partials.photo', ['src' => $package->cover_url, 'alt' => $package->name, 'class' => 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out'])
                         @if($package->featured)
                         <div class="absolute top-3 left-3 flex gap-2">
                             <span class="bg-primary text-on-primary px-3 py-1 rounded-full font-label-sm text-label-sm">Eksklusif</span>
                         </div>
                         @endif
+                        @if($package->total_reviews > 0)
                         <div class="absolute top-3 right-3 bg-surface-white/90 backdrop-blur-sm px-2 py-1 rounded-full flex items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined text-secondary text-[14px] icon-fill">star</span>
                             <span class="font-label-sm text-label-sm text-on-surface">{{ number_format($package->average_rating, 1) }}</span>
                         </div>
+                        @endif
                     </div>
                 </div>
                 <div class="p-5 flex flex-col grow">
@@ -133,9 +135,9 @@
                             <span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>
                             <span class="font-label-md text-label-md text-primary font-bold">Rp {{ number_format($package->base_price, 0, ',', '.') }}</span>
                         </div>
-                        <button class="text-primary hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center">
+                        <span class="text-primary group-hover:bg-primary/5 p-2 rounded-full transition-colors flex items-center justify-center" aria-hidden="true">
                             <span class="material-symbols-outlined">arrow_forward</span>
-                        </button>
+                        </span>
                     </div>
                 </div>
             </a>

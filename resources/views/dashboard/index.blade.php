@@ -96,6 +96,15 @@
                 </dl>
             </div>
 
+            <a href="{{ url('/checklist') }}" class="block bg-surface-white border border-border-subtle rounded-[16px] p-6 ambient-shadow hover:border-secondary transition-colors">
+                <div class="flex justify-between items-baseline mb-3">
+                    <h3 class="font-headline-md text-headline-md text-primary">Checklist</h3>
+                    <span class="font-label-md text-label-md text-on-surface">{{ $checklist['total'] ? $checklist['percent'] . '%' : 'Mulai' }}</span>
+                </div>
+                <div class="w-full bg-surface-variant rounded-full h-2 mb-3"><div class="bg-primary h-2 rounded-full" style="width: {{ $checklist['percent'] }}%"></div></div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $checklist['total'] ? $checklist['done'] . ' dari ' . $checklist['total'] . ' tugas selesai' : 'Susun daftar persiapan pernikahan Anda.' }}</p>
+            </a>
+
             @if($profile)
             <div class="bg-surface-white border border-border-subtle rounded-[16px] p-6 ambient-shadow">
                 <h3 class="font-headline-md text-headline-md text-primary mb-4">Profil Pernikahan</h3>

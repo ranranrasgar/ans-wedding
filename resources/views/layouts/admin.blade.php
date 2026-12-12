@@ -21,8 +21,8 @@
     <aside class="w-[260px] bg-[#fbf9f9] border-r border-border-subtle flex flex-col fixed inset-y-0 left-0 z-20">
         <!-- Brand / Profile Title -->
         <div class="pt-10 px-8 mb-8">
-            <h1 class="font-display-lg text-[22px] font-bold text-[#470519] font-['Playfair_Display'] mb-1">Admin Utama</h1>
-            <p class="font-body-sm text-[13px] text-on-surface-variant">Super Admin</p>
+            <h1 class="font-display-lg text-[22px] font-bold text-[#470519] font-['Playfair_Display'] mb-1">{{ auth()->user()->full_name ?: 'Admin' }}</h1>
+            <p class="font-body-sm text-[13px] text-on-surface-variant truncate">{{ auth()->user()->email }}</p>
         </div>
 
         <!-- Navigation Menu -->
@@ -64,7 +64,7 @@
             </a>
 
             <!-- Pengaturan -->
-            <a href="{{ route('admin.settings.general') ?? '#' }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.settings.*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+            <a href="{{ route('admin.settings.general') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.settings.*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
                 <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.settings.*') ? 'text-white' : '' }}">settings</span>
                 <span class="font-label-md text-[13px] {{ request()->routeIs('admin.settings.*') ? 'font-semibold' : 'font-medium' }}">Pengaturan</span>
             </a>
@@ -89,20 +89,21 @@
         <header class="h-[72px] bg-[#fbf9f9] border-b border-border-subtle flex items-center justify-between px-10 sticky top-0 z-10">
             <!-- Left Actions (Search) -->
             <div class="w-1/2 flex items-center">
-                <div class="relative w-full max-w-[320px]">
+                <form method="GET" action="{{ route('admin.settings.users') }}" class="relative w-full max-w-[320px]">
                     <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-                    <input type="text" placeholder="Cari client, vendor..." class="w-full pl-11 pr-4 py-2 rounded-full bg-surface-white border border-border-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px] transition-colors text-on-surface placeholder-on-surface-variant/70">
-                </div>
+                    <input type="search" name="q" value="{{ request()->routeIs('admin.settings.users') ? request('q') : '' }}" placeholder="Cari user (nama/email)..." aria-label="Cari user" class="w-full pl-11 pr-4 py-2 rounded-full bg-surface-white border border-border-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px] transition-colors text-on-surface placeholder-on-surface-variant/70">
+                </form>
             </div>
 
             <!-- Right Actions -->
             <div class="w-1/2 flex items-center justify-end gap-4">
-                <button class="text-on-surface hover:text-[#470519] transition-colors p-2 rounded-full hover:bg-surface-variant">
-                    <span class="material-symbols-outlined text-[22px]">notifications</span>
-                </button>
-                <button class="text-on-surface hover:text-[#470519] transition-colors p-2 rounded-full hover:bg-surface-variant">
-                    <span class="material-symbols-outlined text-[22px]">account_circle</span>
-                </button>
+                <a href="{{ url('/') }}" target="_blank" class="text-[13px] text-on-surface-variant hover:text-[#470519]">Lihat situs</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="text-on-surface hover:text-[#470519] transition-colors p-2 rounded-full hover:bg-surface-variant flex items-center gap-1 text-[13px]">
+                        <span class="material-symbols-outlined text-[22px]">logout</span> Keluar
+                    </button>
+                </form>
             </div>
         </header>
 

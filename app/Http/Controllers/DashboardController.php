@@ -36,7 +36,15 @@ class DashboardController extends Controller
             ->limit(3)
             ->get();
 
+        $taskTotal = $profile ? $profile->tasks()->count() : 0;
+        $taskDone = $profile ? $profile->tasks()->where('status', 'completed')->count() : 0;
+
         return view('dashboard.index', [
+            'checklist' => [
+                'total' => $taskTotal,
+                'done' => $taskDone,
+                'percent' => $taskTotal ? (int) round($taskDone / $taskTotal * 100) : 0,
+            ],
             'user' => $user,
             'profile' => $profile,
             'daysLeft' => $daysLeft,

@@ -42,8 +42,8 @@ class PackageFactory extends Factory
             'wedding_style' => $this->faker->randomElement(['Modern', 'Adat Jawa', 'Adat Sunda', 'Minimalis', 'Rustic', 'Glamour']),
             'status' => 'active',
             'featured' => $this->faker->boolean(20),
-            'average_rating' => $this->faker->randomFloat(1, 4.0, 5.0),
-            'total_reviews' => $this->faker->numberBetween(0, 200),
+            'average_rating' => 0, // diisi dari ulasan asli (Review::refreshAggregates)
+            'total_reviews' => 0,
         ];
     }
 }

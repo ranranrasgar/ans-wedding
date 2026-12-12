@@ -24,16 +24,6 @@
             <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
             <span class="font-label-sm text-[13px]">Manajemen User</span>
         </a>
-        
-        <a href="{{ route('admin.settings.database') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg border {{ request()->routeIs('admin.settings.database') ? 'bg-surface-white border-border-subtle shadow-sm font-semibold text-on-surface' : 'border-transparent text-on-surface-variant hover:bg-surface-variant' }} transition-colors">
-            <span class="material-symbols-outlined text-[20px]">database</span>
-            <span class="font-label-sm text-[13px]">Database & Cloud</span>
-        </a>
-        
-        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-lg border border-transparent text-on-surface-variant hover:bg-surface-variant transition-colors">
-            <span class="material-symbols-outlined text-[20px]">integration_instructions</span>
-            <span class="font-label-sm text-[13px]">Integrasi API</span>
-        </a>
     </div>
 
     <!-- Right Content -->

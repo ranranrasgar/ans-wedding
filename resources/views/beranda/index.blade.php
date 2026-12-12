@@ -44,7 +44,7 @@
         <div class="bg-surface-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.06)] border border-border-subtle group">
             <div class="p-2">
                 <div class="aspect-[4/3] w-full rounded-[12px] overflow-hidden relative">
-                    <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="{{ $package->name }}" src="{{ $package->cover_url ?? 'https://lh3.googleusercontent.com/aida-public/AB6AXuCms5UGpFT6QhzAqInYYFCh3QDkrbFZkgiAzk0LeCcATtM7mlx0FSjrbX9_29lmTu8rwGPGVHK84HofftE6MszVyNuqd5t6LtS6Sk4V69dtjX0G3eQlM7D-N3Xlstke7qa6rDoL25dz_1iakYOziCJIkQZWrS8KwnvLbkijjUJPZOy4wmJDnIsxoAvBn-1So8qqw3zz22khKfV_CxyNzGJPff3RbZTxQwM0nN6-d-LbIy_5_h8UMM6aIg' }}"/>
+                    @include('partials.photo', ['src' => $package->cover_url, 'alt' => $package->name, 'class' => 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-700'])
                     @if($package->featured)
                     <div class="absolute top-4 right-4 bg-secondary-fixed/90 backdrop-blur-sm px-3 py-1 rounded-full font-label-sm text-label-sm text-on-secondary-fixed">Premium</div>
                     @endif
@@ -108,8 +108,12 @@
                 <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $vendor->city }}</p>
                 <p class="font-body-sm text-body-sm text-on-surface flex items-center gap-1">
                     <span class="material-symbols-outlined icon-fill text-secondary text-base">star</span>
+                    @if($vendor->total_reviews > 0)
                     {{ number_format($vendor->average_rating, 1) }}
                     <span class="text-on-surface-variant">({{ $vendor->total_reviews }} ulasan)</span>
+                    @else
+                    <span class="text-on-surface-variant">Belum ada ulasan</span>
+                    @endif
                 </p>
             </div>
         </a>

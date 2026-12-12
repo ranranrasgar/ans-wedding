@@ -10,10 +10,7 @@
     </div>
     <!-- Hero Gallery -->
     <div class="w-full h-[300px] md:h-[600px] rounded-xl overflow-hidden mb-xl relative group">
-        <img class="w-full h-full object-cover" alt="{{ $package->name }}" src="{{ $package->cover_url ?? 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc' }}"/>
-        <button class="absolute bottom-4 right-4 bg-surface-white text-on-surface px-4 py-2 rounded-lg font-label-md text-label-md flex items-center gap-2 ambient-shadow hover:bg-surface-dim transition-colors">
-            <span class="material-symbols-outlined">grid_view</span> Lihat Semua Foto
-        </button>
+        @include('partials.photo', ['src' => $package->cover_url, 'alt' => $package->name, 'class' => 'w-full h-full object-cover'])
     </div>
     <!-- Main Content & Sidebar Layout -->
     <div class="flex flex-col md:flex-row gap-xl">
@@ -127,31 +124,7 @@
                     <a href="{{ url('/checkout?package=' . $package->slug) }}" class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors flex justify-center items-center gap-2">
                         Pesan Sekarang <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
                     </a>
-                    <div x-data="{
-                            open: false, date: '', loading: false, result: null,
-                            async check() {
-                                if (!this.date) return;
-                                this.loading = true; this.result = null;
-                                const res = await fetch('{{ url('/paket/' . $package->slug . '/ketersediaan') }}?tanggal=' + this.date, { headers: { Accept: 'application/json' } });
-                                const body = await res.json();
-                                this.result = res.ok ? body : { available: false, message: body.errors?.tanggal?.[0] ?? 'Tanggal tidak valid.' };
-                                this.loading = false;
-                            }
-                        }">
-                        <button type="button" @click="open = !open" class="w-full bg-transparent border border-outline-variant text-text-variant py-3 rounded-lg font-label-md text-label-md hover:border-secondary hover:text-secondary transition-colors">
-                            Tanya Ketersediaan
-                        </button>
-                        <div x-show="open" x-cloak class="mt-3 space-y-2">
-                            <div class="flex gap-2">
-                                <input type="date" x-model="date" min="{{ now()->addDay()->toDateString() }}" aria-label="Tanggal pernikahan"
-                                       class="flex-1 bg-surface-white border border-border-subtle rounded-lg px-3 py-2 font-body-sm text-body-sm focus:outline-none focus:border-secondary">
-                                <button type="button" @click="check()" :disabled="!date || loading" class="px-4 rounded-lg bg-primary text-on-primary font-label-md text-label-md disabled:opacity-50">
-                                    <span x-text="loading ? 'Cek…' : 'Cek'"></span>
-                                </button>
-                            </div>
-                            <p x-show="result" x-text="result?.message" :class="result?.available ? 'text-[#1E5B2D]' : 'text-error'" class="font-body-sm text-body-sm"></p>
-                        </div>
-                    </div>
+                    @include('partials.availability-check', ['endpoint' => url('/paket/' . $package->slug . '/ketersediaan')])
                 </div>
                 @if($whatsappUrl)
                 <div class="border-t border-border-subtle pt-md">

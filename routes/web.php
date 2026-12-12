@@ -3,19 +3,19 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BuildWeddingController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Mitra;
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index']);
 
-Route::get('/inspirasi', function () {
-    return view('inspirasi.index');
-});
+Route::get('/inspirasi', [PortfolioController::class, 'inspiration']);
 
 Route::get('/paket', [CatalogController::class, 'packages']);
 
@@ -64,22 +64,22 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::get('/portofolio', function () {
-    return view('portofolio.index');
-});
-
-Route::get('/portofolio/detail', function () {
-    return view('portofolio.detail');
-});
+Route::get('/portofolio', [PortfolioController::class, 'index']);
+Route::get('/portofolio/{slug}', [PortfolioController::class, 'show']);
 
 Route::get('/vendor', [CatalogController::class, 'vendors']);
 
 Route::get('/vendor/{slug}', [CatalogController::class, 'vendorDetail']);
+Route::get('/vendor/{slug}/ketersediaan', [CatalogController::class, 'vendorAvailability']);
 
 Route::get('/kategori/{slug}', [CatalogController::class, 'category']);
 
-Route::get('/checklist', function () {
-    return view('checklist.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/checklist', [ChecklistController::class, 'index']);
+    Route::post('/checklist', [ChecklistController::class, 'store']);
+    Route::patch('/checklist/tanggal', [ChecklistController::class, 'updateDate']);
+    Route::patch('/checklist/{id}', [ChecklistController::class, 'toggle']);
+    Route::delete('/checklist/{id}', [ChecklistController::class, 'destroy']);
 });
 
 Route::middleware('guest')->group(function () {
@@ -110,22 +110,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/categories/{id}/edit', [Admin\CategoryController::class, 'edit'])->name('admin.categories.edit');
     Route::put('/admin/categories/{id}', [Admin\CategoryController::class, 'update'])->name('admin.categories.update');
 
-    Route::get('/admin/packages', function () {
-        return view('admin.package.index');
-    })->name('admin.packages');
+    Route::get('/admin/packages', [Admin\PackageController::class, 'index'])->name('admin.packages');
+    Route::patch('/admin/packages/{id}', [Admin\PackageController::class, 'update'])->name('admin.packages.update');
 
     Route::prefix('admin/settings')->name('admin.settings.')->group(function () {
-        Route::get('/general', function () {
-            return view('admin.settings.general');
-        })->name('general');
-
-        Route::get('/database', function () {
-            return view('admin.settings.database');
-        })->name('database');
-
-        Route::get('/users', function () {
-            return view('admin.settings.users');
-        })->name('users');
+        Route::get('/general', [Admin\SettingController::class, 'edit'])->name('general');
+        Route::put('/general', [Admin\SettingController::class, 'update'])->name('general.update');
+        Route::get('/users', [Admin\UserController::class, 'index'])->name('users');
+        Route::patch('/users/{id}', [Admin\UserController::class, 'update'])->name('users.update');
     });
 });
 

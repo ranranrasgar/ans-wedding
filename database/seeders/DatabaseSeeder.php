@@ -65,8 +65,8 @@ class DatabaseSeeder extends Seeder
             'province' => 'DKI Jakarta',
             'status' => 'active',
             'verification_status' => 'verified',
-            'average_rating' => 4.8,
-            'total_reviews' => 24,
+            'average_rating' => 0,
+            'total_reviews' => 0,
         ]);
 
         // 5. Services

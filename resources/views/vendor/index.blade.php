@@ -56,7 +56,7 @@
                 </p>
                 <p class="font-body-sm text-body-sm text-on-surface flex items-center gap-1">
                     <span class="material-symbols-outlined icon-fill text-secondary text-base">star</span>
-                    {{ number_format($vendor->average_rating, 1) }}
+                    {{ $vendor->total_reviews > 0 ? number_format($vendor->average_rating, 1) . " ({$vendor->total_reviews} ulasan)" : "Belum ada ulasan" }}
                     <span class="text-on-surface-variant">· {{ $vendor->services_count }} layanan</span>
                 </p>
             </div>

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Package;
 use App\Models\Service;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\Vendor;
 use App\Models\VendorAvailability;
 use Illuminate\Support\Carbon;
@@ -92,6 +93,8 @@ class CatalogController extends Controller
     public function packageDetail($slug)
     {
         $package = Package::with(['vendor', 'category', 'items.service.media', 'items.service.category'])
+            ->where('status', 'active')
+            ->whereHas('vendor', fn ($q) => $q->where('status', 'active'))
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -108,7 +111,7 @@ class CatalogController extends Controller
             'reviewCount' => (clone $published)->count(),
             'reviewAverage' => (float) (clone $published)->avg('rating'),
             'highlights' => $highlights,
-            'whatsappUrl' => $this->whatsappUrl($package),
+            'whatsappUrl' => $this->whatsappUrl($package->vendor, 'paket "' . $package->name . '"'),
         ]);
     }
 
@@ -116,9 +119,22 @@ class CatalogController extends Controller
     public function packageAvailability(Request $request, string $slug)
     {
         $package = Package::where('slug', $slug)->firstOrFail();
+
+        return $this->availabilityResponse($request, $package->vendor_id);
+    }
+
+    public function vendorAvailability(Request $request, string $slug)
+    {
+        $vendor = Vendor::where('slug', $slug)->where('status', 'active')->firstOrFail();
+
+        return $this->availabilityResponse($request, $vendor->id);
+    }
+
+    private function availabilityResponse(Request $request, string $vendorId)
+    {
         $data = $request->validate(['tanggal' => ['required', 'date', 'after:today']]);
 
-        $taken = VendorAvailability::where('vendor_id', $package->vendor_id)
+        $taken = VendorAvailability::where('vendor_id', $vendorId)
             ->whereDate('date', $data['tanggal'])
             ->whereIn('status', ['booked', 'blocked'])
             ->exists();
@@ -134,9 +150,9 @@ class CatalogController extends Controller
     }
 
     /** Tautan WhatsApp vendor (nomor lokal 08… diubah ke 628…), atau null bila tidak ada nomor. */
-    private function whatsappUrl(Package $package): ?string
+    private function whatsappUrl(?Vendor $vendor, ?string $topic = null): ?string
     {
-        $digits = preg_replace('/\D/', '', (string) $package->vendor?->phone);
+        $digits = preg_replace('/\D/', '', (string) $vendor?->phone);
         if ($digits === '') {
             return null;
         }
@@ -144,7 +160,7 @@ class CatalogController extends Controller
             $digits = '62' . substr($digits, 1);
         }
 
-        $text = 'Halo ' . $package->vendor->name . ', saya tertarik dengan paket "' . $package->name . '" di Ans Wedding.';
+        $text = 'Halo ' . $vendor->name . ', saya tertarik dengan ' . ($topic ?? 'layanan Anda') . ' di ' . Setting::value('site_name') . '.';
 
         return 'https://wa.me/' . $digits . '?text=' . rawurlencode($text);
     }
@@ -196,10 +212,19 @@ class CatalogController extends Controller
 
     public function vendorDetail($slug)
     {
-        $vendor = \App\Models\Vendor::with(['services', 'packages', 'portfolios'])
-            ->where('slug', $slug)
-            ->firstOrFail();
+        $vendor = Vendor::where('slug', $slug)->where('status', 'active')->firstOrFail();
 
-        return view('vendor.detail', compact('vendor'));
+        $published = Review::where('vendor_id', $vendor->id)->where('status', 'published');
+
+        return view('vendor.detail', [
+            'vendor' => $vendor,
+            'services' => $vendor->services()->with(['media', 'category'])->where('status', 'active')->orderBy('price')->get(),
+            'packages' => $vendor->packages()->where('status', 'active')->orderBy('base_price')->get(),
+            'portfolios' => $vendor->portfolios()->where('status', 'active')->latest()->get(),
+            'reviews' => (clone $published)->with('user')->latest()->limit(6)->get(),
+            'reviewCount' => (clone $published)->count(),
+            'reviewAverage' => (float) (clone $published)->avg('rating'),
+            'whatsappUrl' => $this->whatsappUrl($vendor),
+        ]);
     }
 }

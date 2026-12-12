@@ -124,7 +124,8 @@ class AdminPanelTest extends TestCase
         $customer->roles()->attach(Role::firstOrCreate(['name' => 'customer']));
         $booking = $this->booking([], $customer);
 
-        $this->actingAs($this->admin)->get('/admin/clients')->assertOk()->assertSee('Klien Pertama')->assertDontSee($this->admin->email);
+        $this->actingAs($this->admin)->get('/admin/clients')->assertOk()->assertSee('Klien Pertama')
+            ->assertViewHas('clients', fn ($page) => ! $page->pluck('id')->contains($this->admin->id));
         $this->actingAs($this->admin)->get('/admin/clients/' . $customer->id)
             ->assertOk()->assertSee('Aulia')->assertSee($booking->booking_number);
     }
