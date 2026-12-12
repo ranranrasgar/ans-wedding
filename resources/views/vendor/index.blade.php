@@ -54,11 +54,17 @@
                 <p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
                     <span class="material-symbols-outlined text-base">location_on</span>{{ $vendor->city }}
                 </p>
-                <p class="font-body-sm text-body-sm text-on-surface flex items-center gap-1">
-                    <span class="material-symbols-outlined icon-fill text-secondary text-base">star</span>
-                    {{ $vendor->total_reviews > 0 ? number_format($vendor->average_rating, 1) . " ({$vendor->total_reviews} ulasan)" : "Belum ada ulasan" }}
+                <div class="font-body-sm text-body-sm text-on-surface flex flex-wrap items-center gap-1.5">
+                    @if($vendor->total_reviews > 0)
+                        @include('partials.stars', ['rating' => $vendor->average_rating, 'count' => $vendor->total_reviews])
+                    @else
+                        <span class="inline-flex items-center gap-1">
+                            <span class="material-symbols-outlined icon-fill text-secondary text-base">star</span>
+                            <span>Belum ada ulasan</span>
+                        </span>
+                    @endif
                     <span class="text-on-surface-variant">· {{ $vendor->services_count }} layanan</span>
-                </p>
+                </div>
             </div>
         </a>
         @empty

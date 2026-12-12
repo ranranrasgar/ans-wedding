@@ -36,7 +36,12 @@
                         </div>
                         <div class="p-6 flex-1 flex flex-col">
                             <h3 class="font-headline-md text-headline-md text-primary mb-1">{{ $service->name }}</h3>
-                            <a href="{{ url('/vendor/' . $service->vendor->slug) }}" class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary mb-3">{{ $service->vendor->name }} · {{ $service->vendor->city }}</a>
+                            <a href="{{ url('/vendor/' . $service->vendor->slug) }}" class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary mb-2">{{ $service->vendor->name }} · {{ $service->vendor->city }}</a>
+                            @if(($service->reviews_count ?? 0) > 0)
+                            <div class="mb-2">
+                                @include('partials.stars', ['rating' => $service->reviews_avg_rating, 'count' => $service->reviews_count])
+                            </div>
+                            @endif
                             <p class="font-body-sm text-body-sm text-on-surface-variant flex-1 mb-6">{{ $service->short_description }}</p>
                             <div class="flex justify-between items-end">
                                 <div>

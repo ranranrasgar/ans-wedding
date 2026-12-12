@@ -40,11 +40,22 @@
             </div>
             <div class="p-5 flex flex-col grow">
                 <h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">{{ $service->name }}</h3>
-                <a href="{{ url('/vendor/' . $service->vendor->slug) }}" class="flex items-center gap-1 text-on-surface-variant hover:text-primary mb-3">
+                <a href="{{ url('/vendor/' . $service->vendor->slug) }}" class="flex items-center gap-1 text-on-surface-variant hover:text-primary mb-2">
                     <span class="material-symbols-outlined text-[16px]">storefront</span>
                     <span class="font-body-sm text-body-sm">{{ $service->vendor->name }} · {{ $service->vendor->city }}</span>
                 </a>
-                <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-4">{{ $service->short_description }}</p>
+                @if(($service->reviews_count ?? 0) > 0)
+                <div class="mb-2">
+                    @include('partials.stars', ['rating' => $service->reviews_avg_rating, 'count' => $service->reviews_count])
+                </div>
+                @endif
+                <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-3">{{ $service->short_description }}</p>
+                @if($latestReview = $service->reviews->first())
+                <div class="mb-4 p-3 rounded-xl bg-surface border border-border-subtle text-xs text-on-surface-variant">
+                    <p class="italic line-clamp-2">"{{ $latestReview->comment }}"</p>
+                    <p class="mt-1 text-[11px] font-medium text-primary">— {{ $latestReview->user?->full_name ?? 'Pasangan Terverifikasi' }}</p>
+                </div>
+                @endif
                 <div class="mt-auto pt-4 border-t border-border-subtle">
                     <span class="font-label-sm text-label-sm text-on-surface-variant block mb-0.5">{{ $service->price_type === 'starting_from' ? 'Mulai dari' : 'Harga' }}</span>
                     <span class="font-label-md text-label-md text-primary font-bold">

@@ -37,4 +37,9 @@ class Service extends Model
     {
         return $this->hasMany(ServiceMedia::class);
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 }

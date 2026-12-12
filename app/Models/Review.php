@@ -26,6 +26,21 @@ class Review extends Model
         return $this->belongsTo(Booking::class);
     }
 
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
+    }
+
+    public function package()
+    {
+        return $this->belongsTo(Package::class);
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class);
+    }
+
     /** Hitung ulang rating rata-rata dan jumlah ulasan vendor (dan paket) dari ulasan yang terbit. */
     public static function refreshAggregates(string $vendorId, ?string $packageId): void
     {

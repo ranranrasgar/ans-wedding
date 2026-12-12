@@ -126,10 +126,15 @@
                 </div>
                 <div class="p-5 flex flex-col grow">
                     <h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">{{ $package->name }}</h3>
-                    <div class="flex items-center gap-1 text-on-surface-variant mb-4">
+                    <div class="flex items-center gap-1 text-on-surface-variant mb-2">
                         <span class="material-symbols-outlined text-[16px]">storefront</span>
                         <span class="font-body-sm text-body-sm">{{ $package->vendor->name ?? 'Unknown Vendor' }}</span>
                     </div>
+                    @if($package->total_reviews > 0)
+                    <div class="mb-3">
+                        @include('partials.stars', ['rating' => $package->average_rating, 'count' => $package->total_reviews])
+                    </div>
+                    @endif
                     <div class="mt-auto pt-4 border-t border-border-subtle flex justify-between items-end">
                         <div class="flex flex-col">
                             <span class="font-label-sm text-label-sm text-on-surface-variant mb-0.5">Mulai dari</span>

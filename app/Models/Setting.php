@@ -10,6 +10,7 @@ class Setting extends Model
     public const DEFAULTS = [
         'site_name' => 'Ans Wedding',
         'site_tagline' => 'Modern Romantic Luxury.',
+        'site_hero_image' => null,
         'contact_email' => null,
         'contact_phone' => null,
         'instagram_url' => null,

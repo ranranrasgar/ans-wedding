@@ -33,6 +33,8 @@ class BuildWeddingController extends Controller
 
         $services = $this->availableServices()
             ->with(['vendor', 'media'])
+            ->withAvg(['reviews' => fn ($q) => $q->where('status', 'published')], 'rating')
+            ->withCount(['reviews' => fn ($q) => $q->where('status', 'published')])
             ->where('category_id', $category->id)
             ->orderBy('price')
             ->paginate(12);

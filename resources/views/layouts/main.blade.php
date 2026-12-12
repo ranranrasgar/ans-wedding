@@ -23,6 +23,14 @@
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get(['id', 'name', 'slug', 'icon']);
+        $catIconMap = [
+            'catering' => 'restaurant',
+            'dekorasi' => 'yard',
+            'make-up' => 'face',
+            'dokumentasi' => 'photo_camera',
+            'hiburan' => 'music_note',
+        ];
+        $layananActive = request()->is('kategori/*', 'paket', 'paket/*');
         $homeUrl = match (true) {
             ! auth()->check() => null,
             auth()->user()->hasRole('admin') => url('/admin/dashboard'),
@@ -31,12 +39,12 @@
         };
     @endphp
     <!-- TopNavBar -->
-    <header class="bg-surface border-b border-border-subtle sticky top-0 z-50" x-data="{ menu: false, layananOpen: false, layananMobile: {{ request()->is('kategori/*') ? 'true' : 'false' }} }">
+    <header class="bg-surface border-b border-border-subtle sticky top-0 z-50" x-data="{ menu: false, layananOpen: false, layananMobile: {{ $layananActive ? 'true' : 'false' }} }">
         <div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-20 gap-4">
             <a href="{{ url('/') }}" class="flex items-center shrink-0">
                 <img src="{{ asset('logo.png') }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">
             </a>
-            <nav class="hidden md:flex items-center gap-5 lg:gap-7 whitespace-nowrap">
+            <nav class="hidden md:flex items-center gap-6 lg:gap-8 whitespace-nowrap">
                 <a class="{{ request()->is('/') ? 'text-primary' : 'text-on-surface-variant' }} hover:text-primary transition-colors font-label-md text-label-md" href="{{ url('/') }}">Eksplorasi</a>
 
                 <div class="relative py-2"
@@ -47,7 +55,7 @@
                     <button type="button"
                             @click="layananOpen = !layananOpen"
                             :aria-expanded="layananOpen"
-                            class="inline-flex items-center gap-1 {{ request()->is('kategori/*') ? 'text-primary' : 'text-on-surface-variant' }} hover:text-primary transition-colors font-label-md text-label-md cursor-pointer">
+                            class="inline-flex items-center gap-1 {{ $layananActive ? 'text-primary' : 'text-on-surface-variant' }} hover:text-primary transition-colors font-label-md text-label-md cursor-pointer">
                         <span>Layanan</span>
                         <span class="material-symbols-outlined text-[18px] transition-transform duration-150" :class="layananOpen ? 'rotate-180' : ''">expand_more</span>
                     </button>
@@ -55,18 +63,21 @@
                     <div x-show="layananOpen" x-cloak x-transition.opacity.duration.150ms
                          class="absolute left-0 top-full pt-1 w-[440px] max-w-[90vw] z-50">
                         <div class="bg-surface-white border border-border-subtle rounded-2xl shadow-xl p-3">
-                            @if($navCategories->isNotEmpty())
-                                <div class="grid grid-cols-2 gap-1">
-                                    @foreach($navCategories as $navCat)
-                                    <a href="{{ url('/kategori/' . $navCat->slug) }}"
-                                       class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-colors {{ request()->is('kategori/' . $navCat->slug) ? 'bg-surface-container-low text-primary font-semibold' : 'text-on-surface hover:bg-surface-variant hover:text-primary' }}">
-                                        <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">{{ $navCat->icon ?? 'celebration' }}</span>
-                                        <span class="truncate">{{ $navCat->name }}</span>
-                                    </a>
-                                    @endforeach
-                                </div>
-                            @endif
-                            <div class="{{ $navCategories->isNotEmpty() ? 'mt-2 pt-2 border-t border-border-subtle' : '' }} flex items-center justify-between gap-2 px-2 text-[12px]">
+                            <div class="grid grid-cols-2 gap-1">
+                                @foreach($navCategories as $navCat)
+                                <a href="{{ url('/kategori/' . $navCat->slug) }}"
+                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-colors {{ request()->is('kategori/' . $navCat->slug) ? 'bg-surface-container-low text-primary font-semibold' : 'text-on-surface hover:bg-surface-variant hover:text-primary' }}">
+                                    <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">{{ $navCat->icon ?: ($catIconMap[$navCat->slug] ?? 'celebration') }}</span>
+                                    <span class="truncate">{{ $navCat->name }}</span>
+                                </a>
+                                @endforeach
+                                <a href="{{ url('/paket') }}"
+                                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-colors {{ request()->is('paket') ? 'bg-surface-container-low text-primary font-semibold' : 'text-on-surface hover:bg-surface-variant hover:text-primary' }}">
+                                    <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">inventory_2</span>
+                                    <span class="truncate">Paket Pernikahan</span>
+                                </a>
+                            </div>
+                            <div class="mt-2 pt-2 border-t border-border-subtle flex items-center justify-between gap-2 px-2 text-[12px]">
                                 <a href="{{ url('/paket/custom') }}" class="font-semibold text-primary hover:underline inline-flex items-center gap-1">
                                     Bangun Pernikahanmu &rarr;
                                 </a>
@@ -76,7 +87,7 @@
                     </div>
                 </div>
 
-                @foreach(['/paket' => 'Paket Pernikahan', '/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/inspirasi' => 'Inspirasi'] as $path => $label)
+                @foreach(['/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/inspirasi' => 'Inspirasi'] as $path => $label)
                 @php $active = request()->is(ltrim($path, '/'), ltrim($path, '/') . '/*'); @endphp
                 <a class="{{ $active ? 'text-primary' : 'text-on-surface-variant' }} hover:text-primary transition-colors font-label-md text-label-md" href="{{ url($path) }}">{{ $label }}</a>
                 @endforeach
@@ -110,22 +121,26 @@
             <a class="font-label-md text-label-md {{ request()->is('/') ? 'text-primary' : 'text-on-surface' }} hover:text-primary" href="{{ url('/') }}">Eksplorasi</a>
 
             <div>
-                <button type="button" @click="layananMobile = !layananMobile" class="w-full flex items-center justify-between font-label-md text-label-md {{ request()->is('kategori/*') ? 'text-primary' : 'text-on-surface' }} hover:text-primary">
+                <button type="button" @click="layananMobile = !layananMobile" class="w-full flex items-center justify-between font-label-md text-label-md {{ $layananActive ? 'text-primary' : 'text-on-surface' }} hover:text-primary">
                     <span>Layanan</span>
                     <span class="material-symbols-outlined text-[18px] transition-transform" :class="layananMobile ? 'rotate-180' : ''">expand_more</span>
                 </button>
                 <div x-show="layananMobile" x-cloak class="mt-2 pl-3 border-l border-border-subtle grid grid-cols-1 gap-1.5">
                     @foreach($navCategories as $navCat)
                     <a href="{{ url('/kategori/' . $navCat->slug) }}" class="flex items-center gap-2 py-1 text-[13px] {{ request()->is('kategori/' . $navCat->slug) ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary' }}">
-                        <span class="material-symbols-outlined text-[16px] text-secondary">{{ $navCat->icon ?? 'celebration' }}</span>
+                        <span class="material-symbols-outlined text-[16px] text-secondary">{{ $navCat->icon ?: ($catIconMap[$navCat->slug] ?? 'celebration') }}</span>
                         <span>{{ $navCat->name }}</span>
                     </a>
                     @endforeach
+                    <a href="{{ url('/paket') }}" class="flex items-center gap-2 py-1 text-[13px] {{ request()->is('paket') ? 'text-primary font-semibold' : 'text-on-surface-variant hover:text-primary' }}">
+                        <span class="material-symbols-outlined text-[16px] text-secondary">inventory_2</span>
+                        <span>Paket Pernikahan</span>
+                    </a>
                     <a href="{{ url('/paket/custom') }}" class="py-1 text-[13px] font-semibold text-primary">Bangun Pernikahanmu &rarr;</a>
                 </div>
             </div>
 
-            @foreach(['/paket' => 'Paket Pernikahan', '/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/inspirasi' => 'Inspirasi'] as $path => $label)
+            @foreach(['/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/inspirasi' => 'Inspirasi'] as $path => $label)
             <a class="font-label-md text-label-md {{ request()->is(ltrim($path, '/'), ltrim($path, '/') . '/*') ? 'text-primary' : 'text-on-surface' }} hover:text-primary" href="{{ url($path) }}">{{ $label }}</a>
             @endforeach
             <div class="border-t border-border-subtle pt-3 flex gap-4">

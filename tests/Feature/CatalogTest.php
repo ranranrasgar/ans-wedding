@@ -153,6 +153,7 @@ class CatalogTest extends TestCase
             ->assertSee('Layanan')
             ->assertSee(url('/kategori/catering'), false)
             ->assertSee('Catering')
+            ->assertSee('Paket Pernikahan')
             ->assertDontSee('Kategori Nonaktif')
             ->assertDontSee('Sub Catering');
     }

@@ -209,7 +209,13 @@ class CatalogController extends Controller
             'urut' => ['nullable', 'in:harga_terendah,harga_tertinggi,terbaru'],
         ]);
 
-        $query = Service::with(['vendor', 'media'])
+        $query = Service::with([
+            'vendor',
+            'media',
+            'reviews' => fn ($q) => $q->where('status', 'published')->with('user')->latest(),
+        ])
+            ->withAvg(['reviews' => fn ($q) => $q->where('status', 'published')], 'rating')
+            ->withCount(['reviews' => fn ($q) => $q->where('status', 'published')])
             ->where('category_id', $category->id)
             ->where('status', 'active')
             ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
@@ -244,10 +250,16 @@ class CatalogController extends Controller
 
         return view('vendor.detail', [
             'vendor' => $vendor,
-            'services' => $vendor->services()->with(['media', 'category'])->where('status', 'active')->orderBy('price')->get(),
+            'services' => $vendor->services()
+                ->with(['media', 'category'])
+                ->withAvg(['reviews' => fn ($q) => $q->where('status', 'published')], 'rating')
+                ->withCount(['reviews' => fn ($q) => $q->where('status', 'published')])
+                ->where('status', 'active')
+                ->orderBy('price')
+                ->get(),
             'packages' => $vendor->packages()->where('status', 'active')->orderBy('base_price')->get(),
             'portfolios' => $vendor->portfolios()->where('status', 'active')->latest()->get(),
-            'reviews' => (clone $published)->with('user')->latest()->limit(6)->get(),
+            'reviews' => (clone $published)->with(['user', 'service', 'package'])->latest()->limit(8)->get(),
             'reviewCount' => (clone $published)->count(),
             'reviewAverage' => (float) (clone $published)->avg('rating'),
             'whatsappUrl' => $this->whatsappUrl($vendor),

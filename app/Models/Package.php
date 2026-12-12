@@ -36,4 +36,9 @@ class Package extends Model
     {
         return $this->hasMany(PackageItem::class);
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 }

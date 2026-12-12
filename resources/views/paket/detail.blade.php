@@ -23,8 +23,12 @@
                     <span class="bg-secondary-fixed bg-opacity-20 text-on-secondary-fixed-variant px-2 py-1 rounded font-label-sm text-label-sm">Eksklusif</span>
                     @endif
                     <div class="flex items-center text-secondary">
+                        @if($reviewCount)
+                        @include('partials.stars', ['rating' => $reviewAverage, 'count' => $reviewCount])
+                        @else
                         <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
-                        <span class="font-label-md text-label-md ml-1">{{ $reviewCount ? number_format($reviewAverage, 1) . ' (' . $reviewCount . ' Ulasan)' : 'Belum ada ulasan' }}</span>
+                        <span class="font-label-md text-label-md ml-1">Belum ada ulasan</span>
+                        @endif
                     </div>
                 </div>
                 <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-primary mb-md">{{ $package->name }}</h1>
@@ -49,7 +53,7 @@
             <div class="flex border-b border-border-subtle mb-lg overflow-x-auto">
                 <button class="tab-btn px-4 py-3 font-label-md text-label-md text-primary border-b-2 border-primary" onclick="switchTab('ringkasan', this)">Ringkasan</button>
                 <button class="tab-btn px-4 py-3 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" onclick="switchTab('termasuk', this)">Apa yang Termasuk</button>
-                <button class="tab-btn px-4 py-3 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" onclick="switchTab('ulasan', this)">Ulasan</button>
+                <button class="tab-btn px-4 py-3 font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" onclick="switchTab('ulasan', this)">Ulasan{{ $reviewCount > 0 ? ' (' . $reviewCount . ')' : '' }}</button>
             </div>
             <!-- Tabs Content -->
             <div class="tab-content active font-body-md text-body-md text-text-variant space-y-md" id="ringkasan">

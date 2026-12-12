@@ -37,10 +37,10 @@
                         </div>
                     </div>
                     <div class="bg-secondary-fixed/30 text-on-secondary-fixed px-4 py-2 rounded-full flex items-center gap-2 font-label-md text-label-md whitespace-nowrap">
-                        <span class="material-symbols-outlined text-secondary icon-fill">star</span>
                         @if($reviewCount)
-                        {{ number_format($reviewAverage, 1) }} <span class="font-normal text-on-surface-variant opacity-80">({{ $reviewCount }} Ulasan)</span>
+                        @include('partials.stars', ['rating' => $reviewAverage, 'count' => $reviewCount])
                         @else
+                        <span class="material-symbols-outlined text-secondary icon-fill">star</span>
                         <span class="font-normal text-on-surface-variant">Belum ada ulasan</span>
                         @endif
                     </div>
@@ -71,6 +71,11 @@
                                         </span>
                                     </div>
                                     @if($service->category)<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">{{ $service->category->name }}</p>@endif
+                                    @if(($service->reviews_count ?? 0) > 0)
+                                    <div class="mb-1.5">
+                                        @include('partials.stars', ['rating' => $service->reviews_avg_rating, 'count' => $service->reviews_count])
+                                    </div>
+                                    @endif
                                     <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{{ $service->short_description ?: $service->description }}</p>
                                 </div>
                                 @if($service->category)
@@ -128,7 +133,12 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         @foreach($reviews as $review)
                         <div class="bg-surface-variant/30 rounded-[16px] p-6 border border-border-subtle">
-                            <p class="text-secondary text-[18px] tracking-wider mb-3" aria-label="{{ $review->rating }} dari 5">{{ str_repeat('★', $review->rating) }}<span class="text-outline-variant">{{ str_repeat('★', 5 - $review->rating) }}</span></p>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <p class="text-secondary text-[18px] tracking-wider" aria-label="{{ $review->rating }} dari 5">{{ str_repeat('★', $review->rating) }}<span class="text-outline-variant">{{ str_repeat('★', 5 - $review->rating) }}</span></p>
+                                @if($review->service || $review->package)
+                                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-white border border-border-subtle text-primary">{{ $review->package?->name ?? $review->service?->name }}</span>
+                                @endif
+                            </div>
                             @if($review->comment)<p class="font-body-md text-body-md text-on-surface italic mb-6">"{{ $review->comment }}"</p>@endif
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center font-label-md text-on-surface-variant">{{ mb_substr($review->user?->full_name ?? 'C', 0, 1) }}</div>

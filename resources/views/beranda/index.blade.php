@@ -21,7 +21,7 @@
     </div>
     <div class="lg:w-1/2 w-full relative">
         <div class="aspect-[4/5] w-full rounded-xl overflow-hidden relative shadow-[0_4px_20px_rgba(31,27,28,0.06)]">
-            <img class="w-full h-full object-cover" alt="Hero Image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQ5Otkjc2F2xM1wEQd8PW2dLHnp4Lr8Kv0FxRI7LXfC8vrC9Rs1EPK9LPXapqJdn4QKJKGnnQZEWToAFu2H0LTNHD24iCtKhbuSdJdRj8u7JdVxTHLW9rPE2cNSIzgi8zcxbYSvibZZLGsJnLJcMLHRRjxLe6rTFiXhCS_xwSQizymiJ5PCBg4xwLSdIAc_MrXZgqz3ecy2zo8HJ2hC7OdYR7WVlgIr6BzzvlM5YoYRqODdrfwthXy8w"/>
+            <img class="w-full h-full object-cover object-top" alt="Pengantin Ans Wedding" src="{{ \App\Models\Setting::value('site_hero_image') ?: asset('images/hero-wedding.jpg') }}"/>
         </div>
         <div class="absolute -bottom-6 -left-4 md:-left-8 bg-surface-white p-5 rounded-lg shadow-xl max-w-[280px] border border-border-subtle hidden md:block z-20 animate-float">
             <div class="flex items-center gap-3 mb-2">
@@ -51,7 +51,12 @@
                 </div>
             </div>
             <div class="p-6">
-                <h3 class="font-headline-md text-headline-md text-on-surface mb-2 line-clamp-1">{{ $package->name }}</h3>
+                <h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-1">{{ $package->name }}</h3>
+                @if($package->total_reviews > 0)
+                <div class="mb-2">
+                    @include('partials.stars', ['rating' => $package->average_rating, 'count' => $package->total_reviews])
+                </div>
+                @endif
                 <p class="font-body-sm text-body-sm text-on-surface-variant mb-4 line-clamp-2">{{ $package->short_description ?? $package->description }}</p>
                 <a href="{{ url('/paket/' . $package->slug) }}" class="text-primary font-label-md text-label-md border-b border-primary pb-1 hover:text-primary-container transition-colors w-fit block">Lihat Detail</a>
             </div>
@@ -107,12 +112,11 @@
                 </div>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $vendor->city }}</p>
                 <p class="font-body-sm text-body-sm text-on-surface flex items-center gap-1">
-                    <span class="material-symbols-outlined icon-fill text-secondary text-base">star</span>
                     @if($vendor->total_reviews > 0)
-                    {{ number_format($vendor->average_rating, 1) }}
-                    <span class="text-on-surface-variant">({{ $vendor->total_reviews }} ulasan)</span>
+                        @include('partials.stars', ['rating' => $vendor->average_rating, 'count' => $vendor->total_reviews])
                     @else
-                    <span class="text-on-surface-variant">Belum ada ulasan</span>
+                        <span class="material-symbols-outlined icon-fill text-secondary text-base">star</span>
+                        <span class="text-on-surface-variant">Belum ada ulasan</span>
                     @endif
                 </p>
             </div>
