@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Category;
 use App\Models\Package;
+use App\Models\Portfolio;
+use App\Models\Vendor;
 
 class HomeController extends Controller
 {
@@ -23,6 +26,27 @@ class HomeController extends Controller
                 ->get();
         }
             
-        return view('beranda.index', compact('featuredPackages'));
+        $categories = Category::whereNull('parent_id')
+            ->where('status', 'active')
+            ->withCount('services')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        $featuredVendors = Vendor::where('status', 'active')
+            ->where('verification_status', 'verified')
+            ->orderByDesc('average_rating')
+            ->orderByDesc('total_reviews')
+            ->limit(4)
+            ->get();
+
+        $featuredPortfolios = Portfolio::with('vendor')
+            ->where('status', 'active')
+            ->where('is_featured', true)
+            ->latest('wedding_date')
+            ->limit(3)
+            ->get();
+
+        return view('beranda.index', compact('featuredPackages', 'categories', 'featuredVendors', 'featuredPortfolios'));
     }
 }

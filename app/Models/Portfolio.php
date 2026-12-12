@@ -13,5 +13,8 @@ class Portfolio extends Model
     use HasFactory;
 use HasUuids;
 
-    //
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
+    }
 }

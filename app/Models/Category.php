@@ -33,4 +33,9 @@ use HasUuids;
     {
         return $this->hasMany(Category::class, 'parent_id');
     }
+
+    public function services()
+    {
+        return $this->hasMany(Service::class);
+    }
 }

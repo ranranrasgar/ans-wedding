@@ -20,7 +20,7 @@
         </div>
     </div>
     <div class="lg:w-1/2 w-full relative">
-        <div class="aspect-4/5 w-full rounded-xl overflow-hidden relative shadow-[0_4px_20px_rgba(31,27,28,0.06)]">
+        <div class="aspect-[4/5] w-full rounded-xl overflow-hidden relative shadow-[0_4px_20px_rgba(31,27,28,0.06)]">
             <img class="w-full h-full object-cover" alt="Hero Image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQ5Otkjc2F2xM1wEQd8PW2dLHnp4Lr8Kv0FxRI7LXfC8vrC9Rs1EPK9LPXapqJdn4QKJKGnnQZEWToAFu2H0LTNHD24iCtKhbuSdJdRj8u7JdVxTHLW9rPE2cNSIzgi8zcxbYSvibZZLGsJnLJcMLHRRjxLe6rTFiXhCS_xwSQizymiJ5PCBg4xwLSdIAc_MrXZgqz3ecy2zo8HJ2hC7OdYR7WVlgIr6BzzvlM5YoYRqODdrfwthXy8w"/>
         </div>
         <div class="absolute -bottom-6 -left-4 md:-left-8 bg-surface-white p-5 rounded-lg shadow-xl max-w-[280px] border border-border-subtle hidden md:block z-20 animate-float">
@@ -43,7 +43,7 @@
         @forelse($featuredPackages as $package)
         <div class="bg-surface-white rounded-[16px] overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.06)] border border-border-subtle group">
             <div class="p-2">
-                <div class="aspect-4/3 w-full rounded-[12px] overflow-hidden relative">
+                <div class="aspect-[4/3] w-full rounded-[12px] overflow-hidden relative">
                     <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="{{ $package->name }}" src="{{ $package->cover_url ?? 'https://lh3.googleusercontent.com/aida-public/AB6AXuCms5UGpFT6QhzAqInYYFCh3QDkrbFZkgiAzk0LeCcATtM7mlx0FSjrbX9_29lmTu8rwGPGVHK84HofftE6MszVyNuqd5t6LtS6Sk4V69dtjX0G3eQlM7D-N3Xlstke7qa6rDoL25dz_1iakYOziCJIkQZWrS8KwnvLbkijjUJPZOy4wmJDnIsxoAvBn-1So8qqw3zz22khKfV_CxyNzGJPff3RbZTxQwM0nN6-d-LbIy_5_h8UMM6aIg' }}"/>
                     @if($package->featured)
                     <div class="absolute top-4 right-4 bg-secondary-fixed/90 backdrop-blur-sm px-3 py-1 rounded-full font-label-sm text-label-sm text-on-secondary-fixed">Premium</div>
@@ -61,6 +61,108 @@
             <p>Belum ada paket yang tersedia saat ini.</p>
         </div>
         @endforelse
+    </div>
+</section>
+
+<!-- Kategori Layanan -->
+@if($categories->isNotEmpty())
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto">
+    <div class="text-center mb-12">
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Jelajahi Layanan Pernikahan</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Pilih kebutuhan satu per satu dari vendor terpercaya, lalu rangkai menjadi pernikahan versimu.</p>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        @foreach($categories as $category)
+        <a href="{{ url('/paket/custom') }}" class="bg-surface-white rounded-[16px] border border-border-subtle p-6 flex flex-col items-center text-center gap-3 shadow-[0_4px_20px_rgba(31,27,28,0.06)] hover:border-primary transition-colors">
+            <span class="material-symbols-outlined text-secondary text-4xl">{{ $category->icon ?? 'celebration' }}</span>
+            <span class="font-label-md text-label-md text-on-surface">{{ $category->name }}</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant">{{ $category->services_count }} layanan</span>
+        </a>
+        @endforeach
+    </div>
+</section>
+@endif
+
+<!-- Vendor Pilihan -->
+@if($featuredVendors->isNotEmpty())
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
+    <div class="text-center mb-12">
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Vendor Pilihan</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Vendor terverifikasi dengan penilaian terbaik dari pasangan sebelumnya.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        @foreach($featuredVendors as $vendor)
+        <a href="{{ url('/vendor/' . $vendor->slug) }}" class="bg-surface-white rounded-[16px] overflow-hidden border border-border-subtle shadow-[0_4px_20px_rgba(31,27,28,0.06)] group flex flex-col">
+            <div class="aspect-[4/3] w-full overflow-hidden bg-surface-container-high flex items-center justify-center">
+                @if($vendor->cover_url || $vendor->logo_url)
+                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="{{ $vendor->name }}" src="{{ $vendor->cover_url ?? $vendor->logo_url }}"/>
+                @else
+                <span class="font-display-lg text-display-lg text-primary">{{ mb_substr($vendor->name, 0, 1) }}</span>
+                @endif
+            </div>
+            <div class="p-5 flex flex-col gap-2">
+                <div class="flex items-center gap-1">
+                    <h3 class="font-label-md text-label-md text-on-surface line-clamp-1">{{ $vendor->name }}</h3>
+                    <span class="material-symbols-outlined text-secondary icon-fill text-base" title="Terverifikasi">verified</span>
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $vendor->city }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface flex items-center gap-1">
+                    <span class="material-symbols-outlined icon-fill text-secondary text-base">star</span>
+                    {{ number_format($vendor->average_rating, 1) }}
+                    <span class="text-on-surface-variant">({{ $vendor->total_reviews }} ulasan)</span>
+                </p>
+            </div>
+        </a>
+        @endforeach
+    </div>
+</section>
+@endif
+
+<!-- Pernikahan Nyata -->
+@if($featuredPortfolios->isNotEmpty())
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
+        <div>
+            <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Pernikahan Nyata, Cerita Nyata</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">Hasil karya vendor kami di hari bahagia para pasangan.</p>
+        </div>
+        <a href="{{ url('/portofolio') }}" class="text-primary font-label-md text-label-md border-b border-primary pb-1 hover:text-primary-container transition-colors w-fit">Lihat Semua Portofolio</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        @foreach($featuredPortfolios as $portfolio)
+        <div class="group">
+            <div class="aspect-[4/5] w-full rounded-xl overflow-hidden mb-4 shadow-[0_4px_20px_rgba(31,27,28,0.06)]">
+                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="{{ $portfolio->title }}" src="{{ $portfolio->cover_url }}"/>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-1">{{ $portfolio->title }}</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mb-2">{{ $portfolio->location }}</p>
+            @if($portfolio->vendor)
+            <a href="{{ url('/vendor/' . $portfolio->vendor->slug) }}" class="font-body-sm text-body-sm text-primary hover:text-primary-container transition-colors">oleh {{ $portfolio->vendor->name }}</a>
+            @endif
+        </div>
+        @endforeach
+    </div>
+</section>
+@endif
+
+<!-- Cara Kerja -->
+<section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
+    <div class="text-center mb-12">
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Cara Kerja Ans Wedding</h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        @foreach([
+            ['01', 'Jelajahi', 'Cari paket dan vendor yang sesuai.'],
+            ['02', 'Sesuaikan', 'Atur kebutuhan sesuai budget.'],
+            ['03', 'Pesan', 'Pilih tanggal dan lakukan booking.'],
+            ['04', 'Rayakan', 'Nikmati hari spesialmu.'],
+        ] as [$step, $title, $desc])
+        <div class="text-center flex flex-col items-center gap-3">
+            <span class="font-display-lg text-display-lg text-secondary">{{ $step }}</span>
+            <h3 class="font-headline-md text-headline-md text-on-surface">{{ $title }}</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $desc }}</p>
+        </div>
+        @endforeach
     </div>
 </section>
 
