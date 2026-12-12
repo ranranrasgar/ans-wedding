@@ -83,6 +83,10 @@
                     <label for="cover" class="font-label-md text-label-md mb-xs block">Upload Foto Sampul Paket (Opsional)</label>
                     @if($package->cover_url)
                     <img src="{{ $package->cover_url }}" alt="Cover Paket" class="h-16 w-28 object-cover rounded border border-border-subtle mb-2">
+                    <label class="inline-flex items-center gap-2 text-xs text-rose-700 mb-2 cursor-pointer">
+                        <input type="checkbox" name="remove_cover" value="1" class="rounded border-border-subtle text-rose-600">
+                        <span>Hapus foto sampul saat ini</span>
+                    </label>
                     @endif
                     <input id="cover" type="file" name="cover" accept="image/*" class="text-sm w-full"/>
                     <x-input-error :messages="$errors->get('cover')" class="mt-1" />

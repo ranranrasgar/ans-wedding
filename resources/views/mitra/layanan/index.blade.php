@@ -23,9 +23,16 @@
                 <p class="font-label-md text-label-md text-primary mb-4">
                     Rp {{ number_format($service->price, 0, ',', '.') }}@if($service->unit)<span class="text-on-surface-variant font-normal"> / {{ $service->unit }}</span>@endif
                 </p>
-                <div class="mt-auto flex justify-between items-center">
+                <div class="mt-auto flex justify-between items-center gap-3">
                     <span class="px-3 py-1 rounded-full font-label-sm text-label-sm {{ $service->status === 'active' ? 'bg-secondary-fixed/40' : 'bg-surface-variant' }}">{{ $service->status === 'active' ? 'Aktif' : 'Nonaktif' }}</span>
-                    <a href="{{ url('/mitra/layanan/' . $service->id . '/edit') }}" class="font-label-md text-label-md text-primary hover:underline">Ubah</a>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ url('/mitra/layanan/' . $service->id . '/edit') }}" class="font-label-md text-label-md text-primary hover:underline">Ubah</a>
+                        <form method="POST" action="{{ url('/mitra/layanan/' . $service->id) }}" onsubmit="return confirm('Hapus layanan {{ addslashes($service->name) }} beserta medianya?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="font-label-md text-label-md text-rose-700 hover:underline">Hapus</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

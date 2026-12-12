@@ -5,14 +5,21 @@ namespace Tests\Feature;
 use App\Models\Album;
 use App\Models\AlbumMedia;
 use App\Models\Booking;
+use App\Models\Category;
 use App\Models\Invitation;
+use App\Models\Package;
+use App\Models\Portfolio;
+use App\Models\PortfolioMedia;
 use App\Models\Role;
+use App\Models\Service;
+use App\Models\ServiceMedia;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\WeddingProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -205,5 +212,154 @@ class CloudflareR2StorageTest extends TestCase
         Storage::disk('r2')->assertExists('invitations/audio/local-song.mp3');
         Storage::disk('public')->assertMissing('vendors/logos/local-v.jpg');
         Storage::disk('public')->assertMissing('invitations/audio/local-song.mp3');
+    }
+
+    public function test_include_remote_syncs_seeded_external_images_once_and_reference_safe_cleanup_deletes_on_edit_and_delete(): void
+    {
+        $this->enableFakeR2Disk();
+
+        // Buat fake JPEG bytes valid agar GD optimizer dapat memprosesnya.
+        $img = imagecreatetruecolor(800, 600);
+        ob_start();
+        imagejpeg($img, null, 85);
+        $jpegBytes = ob_get_clean();
+
+        $unsplashUrl1 = 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=80';
+        $unsplashUrl2 = 'https://images.unsplash.com/photo-1555244162-803834f70033?w=800&q=80';
+
+        Http::fake([
+            'images.unsplash.com/*' => Http::response($jpegBytes, 200, ['Content-Type' => 'image/jpeg']),
+        ]);
+
+        $cat = Category::create(['name' => 'Catering', 'slug' => 'catering']);
+        $vendorOwner = User::factory()->create();
+        $vendorOwner->roles()->attach(Role::firstOrCreate(['name' => 'vendor'], ['description' => 'Vendor']));
+        $vendor = Vendor::factory()->create([
+            'owner_user_id' => $vendorOwner->id,
+            'cover_url' => $unsplashUrl1,
+        ]);
+
+        $service1 = Service::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $cat->id,
+            'name' => 'Catering Royal',
+            'status' => 'active',
+        ]);
+        ServiceMedia::create([
+            'service_id' => $service1->id,
+            'media_type' => 'image',
+            'url' => $unsplashUrl2,
+            'sort_order' => 1,
+        ]);
+
+        $package1 = Package::factory()->create([
+            'vendor_id' => $vendor->id,
+            'category_id' => $cat->id,
+            'cover_url' => $unsplashUrl1, // berbagi URL seeded yang sama dengan vendor
+        ]);
+
+        $portfolio = Portfolio::factory()->create([
+            'vendor_id' => $vendor->id,
+            'cover_url' => $unsplashUrl2,
+        ]);
+        PortfolioMedia::create([
+            'portfolio_id' => $portfolio->id,
+            'media_type' => 'image',
+            'url' => $unsplashUrl2,
+            'sort_order' => 1,
+        ]);
+
+        $this->artisan('media:migrate-to-r2 --include-remote')
+            ->assertSuccessful();
+
+        $vendor->refresh();
+        $package1->refresh();
+        $portfolio->refresh();
+        $serviceMedia = $service1->media()->firstOrFail();
+
+        $expected1 = 'https://pub-test123.r2.dev/seeded/' . sha1($unsplashUrl1) . '.jpg';
+        $expected2 = 'https://pub-test123.r2.dev/seeded/' . sha1($unsplashUrl2) . '.jpg';
+        $rel1 = 'seeded/' . sha1($unsplashUrl1) . '.jpg';
+        $rel2 = 'seeded/' . sha1($unsplashUrl2) . '.jpg';
+
+        $this->assertSame($expected1, $vendor->cover_url);
+        $this->assertSame($expected1, $package1->cover_url);
+        $this->assertSame($expected2, $serviceMedia->url);
+        $this->assertSame($expected2, $portfolio->cover_url);
+        Storage::disk('r2')->assertExists($rel1);
+        Storage::disk('r2')->assertExists($rel2);
+
+        // 1) Hapus paket 1 -> file seeded #1 TIDAK boleh terhapus karena $vendor masih memakainya
+        $this->actingAs($vendorOwner)->delete('/mitra/paket/' . $package1->id)
+            ->assertRedirect('/mitra/paket');
+        Storage::disk('r2')->assertExists($rel1);
+
+        // 2) Edit layanan (ganti foto baru), lalu hapus layanan -> foto baru ikut terhapus dari R2 tanpa jadi sampah
+        $this->actingAs($vendorOwner)->put('/mitra/layanan/' . $service1->id, [
+            'category_id' => $cat->id,
+            'name' => 'Catering Royal Edit',
+            'price' => 150000,
+            'price_type' => 'fixed',
+            'status' => 'active',
+            'photo' => UploadedFile::fake()->image('custom-catering.jpg', 1200, 900),
+        ])->assertRedirect('/mitra/layanan');
+
+        $customUrl = $service1->fresh()->media()->firstOrFail()->url;
+        $customRel = substr($customUrl, strlen('https://pub-test123.r2.dev/'));
+        Storage::disk('r2')->assertExists($customRel);
+        // Seeded #2 tetap aman karena portfolio masih memakainya
+        Storage::disk('r2')->assertExists($rel2);
+
+        $this->actingAs($vendorOwner)->delete('/mitra/layanan/' . $service1->id)
+            ->assertRedirect('/mitra/layanan');
+        Storage::disk('r2')->assertMissing($customRel);
+
+        // 3) Admin hapus vendor -> seluruh media tersisa milik vendor ($rel1 logo/cover & $rel2 portfolio) ikut bersih dari R2!
+        $admin = $this->createAdmin();
+        $this->actingAs($admin)->delete('/admin/vendors/' . $vendor->id)
+            ->assertRedirect('/admin/vendors');
+
+        Storage::disk('r2')->assertMissing($rel1);
+        Storage::disk('r2')->assertMissing($rel2);
+    }
+
+    public function test_removing_media_explicitly_via_edit_form_deletes_r2_object(): void
+    {
+        $this->enableFakeR2Disk();
+        Storage::disk('r2')->put('vendors/logos/to-remove.jpg', 'old-logo');
+        Storage::disk('r2')->put('categories/cat-old.jpg', 'old-cat');
+
+        $admin = $this->createAdmin();
+        $vendor = Vendor::factory()->create([
+            'name' => 'Vendor Hapus Logo',
+            'city' => 'Solo',
+            'logo_url' => 'https://pub-test123.r2.dev/vendors/logos/to-remove.jpg',
+        ]);
+        $cat = Category::create([
+            'name' => 'MC',
+            'slug' => 'mc-test',
+            'image_url' => 'https://pub-test123.r2.dev/categories/cat-old.jpg',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)->put('/admin/vendors/' . $vendor->id, [
+            'name' => 'Vendor Hapus Logo',
+            'city' => 'Solo',
+            'verification_status' => 'verified',
+            'status' => 'active',
+            'remove_logo' => '1',
+        ])->assertRedirect('/admin/vendors/' . $vendor->id);
+
+        $this->assertNull($vendor->fresh()->logo_url);
+        Storage::disk('r2')->assertMissing('vendors/logos/to-remove.jpg');
+
+        $this->actingAs($admin)->put('/admin/categories/' . $cat->id, [
+            'name' => 'MC',
+            'status' => 'active',
+            'remove_image' => '1',
+        ])->assertRedirect('/admin/categories');
+
+        $this->assertNull($cat->fresh()->image_url);
+        Storage::disk('r2')->assertMissing('categories/cat-old.jpg');
     }
 }

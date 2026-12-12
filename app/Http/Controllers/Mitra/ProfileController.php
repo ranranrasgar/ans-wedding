@@ -62,10 +62,14 @@ class ProfileController extends Controller
 
         if ($request->hasFile('logo')) {
             $payload['logo_url'] = ImageUploader::replacePublic($request->file('logo'), 'vendors/logos', $vendor->logo_url, 800, 88);
+        } elseif ($request->boolean('remove_logo')) {
+            $payload['logo_url'] = null;
         }
 
         if ($request->hasFile('cover')) {
             $payload['cover_url'] = ImageUploader::replacePublic($request->file('cover'), 'vendors/covers', $vendor->cover_url, 1600, 88);
+        } elseif ($request->boolean('remove_cover')) {
+            $payload['cover_url'] = null;
         }
 
         $vendor->update($payload);

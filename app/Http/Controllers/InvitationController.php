@@ -175,21 +175,31 @@ class InvitationController extends Controller
 
         if ($request->hasFile('cover_photo')) {
             $payload['cover_photo_url'] = ImageUploader::replacePublic($request->file('cover_photo'), 'invitations/photos', $invitation->cover_photo_url, 1600, 88);
+        } elseif ($request->boolean('remove_cover_photo')) {
+            $payload['cover_photo_url'] = null;
         }
         if ($request->hasFile('bride_photo')) {
             $payload['bride_photo_url'] = ImageUploader::replacePublic($request->file('bride_photo'), 'invitations/photos', $invitation->bride_photo_url, 1000, 88);
+        } elseif ($request->boolean('remove_bride_photo')) {
+            $payload['bride_photo_url'] = null;
         }
         if ($request->hasFile('groom_photo')) {
             $payload['groom_photo_url'] = ImageUploader::replacePublic($request->file('groom_photo'), 'invitations/photos', $invitation->groom_photo_url, 1000, 88);
+        } elseif ($request->boolean('remove_groom_photo')) {
+            $payload['groom_photo_url'] = null;
         }
         if ($request->hasFile('soundtrack_file')) {
             $payload['soundtrack_url'] = MediaStorage::replaceFile($request->file('soundtrack_file'), 'invitations/audio', $invitation->soundtrack_url);
             $payload['soundtrack_preset'] = 'custom';
             $payload['soundtrack_title'] = $payload['soundtrack_title'] ?: pathinfo($request->file('soundtrack_file')->getClientOriginalName(), PATHINFO_FILENAME);
+        } elseif ($request->boolean('remove_soundtrack')) {
+            $payload['soundtrack_url'] = null;
+            if ($payload['soundtrack_preset'] === 'custom') {
+                $payload['soundtrack_preset'] = 'romantic-piano';
+            }
         } elseif (! empty($data['soundtrack_url']) && ($data['soundtrack_preset'] ?? '') === 'custom') {
             $payload['soundtrack_url'] = trim($data['soundtrack_url']);
         } elseif (($data['soundtrack_preset'] ?? '') !== 'custom') {
-            MediaStorage::deleteByUrl($invitation->soundtrack_url);
             $payload['soundtrack_url'] = null;
         }
 

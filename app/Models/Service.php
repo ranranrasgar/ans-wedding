@@ -11,9 +11,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 class Service extends Model
 {
     use HasFactory;
-use HasUuids;
+    use HasUuids;
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Service $service): void {
+            // Hapus anak media secara eksplisit sebelum ON DELETE CASCADE di DB agar R2 terbersihkan.
+            $service->media()->get()->each->delete();
+        });
+    }
 
     public function vendor()
     {

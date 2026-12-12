@@ -2,13 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CleansUpMedia;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class VendorPayout extends Model
 {
+    use CleansUpMedia;
     use HasUuids;
+
+    public static function mediaUrlColumns(): array
+    {
+        return ['proof_url'];
+    }
 
     public const STATUS_LABELS = [
         'pending' => 'Menunggu Verifikasi',

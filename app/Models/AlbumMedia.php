@@ -2,16 +2,23 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CleansUpMedia;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class AlbumMedia extends Model
 {
+    use CleansUpMedia;
     use HasUuids;
 
     protected $table = 'album_media';
 
     protected $guarded = [];
+
+    public static function mediaUrlColumns(): array
+    {
+        return ['url'];
+    }
 
     public function album()
     {

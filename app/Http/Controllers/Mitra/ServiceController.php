@@ -54,9 +54,23 @@ class ServiceController extends Controller
         $data = $this->validated($request);
 
         $service->update(collect($data)->except('photo')->all());
-        $this->savePhoto($request, $service);
+
+        if ($request->boolean('remove_photo') && ! $request->hasFile('photo')) {
+            $service->media()->get()->each->delete();
+        } else {
+            $this->savePhoto($request, $service);
+        }
 
         return redirect('/mitra/layanan')->with('status', 'Layanan "' . $service->name . '" diperbarui.');
+    }
+
+    public function destroy(Request $request, string $id)
+    {
+        $service = $this->findOwned($request, $id);
+        $name = $service->name;
+        $service->delete();
+
+        return redirect('/mitra/layanan')->with('status', 'Layanan "' . $name . '" dan medianya telah dihapus.');
     }
 
     private function form(Request $request, Service $service)
@@ -94,14 +108,14 @@ class ServiceController extends Controller
             ->orderBy('sort_order')->orderBy('name');
     }
 
-    /** Foto baru menggantikan foto utama layanan. */
+    /** Foto baru menggantikan foto utama layanan tanpa menyisakan sampah di storage. */
     private function savePhoto(Request $request, Service $service): void
     {
         if (! $request->hasFile('photo')) {
             return;
         }
 
-        $primaryMedia = $service->media()->where('sort_order', 0)->first();
+        $primaryMedia = $service->media()->orderBy('sort_order')->first();
         $url = ImageUploader::replacePublic(
             $request->file('photo'),
             'services',
@@ -110,10 +124,22 @@ class ServiceController extends Controller
             88,
         );
 
-        $service->media()->updateOrCreate(['sort_order' => 0], [
+        if ($primaryMedia) {
+            $primaryMedia->update([
+                'media_type' => 'image',
+                'url' => $url,
+                'alt_text' => $service->name,
+                'sort_order' => 0,
+            ]);
+
+            return;
+        }
+
+        $service->media()->create([
             'media_type' => 'image',
             'url' => $url,
             'alt_text' => $service->name,
+            'sort_order' => 0,
         ]);
     }
 

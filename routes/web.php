@@ -61,7 +61,7 @@ Route::middleware('auth')->prefix('mitra')->group(function () {
         Route::post('/booking/{number}/status', [Mitra\BookingController::class, 'updateStatus']);
 
         Route::resource('layanan', Mitra\ServiceController::class)
-            ->only(['index', 'create', 'store', 'edit', 'update'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->parameters(['layanan' => 'id']);
 
         Route::resource('paket', Mitra\PackageController::class)

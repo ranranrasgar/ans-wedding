@@ -2,15 +2,22 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CleansUpMedia;
 use App\Support\InvitationTemplates;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class Invitation extends Model
 {
+    use CleansUpMedia;
     use HasUuids;
 
     protected $guarded = [];
+
+    public static function mediaUrlColumns(): array
+    {
+        return ['bride_photo_url', 'groom_photo_url', 'cover_photo_url', 'soundtrack_url'];
+    }
 
     protected function casts(): array
     {

@@ -84,14 +84,22 @@
                     <label for="logo" class="font-label-md text-label-md mb-xs block">Logo Vendor (Maks. 2MB)</label>
                     @if($vendor->logo_url)
                         <img src="{{ $vendor->logo_url }}" alt="Logo {{ $vendor->name }}" class="h-14 w-14 rounded-lg object-cover border border-border-subtle mb-2">
+                        <label class="inline-flex items-center gap-2 text-xs text-rose-700 mb-2 cursor-pointer">
+                            <input type="checkbox" name="remove_logo" value="1" class="rounded border-border-subtle text-rose-600">
+                            <span>Hapus logo saat ini</span>
+                        </label>
                     @endif
                     <input id="logo" type="file" name="logo" accept="image/*" class="text-sm w-full"/>
                     <x-input-error :messages="$errors->get('logo')" class="mt-1" />
                 </div>
                 <div>
-                    <label for="cover" class="font-label-md text-label-md mb-xs block">Foto Sampul Profil (Maks. 4MB)</label>
+                    <label for="cover" class="font-label-md text-label-md mb-xs block">Foto Sampul Profil (Maks. 3MB)</label>
                     @if($vendor->cover_url)
                         <img src="{{ $vendor->cover_url }}" alt="Cover {{ $vendor->name }}" class="h-14 w-28 rounded-lg object-cover border border-border-subtle mb-2">
+                        <label class="inline-flex items-center gap-2 text-xs text-rose-700 mb-2 cursor-pointer">
+                            <input type="checkbox" name="remove_cover" value="1" class="rounded border-border-subtle text-rose-600">
+                            <span>Hapus foto sampul saat ini</span>
+                        </label>
                     @endif
                     <input id="cover" type="file" name="cover" accept="image/*" class="text-sm w-full"/>
                     <x-input-error :messages="$errors->get('cover')" class="mt-1" />

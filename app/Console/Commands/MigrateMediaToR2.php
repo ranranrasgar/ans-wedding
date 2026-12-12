@@ -9,36 +9,23 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Memindahkan seluruh media tersimpan di disk lokal (`storage/app/public`) ke Cloudflare R2
- * sekaligus memperbarui seluruh referensi URL di database menjadi URL publik R2.
+ * Memindahkan seluruh media tersimpan di disk lokal (`storage/app/public`) serta
+ * gambar seed / URL eksternal (--include-remote) ke Cloudflare R2, lalu memperbarui database.
  */
 class MigrateMediaToR2 extends Command
 {
     protected $signature = 'media:migrate-to-r2
         {--delete-local : Hapus file lokal di storage/app/public setelah terverifikasi ada di R2}
+        {--include-remote : Unduh & pindahkan gambar URL eksternal (mis. data seed Unsplash) ke R2}
         {--dry-run : Tampilkan ringkasan rencana migrasi tanpa mengunggah atau mengubah data}';
 
-    protected $description = 'Migrasi seluruh file media lokal (/storage/...) ke bucket Cloudflare R2 dan perbarui URL di database';
-
-    /** @var array<string, list<string>> */
-    private const TABLE_COLUMNS = [
-        'users' => ['avatar_url'],
-        'categories' => ['image_url'],
-        'vendors' => ['logo_url', 'cover_url'],
-        'service_media' => ['url', 'thumbnail_url'],
-        'packages' => ['cover_url'],
-        'portfolios' => ['cover_url'],
-        'portfolio_media' => ['url', 'thumbnail_url'],
-        'vendor_payouts' => ['proof_url'],
-        'albums' => ['cover_url'],
-        'album_media' => ['url'],
-        'invitations' => ['bride_photo_url', 'groom_photo_url', 'cover_photo_url', 'soundtrack_url'],
-    ];
+    protected $description = 'Migrasi file media lokal (/storage/...) dan media eksternal seed ke bucket Cloudflare R2';
 
     public function handle(): int
     {
         $dryRun = (bool) $this->option('dry-run');
         $deleteLocal = (bool) $this->option('delete-local');
+        $includeRemote = (bool) $this->option('include-remote');
 
         $r2Config = config('filesystems.disks.r2', []);
         if (! $dryRun && (empty($r2Config['key']) || empty($r2Config['secret']) || empty($r2Config['bucket']) || empty($r2Config['endpoint']) || empty($r2Config['url']))) {
@@ -91,10 +78,15 @@ class MigrateMediaToR2 extends Command
             $this->line("Uploaded ke R2: {$relativePath}");
         }
 
-        $updatedRows = $this->rewriteDatabaseUrls($uploadedPaths, $dryRun);
-        $this->info(sprintf('%s %d referensi URL media di database.', $dryRun ? '[DRY-RUN] Akan memperbarui' : 'Berhasil memperbarui', $updatedRows));
+        $updatedRows = $this->rewriteLocalDatabaseUrls($uploadedPaths, $dryRun);
+        $this->info(sprintf('%s %d referensi URL lokal di database.', $dryRun ? '[DRY-RUN] Akan memperbarui' : 'Berhasil memperbarui', $updatedRows));
 
-        if ($deleteLocal && ! $dryRun) {
+        if ($includeRemote) {
+            $remoteUpdated = $this->syncRemoteDatabaseUrls($dryRun);
+            $this->info(sprintf('%s %d referensi URL eksternal/seed ke R2.', $dryRun ? '[DRY-RUN] Akan menyinkronkan' : 'Berhasil menyinkronkan', $remoteUpdated));
+        }
+
+        if ($deleteLocal && ! $dryRun && count($uploadedPaths) > 0) {
             $deleted = 0;
             foreach (array_keys($uploadedPaths) as $relativePath) {
                 if ($r2Disk->exists($relativePath)) {
@@ -111,12 +103,12 @@ class MigrateMediaToR2 extends Command
     /**
      * @param  array<string, bool>  $uploadedPaths
      */
-    private function rewriteDatabaseUrls(array $uploadedPaths, bool $dryRun): int
+    private function rewriteLocalDatabaseUrls(array $uploadedPaths, bool $dryRun): int
     {
         $updated = 0;
         $r2Disk = Storage::disk('r2');
 
-        foreach (self::TABLE_COLUMNS as $table => $columns) {
+        foreach (MediaStorage::MEDIA_TABLE_COLUMNS as $table => $columns) {
             if (! Schema::hasTable($table)) {
                 continue;
             }
@@ -154,6 +146,88 @@ class MigrateMediaToR2 extends Command
 
                     DB::table($table)->where('id', $row->id)->update([$column => $newUrl]);
                     $updated++;
+                }
+            }
+        }
+
+        return $updated;
+    }
+
+    private function syncRemoteDatabaseUrls(bool $dryRun): int
+    {
+        $r2BasePrefix = rtrim((string) config('filesystems.disks.r2.url', ''), '/') . '/';
+        $remoteUrls = [];
+        $locations = [];
+
+        foreach (MediaStorage::MEDIA_TABLE_COLUMNS as $table => $columns) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            foreach ($columns as $column) {
+                if (! Schema::hasColumn($table, $column)) {
+                    continue;
+                }
+
+                $rows = DB::table($table)
+                    ->select(['id', $column])
+                    ->whereNotNull($column)
+                    ->where(function ($q) use ($column) {
+                        $q->where($column, 'like', 'http://%')
+                            ->orWhere($column, 'like', 'https://%');
+                    })
+                    ->get();
+
+                foreach ($rows as $row) {
+                    $url = trim((string) $row->{$column});
+                    if ($url === '' || ($r2BasePrefix !== '/' && str_starts_with($url, $r2BasePrefix))) {
+                        continue;
+                    }
+                    if (MediaStorage::resolveDiskAndPath($url) !== null) {
+                        continue;
+                    }
+                    // Lewati audio custom eksternal bila bukan file gambar.
+                    if ($table === 'invitations' && $column === 'soundtrack_url') {
+                        continue;
+                    }
+
+                    $remoteUrls[$url] = true;
+                    $locations[$table][$column][$url][] = $row->id;
+                }
+            }
+        }
+
+        $this->info(sprintf('Ditemukan %d URL gambar eksternal unik (%d referensi).', count($remoteUrls), collect($locations)->flatten(3)->count()));
+
+        $mapped = [];
+        foreach (array_keys($remoteUrls) as $remoteUrl) {
+            if ($dryRun) {
+                $previewUrl = MediaStorage::urlForPath('seeded/' . sha1($remoteUrl) . '.jpg', 'r2');
+                $this->line("[DRY-RUN] Seeded Remote: {$remoteUrl} -> {$previewUrl}");
+                $mapped[$remoteUrl] = $previewUrl;
+                continue;
+            }
+
+            $synced = MediaStorage::syncExternalImage($remoteUrl, 'seeded', 'r2');
+            if ($synced) {
+                $mapped[$remoteUrl] = $synced;
+                $this->line("Synced ke R2: {$remoteUrl} -> {$synced}");
+            } else {
+                $this->warn("Gagal mengunduh/sync gambar eksternal: {$remoteUrl}");
+            }
+        }
+
+        $updated = 0;
+        foreach ($locations as $table => $cols) {
+            foreach ($cols as $column => $urlMap) {
+                foreach ($urlMap as $remoteUrl => $ids) {
+                    if (! isset($mapped[$remoteUrl])) {
+                        continue;
+                    }
+                    $updated += count($ids);
+                    if (! $dryRun) {
+                        DB::table($table)->where($column, $remoteUrl)->update([$column => $mapped[$remoteUrl]]);
+                    }
                 }
             }
         }

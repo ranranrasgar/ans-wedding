@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\CleansUpMedia;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -21,7 +22,25 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasUuids, SoftDeletes;
+    use CleansUpMedia, HasFactory, Notifiable, HasUuids, SoftDeletes;
+
+    public static function mediaUrlColumns(): array
+    {
+        return ['avatar_url'];
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            $user->albums()->get()->each->delete();
+            $user->invitation?->delete();
+            $user->vendor?->delete();
+        });
+
+        static::deleted(function (User $user): void {
+            $user->forceFill(['avatar_url' => null])->saveQuietly();
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

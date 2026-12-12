@@ -282,6 +282,10 @@
                         <input id="soundtrack_file" type="file" name="soundtrack_file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="text-sm w-full">
                         @if($invitation->soundtrack_url)
                         <p class="text-xs text-primary mt-1">Audio aktif: {{ basename($invitation->soundtrack_url) }}</p>
+                        <label class="inline-flex items-center gap-2 text-xs text-rose-700 mt-1 cursor-pointer">
+                            <input type="checkbox" name="remove_soundtrack" value="1" class="rounded border-border-subtle text-rose-600">
+                            <span>Hapus musik custom saat ini</span>
+                        </label>
                         @endif
                     </div>
                     <div>
@@ -315,7 +319,13 @@
                     <input name="bride_parents" value="{{ old('bride_parents', $invitation->bride_parents) }}" placeholder="Putri dari Bpk. ... & Ibu ..." class="{{ $input }}">
                     <div x-show="usePhotos">
                         <label class="text-xs text-on-surface-variant block mb-1">Foto Mempelai Wanita</label>
-                        @if($invitation->bride_photo_url)<img src="{{ $invitation->bride_photo_url }}" alt="Mempelai Wanita" class="h-16 w-16 rounded-full object-cover mb-2 border border-border-subtle">@endif
+                        @if($invitation->bride_photo_url)
+                            <img src="{{ $invitation->bride_photo_url }}" alt="Mempelai Wanita" class="h-16 w-16 rounded-full object-cover mb-2 border border-border-subtle">
+                            <label class="inline-flex items-center gap-2 text-xs text-rose-700 mb-2 cursor-pointer">
+                                <input type="checkbox" name="remove_bride_photo" value="1" class="rounded border-border-subtle text-rose-600">
+                                <span>Hapus foto</span>
+                            </label>
+                        @endif
                         <input type="file" name="bride_photo" accept="image/*" class="text-xs w-full">
                     </div>
                 </div>
@@ -327,7 +337,13 @@
                     <input name="groom_parents" value="{{ old('groom_parents', $invitation->groom_parents) }}" placeholder="Putra dari Bpk. ... & Ibu ..." class="{{ $input }}">
                     <div x-show="usePhotos">
                         <label class="text-xs text-on-surface-variant block mb-1">Foto Mempelai Pria</label>
-                        @if($invitation->groom_photo_url)<img src="{{ $invitation->groom_photo_url }}" alt="Mempelai Pria" class="h-16 w-16 rounded-full object-cover mb-2 border border-border-subtle">@endif
+                        @if($invitation->groom_photo_url)
+                            <img src="{{ $invitation->groom_photo_url }}" alt="Mempelai Pria" class="h-16 w-16 rounded-full object-cover mb-2 border border-border-subtle">
+                            <label class="inline-flex items-center gap-2 text-xs text-rose-700 mb-2 cursor-pointer">
+                                <input type="checkbox" name="remove_groom_photo" value="1" class="rounded border-border-subtle text-rose-600">
+                                <span>Hapus foto</span>
+                            </label>
+                        @endif
                         <input type="file" name="groom_photo" accept="image/*" class="text-xs w-full">
                     </div>
                 </div>
@@ -335,7 +351,13 @@
 
             <div x-show="usePhotos" class="p-4 rounded-xl bg-surface border border-border-subtle">
                 <label class="font-label-sm text-xs block mb-1.5">Foto Sampul Utama Undangan (Pre-wedding / Hero)</label>
-                @if($invitation->cover_photo_url)<img src="{{ $invitation->cover_photo_url }}" alt="Cover Undangan" class="h-24 w-40 rounded-lg object-cover mb-2 border border-border-subtle">@endif
+                @if($invitation->cover_photo_url)
+                    <img src="{{ $invitation->cover_photo_url }}" alt="Cover Undangan" class="h-24 w-40 rounded-lg object-cover mb-2 border border-border-subtle">
+                    <label class="inline-flex items-center gap-2 text-xs text-rose-700 mb-2 cursor-pointer">
+                        <input type="checkbox" name="remove_cover_photo" value="1" class="rounded border-border-subtle text-rose-600">
+                        <span>Hapus foto sampul</span>
+                    </label>
+                @endif
                 <input type="file" name="cover_photo" accept="image/*" class="text-sm w-full">
             </div>
 

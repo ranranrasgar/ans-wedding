@@ -3,16 +3,38 @@
 namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * Manajemen terpusat penyimpanan media (gambar, video, audio, dokumen)
- * ke disk terkonfigurasi (`public` lokal atau `r2` Cloudflare R2).
+ * ke disk terkonfigurasi (`public` lokal atau `r2` Cloudflare R2),
+ * termasuk pengecekan referensi database agar penghapusan file lama tidak menjadi sampah maupun mematahkan data lain.
  */
 class MediaStorage
 {
+    /** @var array<string, list<string>> */
+    public const MEDIA_TABLE_COLUMNS = [
+        'users' => ['avatar_url'],
+        'categories' => ['image_url'],
+        'vendors' => ['logo_url', 'cover_url'],
+        'service_media' => ['url', 'thumbnail_url'],
+        'packages' => ['cover_url'],
+        'portfolios' => ['cover_url'],
+        'portfolio_media' => ['url', 'thumbnail_url'],
+        'review_media' => ['url'],
+        'vendor_payouts' => ['proof_url'],
+        'albums' => ['cover_url'],
+        'album_media' => ['url'],
+        'invitations' => ['bride_photo_url', 'groom_photo_url', 'cover_photo_url', 'soundtrack_url'],
+    ];
+
+    /** @var list<string> */
+    private const SOFT_DELETE_TABLES = ['users', 'vendors'];
+
     public static function diskName(): string
     {
         return (string) config('filesystems.media_disk', 'public');
@@ -36,7 +58,7 @@ class MediaStorage
     }
 
     /**
-     * Memetakan URL tersimpan (/storage/... atau https://pub-...r2.dev/...) ke [disk, relativePath].
+     * Memetakan URL tersimpan (/storage/... atau https://answedding.com/media/... atau https://pub-...r2.dev/...) ke [disk, relativePath].
      *
      * @return array{0: string, 1: string}|null
      */
@@ -70,6 +92,42 @@ class MediaStorage
         return null;
     }
 
+    public static function isUrlInUse(string $url): bool
+    {
+        foreach (self::MEDIA_TABLE_COLUMNS as $table => $columns) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            $existingCols = array_values(array_filter($columns, fn (string $c) => Schema::hasColumn($table, $c)));
+            if ($existingCols === []) {
+                continue;
+            }
+
+            $query = DB::table($table);
+            if (in_array($table, self::SOFT_DELETE_TABLES, true) && Schema::hasColumn($table, 'deleted_at')) {
+                $query->whereNull('deleted_at');
+            }
+
+            $query->where(function ($q) use ($existingCols, $url) {
+                foreach ($existingCols as $idx => $col) {
+                    if ($idx === 0) {
+                        $q->where($col, $url);
+                    } else {
+                        $q->orWhere($col, $url);
+                    }
+                }
+            });
+
+            if ($query->exists()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Menghapus file di storage lokal / R2 bila sudah tidak direferensikan baris DB mana pun. */
     public static function deleteByUrl(?string $url): void
     {
         $resolved = self::resolveDiskAndPath($url);
@@ -77,17 +135,21 @@ class MediaStorage
             return;
         }
 
+        if ($url !== null && self::isUrlInUse($url)) {
+            return;
+        }
+
         [$disk, $path] = $resolved;
         try {
             Storage::disk($disk)->delete($path);
         } catch (\Throwable) {
-            // Abaikan bila file lama sudah tidak ada atau tidak dapat diakses.
+            // Abaikan bila file lama sudah tidak ada atau gagal dihapus sementara.
         }
     }
 
-    public static function putContents(string $path, string $contents, ?string $mimeType = null): string
+    public static function putContents(string $path, string $contents, ?string $mimeType = null, ?string $targetDisk = null): string
     {
-        $disk = self::diskName();
+        $disk = $targetDisk ?? self::diskName();
         $path = ltrim($path, '/');
 
         $options = $disk === 'public'
@@ -134,14 +196,74 @@ class MediaStorage
 
     public static function replaceFile(UploadedFile $file, string $directory, ?string $currentUrl = null): string
     {
-        self::deleteByUrl($currentUrl);
+        $newUrl = self::storeUploadedFile($file, $directory);
 
-        return self::storeUploadedFile($file, $directory);
+        if ($currentUrl && $currentUrl !== $newUrl) {
+            self::deleteByUrl($currentUrl);
+        }
+
+        return $newUrl;
     }
 
     /**
-     * Membaca file gambar lokal (mis. logo aplikasi di public/) menjadi base64 data URI.
+     * Mengunduh gambar eksternal (seperti data seed Unsplash), mengoptimalkan resolusinya,
+     * lalu menyimpannya ke disk target (default R2) agar tidak bergantung URL pihak ketiga.
      */
+    public static function syncExternalImage(string $remoteUrl, string $directory = 'seeded', ?string $targetDisk = null): ?string
+    {
+        $targetDisk ??= self::diskName();
+        $directory = trim($directory, '/');
+        $hash = sha1($remoteUrl);
+        $diskStorage = Storage::disk($targetDisk);
+
+        foreach (['jpg', 'png', 'webp'] as $existingExt) {
+            $candidate = "{$directory}/{$hash}.{$existingExt}";
+            if ($diskStorage->exists($candidate)) {
+                return self::urlForPath($candidate, $targetDisk);
+            }
+        }
+
+        try {
+            $response = Http::timeout(20)->withHeaders([
+                'User-Agent' => 'AnsWeddingMediaSync/1.0',
+            ])->get($remoteUrl);
+
+            if (! $response->successful()) {
+                return null;
+            }
+
+            $raw = $response->body();
+            if ($raw === '') {
+                return null;
+            }
+
+            $headerMime = strtolower(strtok((string) $response->header('Content-Type'), ';') ?: '');
+            $optimized = ImageUploader::optimizeBytes($raw, $headerMime, 1400, 88, null, true);
+
+            if ($optimized) {
+                $path = "{$directory}/{$hash}." . $optimized['ext'];
+
+                return self::putContents($path, $optimized['bytes'], $optimized['mime'], $targetDisk);
+            }
+
+            if (str_starts_with($headerMime, 'image/')) {
+                $ext = match ($headerMime) {
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                    'image/gif' => 'gif',
+                    default => 'jpg',
+                };
+                $path = "{$directory}/{$hash}.{$ext}";
+
+                return self::putContents($path, $raw, $headerMime, $targetDisk);
+            }
+
+            return null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     public static function fileToDataUri(string $path): ?string
     {
         if (! is_file($path)) {

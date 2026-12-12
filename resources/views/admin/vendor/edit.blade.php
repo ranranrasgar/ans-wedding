@@ -95,13 +95,25 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-border-subtle">
         <div>
             <label for="logo" class="block text-[12px] font-semibold text-on-surface mb-1.5">Logo Vendor (Maks 2MB)</label>
-            @if($vendor->logo_url)<img src="{{ $vendor->logo_url }}" alt="Logo" class="h-14 w-14 rounded-lg object-cover border border-border-subtle mb-2">@endif
+            @if($vendor->logo_url)
+                <img src="{{ $vendor->logo_url }}" alt="Logo" class="h-14 w-14 rounded-lg object-cover border border-border-subtle mb-2">
+                <label class="inline-flex items-center gap-2 text-[11px] text-rose-700 mb-2 cursor-pointer">
+                    <input type="checkbox" name="remove_logo" value="1" class="rounded border-border-subtle text-rose-600">
+                    <span>Hapus logo saat ini</span>
+                </label>
+            @endif
             <input id="logo" type="file" name="logo" accept="image/*" class="text-[13px] w-full">
             <p class="text-[11px] text-on-surface-variant mt-1">Otomatis di-resize hingga 800px agar tetap tajam &amp; simpan cepat.</p>
         </div>
         <div>
             <label for="cover" class="block text-[12px] font-semibold text-on-surface mb-1.5">Foto Sampul (Maks 3MB)</label>
-            @if($vendor->cover_url)<img src="{{ $vendor->cover_url }}" alt="Cover" class="h-14 w-28 rounded-lg object-cover border border-border-subtle mb-2">@endif
+            @if($vendor->cover_url)
+                <img src="{{ $vendor->cover_url }}" alt="Cover" class="h-14 w-28 rounded-lg object-cover border border-border-subtle mb-2">
+                <label class="inline-flex items-center gap-2 text-[11px] text-rose-700 mb-2 cursor-pointer">
+                    <input type="checkbox" name="remove_cover" value="1" class="rounded border-border-subtle text-rose-600">
+                    <span>Hapus foto sampul saat ini</span>
+                </label>
+            @endif
             <input id="cover" type="file" name="cover" accept="image/*" class="text-[13px] w-full">
             <p class="text-[11px] text-on-surface-variant mt-1">Otomatis di-resize hingga 1600px agar tetap tajam &amp; simpan cepat.</p>
         </div>

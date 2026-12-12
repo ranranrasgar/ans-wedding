@@ -66,8 +66,15 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
             <div>
                 <label for="photo" class="font-label-md text-label-md mb-xs block">Foto Utama</label>
+                @if($service->exists && ($primaryPhoto = $service->media->sortBy('sort_order')->first()))
+                    <img src="{{ $primaryPhoto->url }}" alt="{{ $service->name }}" class="h-16 w-28 rounded-lg object-cover border border-border-subtle mb-2">
+                    <label class="inline-flex items-center gap-2 text-xs text-rose-700 mb-2 cursor-pointer">
+                        <input type="checkbox" name="remove_photo" value="1" class="rounded border-border-subtle text-rose-600">
+                        <span>Hapus foto layanan saat ini</span>
+                    </label>
+                @endif
                 <input id="photo" name="photo" type="file" accept="image/*" class="block w-full font-body-sm text-body-sm"/>
-                <p class="text-[11px] text-on-surface-variant mt-1">JPG/PNG maks. 4 MB. Disarankan diisi agar layanan tampil di katalog &amp; Bangun Pernikahanmu. {{ $service->exists ? 'Kosongkan bila tidak diganti.' : '' }}</p>
+                <p class="text-[11px] text-on-surface-variant mt-1">JPG/PNG maks. 3 MB (otomatis di-resize 1600px agar tajam). {{ $service->exists ? 'Kosongkan bila tidak diganti.' : '' }}</p>
                 <x-input-error :messages="$errors->get('photo')" class="mt-1" />
             </div>
             <div>

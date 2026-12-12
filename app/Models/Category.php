@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CleansUpMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 use Illuminate\Database\Eloquent\Model;
@@ -10,8 +11,14 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class Category extends Model
 {
+    use CleansUpMedia;
     use HasFactory;
-use HasUuids;
+    use HasUuids;
+
+    public static function mediaUrlColumns(): array
+    {
+        return ['image_url'];
+    }
 
     protected $fillable = [
         'parent_id',

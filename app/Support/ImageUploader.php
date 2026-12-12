@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
 /**
- * Mengoptimalkan upload gambar di server (koreksi orientasi EXIF, resize proporsional beresolusi tinggi,
+ * Mengoptimalkan upload gambar (koreksi orientasi EXIF, resize proporsional beresolusi tinggi,
  * dan kompresi JPEG/PNG tajam) lalu menyimpannya melalui MediaStorage (disk public / Cloudflare R2).
  */
 class ImageUploader
@@ -18,26 +18,61 @@ class ImageUploader
         int $maxDimension = 1600,
         int $quality = 88,
     ): string {
-        MediaStorage::deleteByUrl($currentUrl);
-
         $directory = trim($directory, '/');
         $raw = @file_get_contents($file->getRealPath());
-        $image = ($raw && function_exists('imagecreatefromstring')) ? @imagecreatefromstring($raw) : false;
+        $optimized = $raw
+            ? self::optimizeBytes($raw, (string) $file->getMimeType(), $maxDimension, $quality, self::readExifOrientation($file->getRealPath()), ($file->getSize() ?: 0) > 450 * 1024)
+            : null;
 
-        if (! $image) {
-            return MediaStorage::storeUploadedFile($file, $directory);
+        if ($optimized) {
+            $newUrl = MediaStorage::putContents(
+                $directory . '/' . Str::random(40) . '.' . $optimized['ext'],
+                $optimized['bytes'],
+                $optimized['mime'],
+            );
+        } else {
+            $newUrl = MediaStorage::storeUploadedFile($file, $directory);
         }
 
-        $image = self::applyExifOrientation($image, $file);
+        if ($currentUrl && $currentUrl !== $newUrl) {
+            MediaStorage::deleteByUrl($currentUrl);
+        }
+
+        return $newUrl;
+    }
+
+    /**
+     * Mengoptimalkan raw bytes gambar menjadi JPEG/PNG resolusi tajam tanpa melebihi $maxDimension.
+     *
+     * @return array{bytes: string, ext: string, mime: string}|null
+     */
+    public static function optimizeBytes(
+        string $raw,
+        ?string $mime = null,
+        int $maxDimension = 1600,
+        int $quality = 88,
+        ?int $orientation = null,
+        bool $forceEncodeSmall = false,
+    ): ?array {
+        if (! function_exists('imagecreatefromstring')) {
+            return null;
+        }
+
+        $image = @imagecreatefromstring($raw);
+        if (! $image) {
+            return null;
+        }
+
+        if ($orientation && $orientation !== 1) {
+            $image = self::rotateImage($image, $orientation);
+        }
+
         $origW = imagesx($image);
         $origH = imagesy($image);
-
         $needsResize = $origW > $maxDimension || $origH > $maxDimension;
-        $isHeavy = ($file->getSize() ?: 0) > 450 * 1024;
 
-        // Gambar kecil (mis. ikon/mock test) yang sudah ringan cukup diteruskan langsung tanpa re-encode.
-        if (! $needsResize && ! $isHeavy) {
-            return MediaStorage::storeUploadedFile($file, $directory);
+        if (! $needsResize && ! $forceEncodeSmall) {
+            return null;
         }
 
         if ($needsResize) {
@@ -49,8 +84,8 @@ class ImageUploader
             $targetH = $origH;
         }
 
-        $mime = strtolower((string) $file->getMimeType());
-        $hasAlpha = in_array($mime, ['image/png', 'image/webp'], true) && self::hasTransparency($image, $origW, $origH);
+        $mimeLower = strtolower((string) $mime);
+        $hasAlpha = in_array($mimeLower, ['image/png', 'image/webp'], true) && self::hasTransparency($image, $origW, $origH);
 
         $canvas = imagecreatetruecolor($targetW, $targetH);
         if ($hasAlpha) {
@@ -77,26 +112,28 @@ class ImageUploader
         }
         $encoded = ob_get_clean();
 
+        unset($image, $canvas);
+
         if (! $encoded) {
-            return MediaStorage::storeUploadedFile($file, $directory);
+            return null;
         }
 
-        return MediaStorage::putContents(
-            $directory . '/' . Str::random(40) . '.' . $ext,
-            $encoded,
-            $outMime,
-        );
+        return ['bytes' => $encoded, 'ext' => $ext, 'mime' => $outMime];
     }
 
-    private static function applyExifOrientation(\GdImage $image, UploadedFile $file): \GdImage
+    private static function readExifOrientation(string $filePath): int
     {
-        if (! function_exists('exif_read_data')) {
-            return $image;
+        if (! function_exists('exif_read_data') || ! is_file($filePath)) {
+            return 1;
         }
 
-        $exif = @exif_read_data($file->getRealPath());
-        $orientation = (int) ($exif['Orientation'] ?? 1);
+        $exif = @exif_read_data($filePath);
 
+        return (int) ($exif['Orientation'] ?? 1);
+    }
+
+    private static function rotateImage(\GdImage $image, int $orientation): \GdImage
+    {
         $rotated = match ($orientation) {
             3 => @imagerotate($image, 180, 0),
             6 => @imagerotate($image, -90, 0),

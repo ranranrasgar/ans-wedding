@@ -203,6 +203,10 @@ class PackageController extends Controller
             return ImageUploader::replacePublic($request->file('cover'), 'packages/covers', $existingUrl, 1600, 88);
         }
 
+        if ($request->boolean('remove_cover')) {
+            return null;
+        }
+
         if ($submittedUrl !== null && trim($submittedUrl) !== '') {
             return trim($submittedUrl);
         }
