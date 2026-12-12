@@ -28,7 +28,8 @@ class HomeController extends Controller
             
         $categories = Category::whereNull('parent_id')
             ->where('status', 'active')
-            ->withCount('services')
+            ->withCount(['services' => fn ($s) => $s->where('status', 'active')
+                ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

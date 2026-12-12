@@ -3,89 +3,68 @@
 @section('content')
 <div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-xl md:py-section-desktop flex flex-col lg:flex-row gap-8 lg:gap-12">
     <!-- Sidebar Filters -->
+    @php $input = 'w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant'; @endphp
     <aside class="w-full lg:w-72 shrink-0">
         <div class="bg-surface-white border border-border-subtle rounded-xl p-6 lg:sticky lg:top-28">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="font-headline-md text-headline-md text-on-surface">Filter</h2>
-                <button class="text-primary font-label-md text-label-md hover:underline">Reset</button>
+                <a href="{{ url('/paket') }}" class="text-primary font-label-md text-label-md hover:underline">Reset</a>
             </div>
-            <form action="#" class="space-y-8" method="GET">
+            <form action="{{ url('/paket') }}" class="space-y-8" method="GET">
+                <!-- Filter: Cari -->
+                <div class="space-y-3">
+                    <label for="q" class="font-label-md text-label-md text-on-surface block">Cari Paket</label>
+                    <input id="q" name="q" value="{{ $filters['q'] ?? '' }}" class="{{ $input }}" placeholder="Nama paket..." type="search"/>
+                </div>
                 <!-- Filter: Lokasi -->
                 <div class="space-y-3">
-                    <label class="font-label-md text-label-md text-on-surface block">Lokasi</label>
-                    <div class="relative">
-                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">location_on</span>
-                        <select class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg pl-10 pr-4 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary appearance-none outline-none transition-colors">
-                            <option value="">Semua Lokasi</option>
-                            <option value="jakarta">Jakarta</option>
-                            <option value="bali">Bali</option>
-                            <option value="bandung">Bandung</option>
-                            <option value="surabaya">Surabaya</option>
-                        </select>
-                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">keyboard_arrow_down</span>
-                    </div>
+                    <label for="kota" class="font-label-md text-label-md text-on-surface block">Lokasi Vendor</label>
+                    <input id="kota" name="kota" value="{{ $filters['kota'] ?? '' }}" class="{{ $input }}" placeholder="Contoh: Jakarta" type="text"/>
                 </div>
                 <!-- Filter: Rentang Harga -->
                 <div class="space-y-3">
                     <label class="font-label-md text-label-md text-on-surface block">Rentang Harga (Rp)</label>
                     <div class="flex items-center gap-2">
-                        <div class="relative flex-1">
-                            <input class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant" placeholder="Min" type="text"/>
-                        </div>
+                        <input name="harga_min" value="{{ $filters['harga_min'] ?? '' }}" class="{{ $input }}" placeholder="Min" type="number" min="0" step="1000000"/>
                         <span class="text-outline">-</span>
-                        <div class="relative flex-1">
-                            <input class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant" placeholder="Max" type="text"/>
-                        </div>
+                        <input name="harga_max" value="{{ $filters['harga_max'] ?? '' }}" class="{{ $input }}" placeholder="Max" type="number" min="0" step="1000000"/>
                     </div>
                 </div>
                 <!-- Filter: Gaya Pernikahan -->
+                @if($styles->isNotEmpty())
                 <div class="space-y-3">
                     <label class="font-label-md text-label-md text-on-surface block">Gaya Pernikahan</label>
                     <div class="space-y-2">
+                        @foreach($styles as $style)
                         <label class="flex items-center gap-3 cursor-pointer group">
                             <div class="relative flex items-center justify-center w-5 h-5">
-                                <input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
+                                <input name="gaya[]" value="{{ $style }}" @checked(in_array($style, $filters['gaya'] ?? [])) class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
                                 <span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
                             </div>
-                            <span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Modern</span>
+                            <span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">{{ $style }}</span>
                         </label>
-                        <label class="flex items-center gap-3 cursor-pointer group">
-                            <div class="relative flex items-center justify-center w-5 h-5">
-                                <input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
-                                <span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
-                            </div>
-                            <span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Tradisional</span>
-                        </label>
-                        <label class="flex items-center gap-3 cursor-pointer group">
-                            <div class="relative flex items-center justify-center w-5 h-5">
-                                <input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
-                                <span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
-                            </div>
-                            <span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Intimate / Minimalist</span>
-                        </label>
-                        <label class="flex items-center gap-3 cursor-pointer group">
-                            <div class="relative flex items-center justify-center w-5 h-5">
-                                <input class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
-                                <span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
-                            </div>
-                            <span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">Outdoor / Rustic</span>
-                        </label>
+                        @endforeach
                     </div>
                 </div>
+                @endif
                 <!-- Filter: Jumlah Tamu -->
                 <div class="space-y-3">
-                    <label class="font-label-md text-label-md text-on-surface block">Jumlah Tamu</label>
-                    <div class="relative">
-                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">groups</span>
-                        <select class="w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg pl-10 pr-4 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary appearance-none outline-none transition-colors">
-                            <option value="">Pilih Estimasi</option>
-                            <option value="50-100">&lt; 100 Tamu (Intimate)</option>
-                            <option value="100-300">100 - 300 Tamu</option>
-                            <option value="300-500">300 - 500 Tamu</option>
-                            <option value="500+">&gt; 500 Tamu (Grand)</option>
-                        </select>
-                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size: 20px;">keyboard_arrow_down</span>
-                    </div>
+                    <label for="tamu" class="font-label-md text-label-md text-on-surface block">Jumlah Tamu</label>
+                    <select id="tamu" name="tamu" class="{{ $input }}">
+                        <option value="">Semua</option>
+                        @foreach($guestRanges as $key => [$label])
+                        <option value="{{ $key }}" @selected(($filters['tamu'] ?? '') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <!-- Urutkan -->
+                <div class="space-y-3">
+                    <label for="urut" class="font-label-md text-label-md text-on-surface block">Urutkan</label>
+                    <select id="urut" name="urut" class="{{ $input }}">
+                        @foreach($sorts as $key => $label)
+                        <option value="{{ $key }}" @selected(($filters['urut'] ?? 'rekomendasi') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded-full hover:bg-primary-container transition-colors mt-4" type="submit">
                     Terapkan Filter
@@ -98,21 +77,32 @@
         <!-- Heading & Meta -->
         <div class="mb-8">
             <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">
-                Eksplorasi Layanan Pernikahan
+                Eksplorasi Paket Pernikahan
             </h1>
             <p class="font-body-md text-body-md text-on-surface-variant">
-                Menampilkan 42 paket eksklusif yang disesuaikan dengan visi romantis Anda.
+                Menampilkan {{ $packages->total() }} paket yang sesuai dengan pilihan Anda.
             </p>
         </div>
         <!-- Active Filters Tags -->
+        @php
+            $tags = [];
+            if (! empty($filters['q'])) $tags['q'] = '"' . $filters['q'] . '"';
+            if (! empty($filters['kota'])) $tags['kota'] = $filters['kota'];
+            if (isset($filters['harga_min'])) $tags['harga_min'] = '≥ Rp ' . number_format($filters['harga_min'], 0, ',', '.');
+            if (isset($filters['harga_max'])) $tags['harga_max'] = '≤ Rp ' . number_format($filters['harga_max'], 0, ',', '.');
+            if (! empty($filters['gaya'])) $tags['gaya'] = implode(', ', $filters['gaya']);
+            if (! empty($filters['tamu'])) $tags['tamu'] = $guestRanges[$filters['tamu']][0];
+        @endphp
+        @if($tags)
         <div class="flex flex-wrap gap-2 mb-8">
+            @foreach($tags as $key => $label)
             <span class="inline-flex items-center gap-1 px-3 py-1 bg-surface-variant text-on-surface-variant rounded-full font-label-sm text-label-sm">
-                Jakarta <button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">close</span></button>
+                {{ $label }}
+                <a href="{{ url('/paket') . '?' . http_build_query(\Illuminate\Support\Arr::except(request()->query(), [$key, 'page'])) }}" class="hover:text-primary" aria-label="Hapus filter"><span class="material-symbols-outlined text-[14px]">close</span></a>
             </span>
-            <span class="inline-flex items-center gap-1 px-3 py-1 bg-surface-variant text-on-surface-variant rounded-full font-label-sm text-label-sm">
-                Modern <button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">close</span></button>
-            </span>
+            @endforeach
         </div>
+        @endif
         <!-- Grid 3 Columns -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($packages as $package)
@@ -152,25 +142,17 @@
             @empty
             <div class="col-span-full py-12 text-center text-on-surface-variant">
                 <span class="material-symbols-outlined text-4xl mb-2 opacity-50">search_off</span>
-                <p>Belum ada paket yang tersedia saat ini.</p>
+                <p>Tidak ada paket yang cocok dengan filter Anda.</p>
             </div>
             @endforelse
         </div>
         
         <!-- Pagination -->
-        <div class="mt-xl pt-8 border-t border-border-subtle flex justify-center items-center gap-2">
-            <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors disabled:opacity-50" disabled="">
-                <span class="material-symbols-outlined">chevron_left</span>
-            </button>
-            <button class="w-10 h-10 rounded-full flex items-center justify-center bg-primary text-on-primary font-label-md text-label-md">1</button>
-            <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">2</button>
-            <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">3</button>
-            <span class="w-10 h-10 flex items-center justify-center text-on-surface-variant">...</span>
-            <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors font-label-md text-label-md">7</button>
-            <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors">
-                <span class="material-symbols-outlined">chevron_right</span>
-            </button>
+        @if($packages->hasPages())
+        <div class="mt-xl pt-8 border-t border-border-subtle">
+            {{ $packages->links() }}
         </div>
+        @endif
     </section>
 </div>
 @endsection

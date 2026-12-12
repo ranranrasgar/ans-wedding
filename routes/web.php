@@ -62,15 +62,11 @@ Route::get('/portofolio/detail', function () {
     return view('portofolio.detail');
 });
 
-Route::get('/vendor', function () {
-    $firstVendor = \App\Models\Vendor::first();
-    if ($firstVendor) {
-        return redirect('/vendor/' . $firstVendor->slug);
-    }
-    abort(404);
-});
+Route::get('/vendor', [CatalogController::class, 'vendors']);
 
 Route::get('/vendor/{slug}', [CatalogController::class, 'vendorDetail']);
+
+Route::get('/kategori/{slug}', [CatalogController::class, 'category']);
 
 Route::get('/checklist', function () {
     return view('checklist.index');

@@ -73,7 +73,7 @@
     </div>
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         @foreach($categories as $category)
-        <a href="{{ url('/paket/custom') }}" class="bg-surface-white rounded-[16px] border border-border-subtle p-6 flex flex-col items-center text-center gap-3 shadow-[0_4px_20px_rgba(31,27,28,0.06)] hover:border-primary transition-colors">
+        <a href="{{ url('/kategori/' . $category->slug) }}" class="bg-surface-white rounded-[16px] border border-border-subtle p-6 flex flex-col items-center text-center gap-3 shadow-[0_4px_20px_rgba(31,27,28,0.06)] hover:border-primary transition-colors">
             <span class="material-symbols-outlined text-secondary text-4xl">{{ $category->icon ?? 'celebration' }}</span>
             <span class="font-label-md text-label-md text-on-surface">{{ $category->name }}</span>
             <span class="font-body-sm text-body-sm text-on-surface-variant">{{ $category->services_count }} layanan</span>
