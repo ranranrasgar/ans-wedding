@@ -27,7 +27,9 @@ class Payment extends Model
 
     public static function generateNumber(): string
     {
-        return 'PAY-' . now()->format('ymdHis') . '-' . strtoupper(Str::random(5));
+        $prefix = (string) config('services.midtrans.order_prefix', 'ANS-');
+
+        return $prefix . now()->format('ymdHis') . '-' . strtoupper(Str::random(5));
     }
 
     public function booking()

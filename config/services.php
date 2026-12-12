@@ -33,6 +33,7 @@ return [
         'client_key' => env('MIDTRANS_CLIENT_KEY'),
         // null = ikuti APP_ENV (production -> production, lainnya -> sandbox)
         'is_production' => env('MIDTRANS_IS_PRODUCTION'),
+        'order_prefix' => env('MIDTRANS_ORDER_PREFIX', 'ANS-'),
     ],
 
     'slack' => [

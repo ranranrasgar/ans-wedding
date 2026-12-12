@@ -50,6 +50,12 @@
                 <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.finance', 'admin.bookings*') ? 'text-white' : '' }}">account_balance_wallet</span>
                 <span class="font-label-md text-[13px] {{ request()->routeIs('admin.finance', 'admin.bookings*') ? 'font-semibold' : 'font-medium' }}">Laporan Keuangan</span>
             </a>
+
+            <!-- Pencairan Vendor -->
+            <a href="{{ route('admin.payouts') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.payouts*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.payouts*') ? 'text-white' : '' }}">payments</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.payouts*') ? 'font-semibold' : 'font-medium' }}">Pencairan Vendor</span>
+            </a>
             
             <!-- Paket Pernikahan -->
             <a href="{{ route('admin.packages') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.packages') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">

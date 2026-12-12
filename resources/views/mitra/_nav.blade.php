@@ -1,6 +1,14 @@
 {{-- Header + navigasi portal vendor. Param: $vendor --}}
 @php
-    $tabs = ['/mitra' => 'Ringkasan', '/mitra/layanan' => 'Layanan', '/mitra/ketersediaan' => 'Ketersediaan'];
+    $tabs = [
+        '/mitra' => 'Ringkasan',
+        '/mitra/layanan' => 'Layanan',
+        '/mitra/paket' => 'Paket & Pricelist',
+        '/mitra/transaksi' => 'Transaksi',
+        '/mitra/pencairan' => 'Pencairan',
+        '/mitra/ketersediaan' => 'Ketersediaan',
+        '/mitra/profil' => 'Profil & Akun',
+    ];
 @endphp
 <div class="mb-xl border-b border-border-subtle">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 mb-md">
@@ -20,7 +28,7 @@
         Akun Anda sedang menunggu verifikasi admin. Layanan sudah tampil di katalog, namun tanpa lencana "Terverifikasi".
     </p>
     @endif
-    <nav class="flex gap-6">
+    <nav class="flex flex-wrap gap-x-6 gap-y-2">
         @foreach($tabs as $path => $label)
         @php $active = $path === '/mitra' ? request()->is('mitra') || request()->is('mitra/booking/*') : request()->is(ltrim($path, '/') . '*'); @endphp
         <a href="{{ url($path) }}" class="pb-3 font-label-md text-label-md border-b-2 {{ $active ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-primary' }}">{{ $label }}</a>

@@ -48,17 +48,39 @@ Route::middleware('auth')->prefix('mitra')->group(function () {
         Route::get('/', [Mitra\DashboardController::class, 'index'])->name('mitra.dashboard');
         Route::get('/booking/{number}', [Mitra\BookingController::class, 'show']);
         Route::post('/booking/{number}/status', [Mitra\BookingController::class, 'updateStatus']);
+
         Route::resource('layanan', Mitra\ServiceController::class)
             ->only(['index', 'create', 'store', 'edit', 'update'])
             ->parameters(['layanan' => 'id']);
+
+        Route::resource('paket', Mitra\PackageController::class)
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+            ->parameters(['paket' => 'id'])
+            ->names('mitra.packages');
+
+        Route::get('/transaksi', [Mitra\TransactionController::class, 'index'])->name('mitra.transactions');
+
+        Route::get('/pencairan', [Mitra\PayoutController::class, 'index'])->name('mitra.payouts');
+        Route::post('/pencairan', [Mitra\PayoutController::class, 'requestPayout'])->name('mitra.payouts.store');
+        Route::post('/rekening', [Mitra\PayoutController::class, 'storeBankAccount'])->name('mitra.banks.store');
+        Route::patch('/rekening/{id}/utama', [Mitra\PayoutController::class, 'setPrimaryBankAccount'])->name('mitra.banks.primary');
+        Route::delete('/rekening/{id}', [Mitra\PayoutController::class, 'destroyBankAccount'])->name('mitra.banks.destroy');
+
         Route::get('/ketersediaan', [Mitra\AvailabilityController::class, 'index']);
         Route::post('/ketersediaan', [Mitra\AvailabilityController::class, 'store']);
         Route::delete('/ketersediaan/{id}', [Mitra\AvailabilityController::class, 'destroy']);
+
+        Route::get('/profil', [Mitra\ProfileController::class, 'edit'])->name('mitra.profile');
+        Route::put('/profil/usaha', [Mitra\ProfileController::class, 'updateVendor'])->name('mitra.profile.vendor');
+        Route::put('/profil/akun', [Mitra\ProfileController::class, 'updateAccount'])->name('mitra.profile.account');
+        Route::put('/profil/sandi', [Mitra\ProfileController::class, 'updatePassword'])->name('mitra.profile.password');
     });
 });
 
-// Dipanggil server Midtrans (tanpa CSRF, diverifikasi lewat signature_key).
+// Dipanggil server Midtrans langsung atau diteruskan dari central gateway (rhantech.com).
 Route::post('/payments/midtrans/notification', [BookingController::class, 'notification']);
+Route::post('/api/webhooks/midtrans/callback', [BookingController::class, 'notification']);
+Route::match(['get', 'head'], '/api/webhooks/midtrans/callback', fn () => response()->json(['ok' => true, 'app' => 'ans-wedding']));
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
@@ -106,6 +128,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/finance', [Admin\FinanceController::class, 'index'])->name('admin.finance');
     Route::get('/admin/bookings/{number}', [Admin\FinanceController::class, 'show'])->name('admin.bookings.show');
+    Route::get('/admin/payouts', [Admin\PayoutController::class, 'index'])->name('admin.payouts');
+    Route::patch('/admin/payouts/{id}', [Admin\PayoutController::class, 'update'])->name('admin.payouts.update');
 
     Route::get('/admin/categories', [Admin\CategoryController::class, 'index'])->name('admin.categories');
     Route::get('/admin/categories/create', [Admin\CategoryController::class, 'create'])->name('admin.categories.create');

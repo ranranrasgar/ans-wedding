@@ -6,9 +6,12 @@
     $payTone = ['paid' => 'ok', 'pending' => 'warn', 'failed' => 'bad', 'expired' => 'muted', 'cancelled' => 'muted'];
     $field = 'px-4 py-2 rounded-full bg-surface-white border border-border-subtle focus:outline-none focus:border-[#6F1D33] text-[13px]';
 @endphp
-<div class="mb-8">
-    <h2 class="font-['Playfair_Display'] text-[28px] font-bold text-[#470519]">Laporan Keuangan</h2>
-    <p class="text-[13px] text-on-surface-variant">Booking dan pembayaran dari seluruh vendor.</p>
+<div class="mb-8 flex flex-wrap justify-between items-end gap-4">
+    <div>
+        <h2 class="font-['Playfair_Display'] text-[28px] font-bold text-[#470519]">Laporan Keuangan</h2>
+        <p class="text-[13px] text-on-surface-variant">Booking dan pembayaran dari seluruh vendor.</p>
+    </div>
+    <a href="{{ route('admin.payouts') }}" class="px-4 py-2 rounded-full bg-[#6F1D33] text-white text-[13px] font-semibold hover:opacity-90">Kelola Pencairan Vendor &rarr;</a>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">

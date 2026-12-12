@@ -22,7 +22,14 @@ class SettingController extends Controller
             'contact_email' => ['nullable', 'email', 'max:150'],
             'contact_phone' => ['nullable', 'string', 'max:30'],
             'instagram_url' => ['nullable', 'url', 'max:255'],
+            'platform_commission_percent' => ['nullable', 'numeric', 'min:0', 'max:50'],
         ]);
+
+        if (($data['platform_commission_percent'] ?? null) !== null && $data['platform_commission_percent'] !== '') {
+            $data['platform_commission_percent'] = (string) round((float) $data['platform_commission_percent'], 2);
+        } else {
+            unset($data['platform_commission_percent']);
+        }
 
         Setting::put($data);
 

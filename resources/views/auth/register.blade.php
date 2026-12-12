@@ -33,7 +33,11 @@
 
         <div class="w-full max-w-[420px]">
             <img src="{{ asset('logo.png') }}" alt="Ans Wedding Logo" class="h-16 mb-6">
-            <p class="font-body-sm text-sm text-on-surface-variant mb-8">Mulai perjalanan menuju hari bahagia Anda.</p>
+            <div class="mb-5 grid grid-cols-2 rounded-lg bg-surface-container p-1 border border-border-subtle">
+                <a href="{{ route('register') }}" class="text-center py-2 px-3 rounded-md bg-primary text-on-primary text-[13px] font-semibold">Calon Pengantin</a>
+                <a href="{{ route('vendor.register') }}" class="text-center py-2 px-3 rounded-md text-on-surface-variant hover:text-primary text-[13px] font-semibold">Daftar Vendor</a>
+            </div>
+            <p class="font-body-sm text-sm text-on-surface-variant mb-6">Mulai perjalanan menuju hari bahagia Anda.</p>
 
             <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-5">
                 @csrf

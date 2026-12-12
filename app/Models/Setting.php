@@ -13,6 +13,7 @@ class Setting extends Model
         'contact_email' => null,
         'contact_phone' => null,
         'instagram_url' => null,
+        'platform_commission_percent' => '10',
     ];
 
     protected $primaryKey = 'key';

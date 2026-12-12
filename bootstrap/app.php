@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: ['payments/midtrans/notification']);
+        $middleware->validateCsrfTokens(except: [
+            'payments/midtrans/notification',
+            'api/webhooks/midtrans/callback',
+        ]);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,

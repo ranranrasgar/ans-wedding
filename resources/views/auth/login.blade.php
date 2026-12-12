@@ -81,9 +81,13 @@
                 </button>
 
                 <!-- Login Link -->
-                <div class="text-center mt-3">
-                    <span class="font-body-sm text-sm text-on-surface-variant">Belum punya akun? </span>
-                    <a href="{{ route('register') }}" class="font-semibold text-sm text-primary hover:text-primary-container transition-colors">Daftar di sini</a>
+                <div class="text-center mt-3 space-y-1">
+                    <div>
+                        <span class="font-body-sm text-sm text-on-surface-variant">Belum punya akun? </span>
+                        <a href="{{ route('register') }}" class="font-semibold text-sm text-primary hover:text-primary-container transition-colors">Daftar Pengantin</a>
+                        <span class="text-on-surface-variant text-sm">·</span>
+                        <a href="{{ route('vendor.register') }}" class="font-semibold text-sm text-primary hover:text-primary-container transition-colors">Daftar Vendor</a>
+                    </div>
                 </div>
             </form>
         </div>
