@@ -53,6 +53,7 @@ class AdminAccessTest extends TestCase
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'terms' => '1',
         ]);
 
         $user = User::where('email', 'test@example.com')->first();

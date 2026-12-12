@@ -34,16 +34,29 @@ class RegisteredUserController extends Controller
         $request->validate([
             'full_name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 \-]{7,}$/', 'unique:'.User::class],
+            'wedding_date' => ['nullable', 'date', 'after:today'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'terms' => ['accepted'],
+        ], [
+            'terms.accepted' => 'Anda perlu menyetujui Syarat & Ketentuan dan Kebijakan Privasi.',
+            'phone.regex' => 'Nomor WhatsApp hanya boleh berisi angka, spasi, tanda hubung, atau + di depan.',
+            'phone.unique' => 'Nomor WhatsApp ini sudah terdaftar.',
+            'wedding_date.after' => 'Tanggal pernikahan harus setelah hari ini.',
         ]);
 
         $user = User::create([
             'full_name' => $request->full_name,
             'email' => $request->email,
+            'phone' => $request->filled('phone') ? trim($request->phone) : null,
             'password' => Hash::make($request->password),
         ]);
 
         $user->roles()->attach(Role::firstOrCreate(['name' => 'customer'], ['description' => 'Customer']));
+
+        if ($request->filled('wedding_date')) {
+            $user->weddingProfiles()->create(['wedding_date' => $request->wedding_date]);
+        }
 
         event(new Registered($user));
 

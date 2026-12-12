@@ -63,8 +63,9 @@
                     <label for="phone" class="font-label-sm text-[13px] text-on-surface">Nomor WhatsApp</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">call</span>
-                        <input id="phone" type="text" name="phone" placeholder="0812 3456 7890" class="w-full pl-10 pr-4 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm transition-colors shadow-sm">
+                        <input id="phone" type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel" placeholder="0812 3456 7890" class="w-full pl-10 pr-4 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm transition-colors shadow-sm">
                     </div>
+                    <x-input-error :messages="$errors->get('phone')" class="mt-1 text-xs text-error" />
                 </div>
 
                 <!-- Perkiraan Tanggal Pernikahan -->
@@ -72,8 +73,9 @@
                     <label for="wedding_date" class="font-label-sm text-[13px] text-on-surface">Perkiraan Tanggal Pernikahan (Opsional)</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">calendar_month</span>
-                        <input id="wedding_date" type="date" name="wedding_date" class="w-full pl-10 pr-4 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm transition-colors shadow-sm text-on-surface-variant">
+                        <input id="wedding_date" type="date" name="wedding_date" value="{{ old('wedding_date') }}" min="{{ now()->addDay()->toDateString() }}" class="w-full pl-10 pr-4 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm transition-colors shadow-sm text-on-surface-variant">
                     </div>
+                    <x-input-error :messages="$errors->get('wedding_date')" class="mt-1 text-xs text-error" />
                 </div>
 
                 <!-- Kata Sandi -->
@@ -98,11 +100,12 @@
 
                 <!-- Terms Checkbox -->
                 <div class="flex items-start gap-3 mt-1">
-                    <input type="checkbox" id="terms" name="terms" class="mt-0.5 rounded border-border-subtle text-primary focus:ring-primary h-4 w-4">
+                    <input type="checkbox" id="terms" name="terms" value="1" required @checked(old('terms')) class="mt-0.5 rounded border-border-subtle text-primary focus:ring-primary h-4 w-4">
                     <label for="terms" class="font-body-sm text-[13px] text-on-surface-variant leading-snug">
-                        Saya menyetujui <span class="font-semibold text-primary">Syarat & Ketentuan</span> dan <span class="font-semibold text-primary">Kebijakan Privasi</span> Wedding Platform.
+                        Saya menyetujui <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="font-semibold text-primary underline">Syarat & Ketentuan</a> dan <a href="{{ route('privacy') }}" target="_blank" rel="noopener" class="font-semibold text-primary underline">Kebijakan Privasi</a> {{ \App\Models\Setting::value('site_name') }}.
                     </label>
                 </div>
+                @error('terms')<p class="text-error text-[12px] -mt-2">{{ $message }}</p>@enderror
 
                 <!-- Submit Button -->
                 <button type="submit" class="mt-2 w-full bg-primary text-on-primary font-semibold text-[14px] py-3.5 rounded-md hover:bg-primary-container transition-colors text-center flex items-center justify-center gap-2">

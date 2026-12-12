@@ -21,3 +21,10 @@ body {
 /* Tab di halaman detail paket */
 .tab-content { display: none; }
 .tab-content.active { display: block; }
+
+/* Halaman legal (syarat & privasi) */
+.legal h2 { @apply font-headline-md text-headline-md text-on-surface mb-3; }
+.legal ul { @apply list-disc pl-5 space-y-2; }
+.legal p + ul, .legal ul + p { @apply mt-3; }
+.legal a { @apply text-primary underline; }
+.legal strong { @apply text-on-surface; }

@@ -90,7 +90,7 @@
                 <img src="{{ asset('logo.png') }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">
             </a>
             <nav class="flex flex-wrap justify-center gap-6">
-                @foreach(['/paket' => 'Paket', '/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/mitra/daftar' => 'Gabung Jadi Vendor'] as $path => $label)
+                @foreach(['/paket' => 'Paket', '/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/mitra/daftar' => 'Gabung Jadi Vendor', '/syarat-ketentuan' => 'Syarat & Ketentuan', '/kebijakan-privasi' => 'Kebijakan Privasi'] as $path => $label)
                 <a class="text-on-tertiary-fixed-variant hover:text-primary transition-all font-body-sm text-body-sm hover:underline decoration-primary" href="{{ url($path) }}">{{ $label }}</a>
                 @endforeach
             </nav>

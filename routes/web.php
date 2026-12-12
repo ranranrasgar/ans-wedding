@@ -74,6 +74,9 @@ Route::get('/vendor/{slug}/ketersediaan', [CatalogController::class, 'vendorAvai
 
 Route::get('/kategori/{slug}', [CatalogController::class, 'category']);
 
+Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
+Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
+
 Route::middleware('auth')->group(function () {
     Route::get('/checklist', [ChecklistController::class, 'index']);
     Route::post('/checklist', [ChecklistController::class, 'store']);
