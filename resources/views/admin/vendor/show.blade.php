@@ -6,7 +6,10 @@
     $statusTone = ['active' => 'ok', 'suspended' => 'bad'];
     $btn = 'px-4 py-2 rounded-full text-[12px] font-semibold border transition-colors';
     $rp = fn ($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
-    $activeServices = $vendor->services->where('status', 'active')->count();
+    $isPackageComponent = fn ($service) => $service->status === 'inactive' && (int) $service->price === 0;
+    $standaloneServices = $vendor->services->reject($isPackageComponent)->values();
+    $packageComponents = $vendor->services->filter($isPackageComponent)->values();
+    $activeServices = $standaloneServices->where('status', 'active')->count();
     $activePackages = $vendor->packages->where('status', 'active')->count();
     $activePortfolios = $vendor->portfolios->where('status', 'active')->count();
 @endphp
@@ -99,7 +102,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-border-subtle text-[12px]">
             <div class="rounded-xl bg-surface px-3.5 py-2.5 border border-border-subtle">
                 <p class="text-on-surface-variant">Layanan Satuan</p>
-                <p class="text-[15px] font-bold text-[#470519] mt-0.5">{{ $vendor->services->count() }} produk <span class="font-normal text-[11px] text-on-surface-variant">({{ $activeServices }} aktif)</span></p>
+                <p class="text-[15px] font-bold text-[#470519] mt-0.5">{{ $standaloneServices->count() }} produk <span class="font-normal text-[11px] text-on-surface-variant">({{ $activeServices }} aktif)</span></p>
             </div>
             <div class="rounded-xl bg-surface px-3.5 py-2.5 border border-border-subtle">
                 <p class="text-on-surface-variant">Paket Pernikahan</p>
@@ -134,15 +137,15 @@
             </dl>
         </section>
 
-        <!-- Layanan & Harga (beserta thumbnail produk) -->
+        <!-- Layanan & Harga Satuan (beserta thumbnail produk) -->
         <section class="bg-surface-white border border-border-subtle rounded-2xl p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3 mb-4">
-                <h3 class="font-['Playfair_Display'] text-[18px] font-bold text-[#470519]">Layanan &amp; Harga ({{ $vendor->services->count() }})</h3>
-                <span class="text-[12px] text-on-surface-variant">{{ $activeServices }} aktif dari {{ $vendor->services->count() }}</span>
+                <h3 class="font-['Playfair_Display'] text-[18px] font-bold text-[#470519]">Layanan &amp; Harga ({{ $standaloneServices->count() }})</h3>
+                <span class="text-[12px] text-on-surface-variant">{{ $activeServices }} aktif dari {{ $standaloneServices->count() }} layanan satuan</span>
             </div>
 
             <div class="flex flex-col gap-4">
-                @forelse($vendor->services as $service)
+                @forelse($standaloneServices as $service)
                     @php
                         $sortedMedia = $service->media->sortBy('sort_order');
                         $primaryMedia = $sortedMedia->first();
@@ -210,6 +213,36 @@
                     </div>
                 @endforelse
             </div>
+
+            @if($packageComponents->isNotEmpty())
+                <div class="mt-6 pt-5 border-t border-border-subtle">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h4 class="text-[13px] font-bold uppercase tracking-wider text-[#470519]">Komponen Rincian Paket ({{ $packageComponents->count() }})</h4>
+                        <span class="text-[11px] text-on-surface-variant">Tercakup di paket all-in · tidak dijual terpisah</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        @foreach($packageComponents as $comp)
+                            @php
+                                $cThumb = $comp->media->sortBy('sort_order')->first()?->thumbnail_url ?: $comp->media->sortBy('sort_order')->first()?->url;
+                            @endphp
+                            <div class="border border-border-subtle rounded-xl p-3 flex items-center gap-3 bg-surface/30">
+                                <div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-border-subtle bg-surface-container-high">
+                                    @include('partials.photo', ['src' => $cThumb, 'alt' => $comp->name, 'class' => 'w-full h-full object-cover'])
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[12px] font-semibold text-on-surface truncate">{{ $comp->name }}</p>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                        @if($comp->category)
+                                            <span class="text-[10px] font-medium uppercase tracking-wider text-on-surface-variant">{{ $comp->category->name }}</span>
+                                        @endif
+                                        @include('admin._badge', ['text' => 'Termasuk Paket', 'tone' => 'muted'])
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </section>
 
         <!-- Paket Pernikahan (beserta thumbnail & isi paket) -->
