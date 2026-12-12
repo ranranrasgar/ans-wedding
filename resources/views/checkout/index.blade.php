@@ -114,15 +114,21 @@
                     <p class="text-[11px] text-on-surface-variant">*Layanan per pax dihitung ulang sesuai jumlah tamu yang Anda isi.</p>
                     @endif
                     @if($carts->count() > 1)
-                    <p class="text-[11px] text-on-surface-variant">*Dibuat {{ $carts->count() }} booking terpisah, satu untuk setiap vendor.</p>
+                    <p class="text-[11px] text-on-surface-variant">*Dibuat {{ $carts->count() }} booking terpisah, satu untuk setiap vendor. Anda dapat membayar kolektif (1 invoice platform) atau per vendor.</p>
                     @endif
                 </div>
 
-                <button type="submit" class="w-full bg-primary text-on-primary font-label-md text-label-md py-md rounded transition-opacity hover:opacity-90 flex items-center justify-center gap-sm">
+                <button type="submit" name="payment_mode" value="later" class="w-full bg-primary text-on-primary font-label-md text-label-md py-md rounded transition-opacity hover:opacity-90 flex items-center justify-center gap-sm">
                     Buat Booking
                     <span class="material-symbols-outlined">arrow_forward</span>
                 </button>
-                <p class="text-center font-label-sm text-label-sm text-on-surface-variant mt-sm">Anda belum dikenakan biaya pada tahap ini.</p>
+                @if($carts->count() > 1)
+                <button type="submit" name="payment_mode" value="collective" class="mt-3 w-full border border-primary text-primary hover:bg-primary hover:text-on-primary font-label-md text-label-md py-md rounded transition-colors flex items-center justify-center gap-sm">
+                    Buat Booking &amp; Bayar Kolektif (1 Invoice)
+                    <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                </button>
+                @endif
+                <p class="text-center font-label-sm text-label-sm text-on-surface-variant mt-sm">Pilih "Buat Booking" jika ingin membayar per vendor terpisah nanti.</p>
             </div>
         </aside>
     </form>

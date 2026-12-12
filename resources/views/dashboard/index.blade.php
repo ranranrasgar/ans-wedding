@@ -45,6 +45,75 @@
                 </div>
             </div>
 
+            @if(($payableBookings ?? collect())->count() > 1)
+            <!-- Bayar Kolektif Platform (1 Invoice) -->
+            <div class="bg-surface-white border-2 border-primary/25 rounded-[16px] p-6 md:p-8 ambient-shadow mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="px-3 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">1 Invoice Platform</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-primary mb-1">Bayar Kolektif Beberapa Vendor</h3>
+                <p class="font-body-sm text-xs text-on-surface-variant mb-4">Centang booking yang ingin Anda gabungkan menjadi 1 pembayaran Midtrans ke platform Ans Wedding.</p>
+                <form method="POST" action="{{ route('payments.collective.pay') }}" data-collective-form>
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                        @foreach($payableBookings as $pb)
+                        @php $nextAmt = $pb->nextPaymentAmount(); @endphp
+                        <label class="flex items-start gap-2.5 rounded-xl border border-border-subtle p-3 cursor-pointer hover:border-primary/40">
+                            <input type="checkbox" name="booking_ids[]" value="{{ $pb->id }}" data-amount="{{ $nextAmt }}" checked class="mt-1 accent-[#6F1D33]">
+                            <div class="min-w-0 flex-1 text-xs">
+                                <p class="font-semibold text-on-surface truncate">{{ $pb->vendor?->name ?? 'Vendor' }}</p>
+                                <p class="text-on-surface-variant">{{ $pb->booking_number }}</p>
+                                <p class="font-semibold text-primary mt-0.5">{{ $rp($nextAmt) }}</p>
+                            </div>
+                        </label>
+                        @endforeach
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
+                        <p class="text-xs text-on-surface-variant">Estimasi 1 Invoice: <strong class="text-primary" data-collective-total>{{ $rp($payableBookings->sum->nextPaymentAmount()) }}</strong></p>
+                        <button type="submit" class="bg-primary text-on-primary px-5 py-2.5 rounded-full font-label-md text-xs font-semibold hover:bg-primary-container transition-colors">
+                            Bayar Kolektif (1 Invoice) &rarr;
+                        </button>
+                    </div>
+                </form>
+                <script>
+                    (function () {
+                        var form = document.querySelector('[data-collective-form]');
+                        if (!form) return;
+                        var totalEl = form.querySelector('[data-collective-total]');
+                        var boxes = form.querySelectorAll('input[name="booking_ids[]"]');
+                        var update = function () {
+                            var sum = 0;
+                            boxes.forEach(function (box) {
+                                if (box.checked) sum += parseInt(box.getAttribute('data-amount') || '0', 10);
+                            });
+                            if (totalEl) totalEl.textContent = 'Rp ' + sum.toLocaleString('id-ID');
+                        };
+                        boxes.forEach(function (box) { box.addEventListener('change', update); });
+                    })();
+                </script>
+            </div>
+            @endif
+
+            @if(($collectiveInvoices ?? collect())->isNotEmpty())
+            <div class="bg-surface-white border border-border-subtle rounded-[16px] p-6 md:p-8 ambient-shadow mb-6">
+                <h3 class="font-headline-md text-headline-md text-primary mb-4">Invoice Kolektif Platform</h3>
+                <div class="space-y-3">
+                    @foreach($collectiveInvoices as $inv)
+                    <a href="{{ route('invoices.show', $inv->payment_number) }}" class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-border-subtle hover:border-secondary transition-colors">
+                        <div>
+                            <p class="font-label-sm text-xs text-primary font-semibold">{{ $inv->payment_number }}</p>
+                            <p class="font-body-sm text-xs text-on-surface-variant">{{ $inv->allocations->count() }} vendor · {{ $inv->typeLabel() }} · {{ $inv->created_at->translatedFormat('d M Y H:i') }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-label-md text-sm text-on-surface">{{ $rp($inv->amount) }}</p>
+                            <p class="text-[11px] text-on-surface-variant">{{ $inv->statusLabel() }}</p>
+                        </div>
+                    </a>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
             <!-- Pesanan Saya -->
             <div class="bg-surface-white border border-border-subtle rounded-[16px] p-6 md:p-8 ambient-shadow">
                 <div class="flex items-center gap-2 mb-6 text-primary">

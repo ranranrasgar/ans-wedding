@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\Vendor;
 use App\Models\WeddingProfile;
 use App\Services\InvitationAccess;
@@ -23,12 +24,20 @@ class DashboardController extends Controller
             ? (int) now()->startOfDay()->diffInDays($profile->wedding_date->startOfDay())
             : null;
 
-        $bookings = Booking::with('vendor')
+        $bookings = Booking::with(['vendor', 'payments', 'paymentAllocations.payment'])
             ->where('user_id', $user->id)
             ->latest()
             ->get();
 
         $active = $bookings->whereNotIn('status', self::INACTIVE_STATUSES);
+        $payableBookings = $bookings->filter->canBePaid()->values();
+
+        $collectiveInvoices = Payment::with('allocations.booking.vendor')
+            ->whereNull('booking_id')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->limit(5)
+            ->get();
 
         $recommendedVendors = Vendor::where('status', 'active')
             ->where('verification_status', 'verified')
@@ -50,6 +59,8 @@ class DashboardController extends Controller
             'profile' => $profile,
             'daysLeft' => $daysLeft,
             'bookings' => $bookings,
+            'payableBookings' => $payableBookings,
+            'collectiveInvoices' => $collectiveInvoices,
             'activeCount' => $active->count(),
             'remainingTotal' => (int) $active->sum('remaining_amount'),
             'paidTotal' => (int) $bookings->sum('paid_amount'),

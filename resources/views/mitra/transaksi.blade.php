@@ -125,15 +125,31 @@
             </thead>
             <tbody>
                 @forelse($payments as $payment)
+                @php
+                    $vendorBookings = $payment->isCollective()
+                        ? $payment->allocations->filter(fn ($a) => $a->booking?->vendor_id === $vendor->id)->pluck('booking')->filter()
+                        : collect([$payment->booking])->filter();
+                    $vendorAmount = $payment->amountForVendor($vendor->id);
+                @endphp
                 <tr class="border-b border-border-subtle last:border-0">
-                    <td class="py-3 pr-4 font-mono text-xs text-on-surface">{{ $payment->payment_number }}</td>
-                    <td class="py-3 pr-4">
-                        @if($payment->booking)
-                        <a href="{{ url('/mitra/booking/' . $payment->booking->booking_number) }}" class="text-primary hover:underline">{{ $payment->booking->booking_number }}</a>
+                    <td class="py-3 pr-4 font-mono text-xs text-on-surface">
+                        {{ $payment->payment_number }}
+                        @if($payment->isCollective())
+                        <div class="font-sans text-[11px] text-primary font-semibold mt-0.5">Invoice Kolektif Platform</div>
                         @endif
                     </td>
-                    <td class="py-3 pr-4 uppercase text-xs">{{ $payment->payment_type }}</td>
-                    <td class="py-3 pr-4 text-right whitespace-nowrap font-semibold">{{ $rp($payment->amount) }}</td>
+                    <td class="py-3 pr-4">
+                        @foreach($vendorBookings as $vb)
+                        <a href="{{ url('/mitra/booking/' . $vb->booking_number) }}" class="text-primary hover:underline block">{{ $vb->booking_number }}</a>
+                        @endforeach
+                    </td>
+                    <td class="py-3 pr-4 text-xs">{{ $payment->typeLabel() }}</td>
+                    <td class="py-3 pr-4 text-right whitespace-nowrap font-semibold">
+                        {{ $rp($vendorAmount) }}
+                        @if($payment->isCollective())
+                        <div class="text-[11px] font-normal text-on-surface-variant">Total invoice {{ $rp($payment->amount) }}</div>
+                        @endif
+                    </td>
                     <td class="py-3 pr-4">{{ $payment->statusLabel() }}</td>
                     <td class="py-3 text-right text-on-surface-variant whitespace-nowrap">{{ $payment->paid_at ? $payment->paid_at->translatedFormat('d M Y H:i') : '—' }}</td>
                 </tr>

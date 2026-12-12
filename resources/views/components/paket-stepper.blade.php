@@ -6,7 +6,7 @@
 
 <div class="mb-8 md:mb-14 text-center">
     <h1 class="font-display-md text-3xl md:text-display-md text-primary mb-2">Bangun Pernikahanmu</h1>
-    <p class="font-body-md text-sm md:text-body-md text-on-surface-variant mb-4 md:mb-12">Pilih satu layanan dari tiap kategori, atau lewati yang tidak Anda perlukan.</p>
+    <p class="font-body-md text-sm md:text-body-md text-on-surface-variant mb-4 md:mb-12">Pilih satu atau lebih layanan dari tiap kategori, atau lewati yang tidak Anda perlukan.</p>
 
     <div class="md:hidden inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container text-primary font-label-sm text-xs mb-4">
         Langkah {{ $currentStep }} dari {{ count($labels) }} · {{ $currentLabel }}

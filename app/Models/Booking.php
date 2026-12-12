@@ -81,6 +81,43 @@ class Booking extends Model
         return $this->hasMany(Payment::class)->latest();
     }
 
+    public function paymentAllocations()
+    {
+        return $this->hasMany(PaymentAllocation::class);
+    }
+
+    /** Gabungan riwayat pembayaran langsung maupun yang dibayar via invoice kolektif platform. */
+    public function allPayments(): \Illuminate\Support\Collection
+    {
+        $direct = $this->relationLoaded('payments') ? $this->payments : $this->payments()->get();
+        $allocs = $this->relationLoaded('paymentAllocations')
+            ? $this->paymentAllocations
+            : $this->paymentAllocations()->with('payment')->get();
+
+        return $direct
+            ->merge($allocs->pluck('payment')->filter())
+            ->unique('id')
+            ->sortByDesc('created_at')
+            ->values();
+    }
+
+    /** Nominal porsi alokasi invoice yang masuk ke booking ini. */
+    public function allocationAmountFor(Payment $payment): int
+    {
+        if (! $payment->isCollective()) {
+            return (int) $payment->amount;
+        }
+
+        $allocs = $this->relationLoaded('paymentAllocations')
+            ? $this->paymentAllocations
+            : $payment->allocations;
+
+        $match = $allocs->firstWhere('payment_id', $payment->id)
+            ?? $allocs->firstWhere('booking_id', $this->id);
+
+        return (int) ($match?->amount ?? 0);
+    }
+
     public function review()
     {
         return $this->hasOne(Review::class);

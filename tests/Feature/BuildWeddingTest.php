@@ -80,8 +80,9 @@ class BuildWeddingTest extends TestCase
         $dekor = $this->service($this->dekorasi, 'Dekor Taman', 10_000_000);
         $rias = $this->service($this->makeup, 'Rias Adat', 5_000_000);
 
-        $this->post('/paket/custom/dekorasi', ['service_id' => $dekor->id])->assertRedirect('/paket/custom/make-up');
-        $this->post('/paket/custom/make-up', ['service_id' => $rias->id])->assertRedirect('/paket/custom/review');
+        $this->post('/paket/custom/dekorasi', ['service_id' => $dekor->id])->assertRedirect('/paket/custom/dekorasi');
+        $this->post('/paket/custom/dekorasi', ['service_id' => $dekor->id, 'go_next' => 1])->assertRedirect('/paket/custom/make-up');
+        $this->post('/paket/custom/make-up', ['service_id' => $rias->id, 'go_next' => 1])->assertRedirect('/paket/custom/review');
 
         $this->get('/paket/custom/review')
             ->assertOk()
@@ -90,17 +91,26 @@ class BuildWeddingTest extends TestCase
             ->assertSee('Rp 15.000.000');
     }
 
-    public function test_selecting_again_in_same_category_replaces_choice(): void
+    public function test_selecting_multiple_services_in_same_category_accumulates_and_can_remove_individually(): void
     {
         $a = $this->service($this->dekorasi, 'Dekor Taman', 10_000_000);
         $b = $this->service($this->dekorasi, 'Dekor Ballroom', 20_000_000);
 
-        $this->post('/paket/custom/dekorasi', ['service_id' => $a->id]);
-        $this->post('/paket/custom/dekorasi', ['service_id' => $b->id]);
+        $this->post('/paket/custom/dekorasi', ['service_id' => $a->id])->assertRedirect('/paket/custom/dekorasi');
+        $this->post('/paket/custom/dekorasi', ['service_id' => $b->id])->assertRedirect('/paket/custom/dekorasi');
 
         $this->get('/paket/custom/review')
+            ->assertSee('Dekor Taman')
             ->assertSee('Dekor Ballroom')
+            ->assertSee('Rp 30.000.000');
+
+        // Hapus hanya 1 layanan dari kategori yang sama, sisanya tetap ada
+        $this->delete('/paket/custom/dekorasi', ['service_id' => $a->id, 'redirect' => 'review'])
+            ->assertRedirect('/paket/custom/review');
+
+        $this->get('/paket/custom/review')
             ->assertDontSee('Dekor Taman')
+            ->assertSee('Dekor Ballroom')
             ->assertSee('Rp 20.000.000');
     }
 

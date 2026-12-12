@@ -51,11 +51,16 @@
         <h3 class="font-['Playfair_Display'] text-[18px] font-bold text-[#470519] mb-4">Transaksi Terbaru</h3>
         @forelse($recentPayments as $payment)
         <div class="flex justify-between items-start gap-3 py-3 border-b border-border-subtle last:border-0 text-[13px]">
-            <div>
-                <a href="{{ url('/admin/bookings/' . $payment->booking?->booking_number) }}" class="font-semibold hover:text-[#6F1D33]">{{ $payment->payment_number }}</a>
-                <p class="text-[12px] text-on-surface-variant">{{ $payment->payment_type === 'dp' ? 'DP' : 'Pelunasan' }} · {{ $payment->created_at->translatedFormat('d M Y H:i') }}</p>
+            <div class="min-w-0">
+                @if($payment->booking)
+                <a href="{{ url('/admin/bookings/' . $payment->booking->booking_number) }}" class="font-semibold hover:text-[#6F1D33]">{{ $payment->payment_number }}</a>
+                @else
+                <a href="{{ route('invoices.show', $payment->payment_number) }}" class="font-semibold hover:text-[#6F1D33]">{{ $payment->payment_number }}</a>
+                <span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-[#6F1D33]/10 text-[#6F1D33] text-[10px] font-semibold">Kolektif ({{ $payment->allocations->count() }} vendor)</span>
+                @endif
+                <p class="text-[12px] text-on-surface-variant">{{ $payment->typeLabel() }} · {{ $payment->created_at->translatedFormat('d M Y H:i') }}</p>
             </div>
-            <div class="text-right">
+            <div class="text-right shrink-0">
                 <p class="whitespace-nowrap">{{ $rp($payment->amount) }}</p>
                 @include('admin._badge', ['text' => $payment->statusLabel(), 'tone' => $payTone[$payment->status] ?? 'muted'])
             </div>

@@ -43,13 +43,25 @@
             <!-- Riwayat Pembayaran -->
             <section class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg">
                 <h2 class="font-headline-md text-headline-md text-primary mb-md border-b border-border-subtle pb-sm">Riwayat Pembayaran</h2>
-                @forelse($booking->payments as $payment)
-                <div class="flex justify-between gap-4 py-2 font-body-sm text-body-sm border-b border-border-subtle last:border-0">
+                @forelse($booking->allPayments() as $payment)
+                @php $allocatedAmount = $booking->allocationAmountFor($payment); @endphp
+                <div class="flex flex-wrap justify-between gap-4 py-2 font-body-sm text-body-sm border-b border-border-subtle last:border-0">
                     <span>
-                        <span class="text-on-surface">{{ $payment->payment_type === 'dp' ? 'DP' : 'Pelunasan' }}</span>
-                        <span class="text-on-surface-variant">· {{ $payment->payment_number }} · {{ $payment->created_at->translatedFormat('d M Y H:i') }}</span>
+                        <span class="text-on-surface font-medium">{{ $payment->typeLabel() }}</span>
+                        @if($payment->isCollective())
+                        <a href="{{ route('invoices.show', $payment->payment_number) }}" class="text-primary font-semibold hover:underline">· {{ $payment->payment_number }}</a>
+                        <span class="ml-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-semibold">Kolektif (1 Invoice)</span>
+                        @else
+                        <span class="text-on-surface-variant">· {{ $payment->payment_number }}</span>
+                        @endif
+                        <span class="text-on-surface-variant">· {{ $payment->created_at->translatedFormat('d M Y H:i') }}</span>
                     </span>
-                    <span class="whitespace-nowrap">{{ $rp($payment->amount) }} · {{ $payment->statusLabel() }}</span>
+                    <span class="whitespace-nowrap text-right">
+                        {{ $rp($allocatedAmount) }} · {{ $payment->statusLabel() }}
+                        @if($payment->isCollective())
+                        <span class="block text-[11px] text-on-surface-variant">Total invoice {{ $rp($payment->amount) }}</span>
+                        @endif
+                    </span>
                 </div>
                 @empty
                 <p class="font-body-sm text-body-sm text-on-surface-variant">Belum ada pembayaran.</p>

@@ -6,15 +6,17 @@ use App\Models\Booking;
 use App\Models\InvitationOrder;
 use App\Models\Payment;
 use App\Models\Review;
+use App\Services\BookingPaymentService;
 use App\Services\Midtrans;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Throwable;
+use RuntimeException;
 
 class BookingController extends Controller
 {
-    public function __construct(private Midtrans $midtrans)
-    {
+    public function __construct(
+        private Midtrans $midtrans,
+        private BookingPaymentService $payments,
+    ) {
     }
 
     public function show(Request $request, string $number)
@@ -22,20 +24,61 @@ class BookingController extends Controller
         $booking = $this->findOwned($request, $number);
 
         // Di localhost notifikasi Midtrans tidak bisa masuk; cek status langsung saat customer kembali.
-        if ($this->midtrans->isConfigured()) {
-            foreach ($booking->payments()->where('status', 'pending')->where('provider', 'midtrans')->get() as $payment) {
-                try {
-                    $this->midtrans->apply($payment, $this->midtrans->status($payment->payment_number));
-                } catch (Throwable $e) {
-                    // Transaksi yang belum dibuka di Snap belum dikenal Midtrans (404); abaikan.
-                }
-            }
-            $booking->refresh();
-        }
+        $this->payments->syncPendingForBooking($booking);
 
-        $booking->load(['vendor', 'items', 'payments', 'histories', 'weddingProfile', 'review']);
+        $booking->load(['vendor', 'items', 'payments', 'paymentAllocations.payment', 'histories', 'weddingProfile', 'review']);
 
         return view('booking.show', compact('booking'));
+    }
+
+    /** Membuat atau membuka 1 invoice pembayaran kolektif platform untuk beberapa booking sekaligus. */
+    public function payCollective(Request $request)
+    {
+        $data = $request->validate([
+            'booking_ids' => ['required', 'array', 'min:1'],
+            'booking_ids.*' => ['required', 'string'],
+        ]);
+
+        $bookings = Booking::where('user_id', $request->user()->id)
+            ->whereIn('id', $data['booking_ids'])
+            ->get();
+
+        try {
+            $payment = $this->payments->payCollective($request->user(), $bookings);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        if ($request->boolean('direct')) {
+            return redirect()->away($payment->payment_url);
+        }
+
+        if (! $payment->isCollective() && $payment->booking) {
+            return redirect('/booking/' . $payment->booking->booking_number)
+                ->with('status', 'Invoice siap dibayar. Klik "Bayar" untuk membuka Midtrans.');
+        }
+
+        return redirect()->route('invoices.show', $payment->payment_number);
+    }
+
+    /** Halaman detail 1 invoice kolektif platform yang mencakup beberapa booking vendor. */
+    public function invoice(Request $request, string $number)
+    {
+        $payment = Payment::with(['user', 'booking.vendor', 'allocations.booking.vendor', 'allocations.booking.items'])
+            ->where('payment_number', $number)
+            ->firstOrFail();
+
+        $user = $request->user();
+        abort_unless(
+            $user->hasRole('admin') || $payment->owner()?->id === $user->id,
+            403
+        );
+
+        if ($this->payments->syncPendingPayment($payment)) {
+            $payment->refresh()->load(['user', 'booking.vendor', 'allocations.booking.vendor', 'allocations.booking.items']);
+        }
+
+        return view('booking.invoice', compact('payment'));
     }
 
     /** Ulasan hanya untuk booking milik sendiri yang sudah selesai, satu kali per booking. */
@@ -71,50 +114,13 @@ class BookingController extends Controller
     {
         $booking = $this->findOwned($request, $number);
 
-        if (! $booking->canBePaid()) {
-            return back()->with('error', 'Booking ini tidak memiliki tagihan yang perlu dibayar.');
-        }
-        if (! $this->midtrans->isConfigured()) {
-            return back()->with('error', 'Pembayaran online belum dikonfigurasi. Silakan hubungi admin Ans Wedding.');
-        }
-
-        $amount = $booking->nextPaymentAmount();
-        $type = $booking->paid_amount == 0 && $amount < $booking->total_amount ? 'dp' : 'full_payment';
-
-        // Pakai ulang tautan Snap yang masih berlaku (token Snap berlaku 24 jam).
-        $existing = $booking->payments()
-            ->where('status', 'pending')->where('amount', $amount)->whereNotNull('payment_url')
-            ->where('created_at', '>', now()->subHours(23))
-            ->first();
-        if ($existing) {
-            return redirect()->away($existing->payment_url);
-        }
-
-        $payment = $booking->payments()->create([
-            'payment_number' => Payment::generateNumber(),
-            'amount' => $amount,
-            'payment_type' => $type,
-            'method' => 'midtrans',
-            'provider' => 'midtrans',
-            'status' => 'pending',
-            'expired_at' => now()->addDay(),
-        ]);
-
         try {
-            $snap = $this->midtrans->createTransaction($payment);
-        } catch (Throwable $e) {
-            Log::error('Gagal membuat transaksi Midtrans', ['payment' => $payment->payment_number, 'error' => $e->getMessage()]);
-            $payment->update(['status' => 'failed', 'failure_reason' => $e->getMessage()]);
-
-            return back()->with('error', 'Gagal menghubungi Midtrans. Silakan coba beberapa saat lagi.');
+            $payment = $this->payments->paySingle($booking);
+        } catch (RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $payment->update([
-            'payment_url' => $snap['redirect_url'],
-            'metadata' => ['snap_token' => $snap['token'] ?? null],
-        ]);
-
-        return redirect()->away($snap['redirect_url']);
+        return redirect()->away($payment->payment_url);
     }
 
     /** Endpoint "Payment Notification URL" di dashboard Midtrans. */

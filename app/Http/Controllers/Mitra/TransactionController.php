@@ -42,8 +42,8 @@ class TransactionController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $payments = Payment::with('booking.weddingProfile')
-            ->whereHas('booking', fn ($q) => $q->where('vendor_id', $vendor->id))
+        $payments = Payment::with(['booking.weddingProfile', 'allocations.booking.weddingProfile'])
+            ->forVendor($vendor->id)
             ->latest()
             ->paginate(15, ['*'], 'payment_page')
             ->withQueryString();

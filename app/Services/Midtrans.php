@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Booking;
 use App\Models\InvitationOrder;
 use App\Models\Payment;
 use App\Models\User;
@@ -35,9 +36,21 @@ class Midtrans
         return filter_var($forced, FILTER_VALIDATE_BOOLEAN);
     }
 
-    /** Membuat transaksi Snap untuk pembayaran booking, mengembalikan ['token' => ..., 'redirect_url' => ...]. */
+    /** Membuat transaksi Snap untuk pembayaran tunggal maupun kolektif platform. */
     public function createTransaction(Payment $payment): array
     {
+        if ($payment->isCollective()) {
+            $owner = $payment->owner();
+            abort_unless($owner, 422, 'Pemilik invoice pembayaran tidak ditemukan.');
+
+            return $this->createSnapTransaction(
+                $payment->payment_number,
+                (int) $payment->amount,
+                $owner,
+                route('invoices.show', $payment->payment_number)
+            );
+        }
+
         $booking = $payment->booking;
 
         return $this->createSnapTransaction(
@@ -125,20 +138,42 @@ class Midtrans
                 return;
             }
 
-            $booking = $payment->booking()->lockForUpdate()->firstOrFail();
-            $paid = $booking->paid_amount + $payment->amount;
-            $remaining = max(0, $booking->total_amount - $paid);
+            $allocations = $payment->allocations()->get();
+            if ($allocations->isNotEmpty()) {
+                $bookings = Booking::whereIn('id', $allocations->pluck('booking_id'))
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
 
-            $booking->update([
-                'paid_amount' => $paid,
-                'remaining_amount' => $remaining,
-                'payment_status' => $remaining <= 0 ? 'paid' : 'partially_paid',
-            ]);
+                foreach ($allocations as $allocation) {
+                    if ($booking = $bookings->get($allocation->booking_id)) {
+                        $this->settleBooking($booking, (int) $allocation->amount, $payment->payment_number);
+                    }
+                }
 
-            if ($booking->status === 'pending_payment') {
-                $booking->transitionTo('confirmed', null, 'Pembayaran ' . $payment->payment_number . ' diterima.');
+                return;
             }
+
+            $booking = $payment->booking()->lockForUpdate()->firstOrFail();
+            $this->settleBooking($booking, (int) $payment->amount, $payment->payment_number);
         });
+    }
+
+    private function settleBooking(Booking $booking, int $amount, string $paymentNumber): void
+    {
+        $paid = $booking->paid_amount + $amount;
+        $remaining = max(0, $booking->total_amount - $paid);
+
+        $booking->update([
+            'paid_amount' => $paid,
+            'remaining_amount' => $remaining,
+            'payment_status' => $remaining <= 0 ? 'paid' : 'partially_paid',
+        ]);
+
+        if ($booking->status === 'pending_payment') {
+            $booking->transitionTo('confirmed', null, 'Pembayaran ' . $paymentNumber . ' diterima.');
+        }
     }
 
     /** Menerapkan status transaksi Midtrans pada order aktivasi Undangan Digital & Subdomain. */

@@ -49,6 +49,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking/{number}', [BookingController::class, 'show']);
     Route::post('/booking/{number}/bayar', [BookingController::class, 'pay']);
     Route::post('/booking/{number}/ulasan', [BookingController::class, 'review']);
+    Route::post('/pembayaran/kolektif', [BookingController::class, 'payCollective'])->name('payments.collective.pay');
+    Route::get('/invoice/{number}', [BookingController::class, 'invoice'])->name('invoices.show');
 });
 
 // Portal vendor (mitra)

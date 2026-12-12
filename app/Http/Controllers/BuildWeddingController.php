@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
- * "Bangun Pernikahanmu": pengunjung memilih satu layanan vendor per kategori.
- * Pilihan disimpan di session sebagai [category_id => service_id].
+ * "Bangun Pernikahanmu": pengunjung dapat memilih satu atau lebih layanan vendor di tiap kategori.
+ * Pilihan disimpan di session sebagai [category_id => [service_id, ...]].
  */
 class BuildWeddingController extends Controller
 {
@@ -59,18 +60,49 @@ class BuildWeddingController extends Controller
             ->where('category_id', $category->id)
             ->findOrFail($request->input('service_id'));
 
-        $request->session()->put(self::SESSION_KEY . '.' . $category->id, $service->id);
+        $key = self::SESSION_KEY . '.' . $category->id;
+        $current = array_values(Arr::wrap($request->session()->get($key, [])));
+        if (! in_array($service->id, $current, true)) {
+            $current[] = $service->id;
+            $request->session()->put($key, $current);
+        }
 
-        return redirect($this->urlAfter($steps, $category));
+        if ($request->boolean('go_next')) {
+            return redirect($this->urlAfter($steps, $category));
+        }
+
+        $target = $request->input('redirect') === 'review'
+            ? '/paket/custom/review'
+            : '/paket/custom/' . $category->slug;
+
+        return redirect($target)->with('status', "\"{$service->name}\" ditambahkan ke {$category->name}.");
     }
 
     public function remove(Request $request, string $slug)
     {
         $category = $this->steps()->firstWhere('slug', $slug) ?? abort(404);
+        $key = self::SESSION_KEY . '.' . $category->id;
 
-        $request->session()->forget(self::SESSION_KEY . '.' . $category->id);
+        if ($serviceId = $request->input('service_id')) {
+            $remaining = array_values(array_filter(
+                Arr::wrap($request->session()->get($key, [])),
+                fn ($id) => $id !== $serviceId
+            ));
 
-        return redirect('/paket/custom/' . $category->slug);
+            if ($remaining === []) {
+                $request->session()->forget($key);
+            } else {
+                $request->session()->put($key, $remaining);
+            }
+        } else {
+            $request->session()->forget($key);
+        }
+
+        $target = $request->input('redirect') === 'review'
+            ? '/paket/custom/review'
+            : '/paket/custom/' . $category->slug;
+
+        return redirect($target);
     }
 
     public function reset(Request $request)
@@ -107,19 +139,36 @@ class BuildWeddingController extends Controller
             ->whereHas('media', fn ($m) => $m->whereNotNull('url')->where('url', '!=', ''));
     }
 
-    /** Layanan terpilih yang masih tersedia, dikunci per category_id, urut sesuai langkah. */
+    /** Layanan terpilih yang masih tersedia, dikelompokkan per category_id sesuai urutan langkah. */
     private function selection(Collection $steps): Collection
     {
         $chosen = session(self::SESSION_KEY, []);
+        $allIds = collect($steps)
+            ->flatMap(fn ($c) => Arr::wrap($chosen[$c->id] ?? []))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($allIds === []) {
+            return collect();
+        }
 
         $services = $this->availableServices()
             ->with(['vendor', 'media'])
-            ->whereIn('id', array_values($chosen))
+            ->whereIn('id', $allIds)
             ->get()
-            ->keyBy('category_id');
+            ->keyBy('id');
 
-        return $steps->filter(fn ($c) => isset($chosen[$c->id]) && $services->has($c->id) && $services[$c->id]->id === $chosen[$c->id])
-            ->mapWithKeys(fn ($c) => [$c->id => $services[$c->id]]);
+        return $steps->mapWithKeys(function ($category) use ($chosen, $services) {
+            $items = collect(Arr::wrap($chosen[$category->id] ?? []))
+                ->unique()
+                ->map(fn ($id) => $services->get($id))
+                ->filter()
+                ->values();
+
+            return $items->isNotEmpty() ? [$category->id => $items] : [];
+        });
     }
 
     private function urlAfter(Collection $steps, Category $category): string

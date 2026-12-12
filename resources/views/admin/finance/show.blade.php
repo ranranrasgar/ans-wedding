@@ -39,12 +39,26 @@
                     <th class="py-2 pr-4">Nomor</th><th class="py-2 pr-4">Jenis</th><th class="py-2 pr-4">Metode</th><th class="py-2 pr-4 text-right">Jumlah</th><th class="py-2">Status</th>
                 </tr></thead>
                 <tbody>
-                    @forelse($booking->payments as $payment)
+                    @forelse($booking->allPayments() as $payment)
+                    @php $allocatedAmount = $booking->allocationAmountFor($payment); @endphp
                     <tr class="border-b border-border-subtle last:border-0">
-                        <td class="py-2 pr-4">{{ $payment->payment_number }}<div class="text-[12px] text-on-surface-variant">{{ $payment->paid_at?->translatedFormat('d M Y H:i') ?? $payment->created_at->translatedFormat('d M Y H:i') }}</div></td>
-                        <td class="py-2 pr-4">{{ $payment->payment_type === 'dp' ? 'DP' : 'Pelunasan' }}</td>
+                        <td class="py-2 pr-4">
+                            @if($payment->isCollective())
+                            <a href="{{ route('invoices.show', $payment->payment_number) }}" class="font-semibold text-[#6F1D33] hover:underline">{{ $payment->payment_number }}</a>
+                            <span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-[#6F1D33]/10 text-[#6F1D33] text-[10px] font-semibold">Kolektif</span>
+                            @else
+                            {{ $payment->payment_number }}
+                            @endif
+                            <div class="text-[12px] text-on-surface-variant">{{ $payment->paid_at?->translatedFormat('d M Y H:i') ?? $payment->created_at->translatedFormat('d M Y H:i') }}</div>
+                        </td>
+                        <td class="py-2 pr-4">{{ $payment->typeLabel() }}</td>
                         <td class="py-2 pr-4">{{ $payment->method }}</td>
-                        <td class="py-2 pr-4 text-right whitespace-nowrap">{{ $rp($payment->amount) }}</td>
+                        <td class="py-2 pr-4 text-right whitespace-nowrap">
+                            {{ $rp($allocatedAmount) }}
+                            @if($payment->isCollective())
+                            <div class="text-[11px] text-on-surface-variant">Total invoice {{ $rp($payment->amount) }}</div>
+                            @endif
+                        </td>
                         <td class="py-2">@include('admin._badge', ['text' => $payment->statusLabel(), 'tone' => $payTone[$payment->status] ?? 'muted'])</td>
                     </tr>
                     @empty

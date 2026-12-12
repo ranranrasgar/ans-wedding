@@ -34,13 +34,13 @@ class FinanceController extends Controller
                 'piutang' => (int) Booking::whereNotIn('status', ['cancelled', 'refunded'])->sum('remaining_amount'),
                 'menunggu' => Payment::where('status', 'pending')->count(),
             ],
-            'recentPayments' => Payment::with('booking')->latest()->limit(6)->get(),
+            'recentPayments' => Payment::with(['booking', 'user', 'allocations.booking.vendor'])->latest()->limit(8)->get(),
         ]);
     }
 
     public function show(string $number)
     {
-        $booking = Booking::with(['vendor', 'user', 'weddingProfile', 'items', 'payments', 'histories'])
+        $booking = Booking::with(['vendor', 'user', 'weddingProfile', 'items', 'payments', 'paymentAllocations.payment', 'histories'])
             ->where('booking_number', $number)
             ->firstOrFail();
 

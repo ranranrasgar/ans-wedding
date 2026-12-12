@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Services\BookingPaymentService;
+use App\Services\Midtrans;
 use App\Models\Package;
 use App\Models\Service;
 use App\Models\VendorAvailability;
@@ -124,6 +126,16 @@ class CheckoutController extends Controller
         }
         $request->session()->put('new_bookings', $bookings->pluck('id')->all());
 
+        if ($request->input('payment_mode') === 'collective' && $bookings->count() > 1) {
+            try {
+                $payment = app(BookingPaymentService::class)->payCollective($user, $bookings);
+
+                return redirect()->route('invoices.show', $payment->payment_number);
+            } catch (\RuntimeException $e) {
+                return redirect('/checkout/selesai')->with('error', $e->getMessage());
+            }
+        }
+
         return redirect('/checkout/selesai');
     }
 
@@ -138,7 +150,9 @@ class CheckoutController extends Controller
             return redirect('/');
         }
 
-        return view('checkout.success', compact('bookings'));
+        $midtransReady = app(Midtrans::class)->isConfigured();
+
+        return view('checkout.success', compact('bookings', 'midtransReady'));
     }
 
     /**
@@ -161,7 +175,12 @@ class CheckoutController extends Controller
             ]]) : collect();
         }
 
-        $serviceIds = array_values(session('build_wedding', []));
+        $serviceIds = collect(session('build_wedding', []))
+            ->flatten()
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
 
         return Service::with('vendor')
             ->whereIn('id', $serviceIds)

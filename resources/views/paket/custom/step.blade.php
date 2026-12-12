@@ -15,20 +15,51 @@
                     {{ $category->description ?? 'Pilih layanan ' . $category->name . ' dari vendor mitra kami, atau lewati langkah ini.' }}
                 </p>
 
-                @php $chosen = $selection->get($category->id); @endphp
-                @if($chosen)
-                <form method="POST" action="{{ url('/paket/custom/' . $category->slug) }}" class="mb-8 flex items-center justify-between gap-4 bg-surface-container-low rounded-xl px-5 py-4">
-                    @csrf
-                    @method('DELETE')
-                    <span class="font-body-sm text-body-sm text-on-surface">Terpilih: <strong>{{ $chosen->name }}</strong></span>
-                    <button type="submit" class="font-label-sm text-label-sm text-primary hover:underline">Hapus pilihan</button>
-                </form>
+                @php
+                    $chosenList = $selection->get($category->id, collect());
+                    $chosenIds = $chosenList->pluck('id')->all();
+                    $selectedFlat = $selection->flatten(1);
+                    $totalEstimate = $selectedFlat->sum('price');
+                @endphp
+
+                @if(session('status'))
+                <div class="mb-4 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs md:text-sm text-primary font-medium flex flex-wrap items-center justify-between gap-2">
+                    <span>{{ session('status') }} Anda dapat menambah layanan lain di kategori ini atau lanjut ke langkah berikutnya.</span>
+                    <a href="{{ $nextUrl }}" class="font-semibold underline whitespace-nowrap">Lanjut sekarang &rarr;</a>
+                </div>
+                @endif
+
+                @if($chosenList->isNotEmpty())
+                <div class="mb-8 bg-surface-container-low rounded-2xl p-4 md:p-5 border border-primary/15">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <span class="font-label-md text-xs md:text-sm text-primary font-semibold">
+                            Terpilih di {{ $category->name }} ({{ $chosenList->count() }} layanan)
+                        </span>
+                        <form method="POST" action="{{ url('/paket/custom/' . $category->slug) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="font-label-sm text-xs text-on-surface-variant hover:text-primary hover:underline">Hapus semua</button>
+                        </form>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($chosenList as $chosenItem)
+                        <form method="POST" action="{{ url('/paket/custom/' . $category->slug) }}" class="inline-flex items-center gap-2 rounded-full bg-surface-white border border-border-subtle pl-3.5 pr-2 py-1.5 text-xs">
+                            @csrf
+                            @method('DELETE')
+                            <input type="hidden" name="service_id" value="{{ $chosenItem->id }}">
+                            <span class="font-medium text-on-surface">{{ $chosenItem->name }}</span>
+                            <span class="text-on-surface-variant">· Rp {{ number_format($chosenItem->price, 0, ',', '.') }}</span>
+                            <button type="submit" class="w-5 h-5 rounded-full hover:bg-primary/10 text-on-surface-variant hover:text-primary flex items-center justify-center" title="Hapus {{ $chosenItem->name }}">&times;</button>
+                        </form>
+                        @endforeach
+                    </div>
+                </div>
                 @endif
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @forelse($services as $service)
-                    @php $isChosen = $chosen?->id === $service->id; @endphp
-                    <div data-service-card class="bg-surface-white border {{ $isChosen ? 'border-primary' : 'border-border-subtle' }} rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.04)] flex flex-col">
+                    @php $isChosen = in_array($service->id, $chosenIds, true); @endphp
+                    <div data-service-card class="bg-surface-white border {{ $isChosen ? 'border-primary ring-1 ring-primary/20' : 'border-border-subtle' }} rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(31,27,28,0.04)] flex flex-col">
                         <div class="h-44 sm:h-48 overflow-hidden bg-surface-dim">
                             @if($image = $service->media->sortBy('sort_order')->first())
                             <img src="{{ $image->url }}" alt="{{ $image->alt_text ?? $service->name }}" loading="lazy" onerror="this.closest('[data-service-card]')?.remove()" class="w-full h-full object-cover">
@@ -49,15 +80,22 @@
                                     <span class="font-label-md text-label-md text-on-surface">Rp {{ number_format($service->price, 0, ',', '.') }}@if($service->unit)<span class="text-on-surface-variant"> / {{ $service->unit }}</span>@endif</span>
                                 </div>
                                 @if($isChosen)
-                                <span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center" title="Terpilih">
-                                    <span class="material-symbols-outlined text-[20px]">check</span>
-                                </span>
+                                <form method="POST" action="{{ url('/paket/custom/' . $category->slug) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <input type="hidden" name="service_id" value="{{ $service->id }}">
+                                    <button type="submit" class="h-10 px-3.5 rounded-full bg-primary text-on-primary flex items-center gap-1.5 text-xs font-semibold hover:opacity-90 transition-opacity" title="Klik untuk hapus dari pilihan">
+                                        <span class="material-symbols-outlined text-[18px]">check</span>
+                                        <span>Terpilih</span>
+                                    </button>
+                                </form>
                                 @else
                                 <form method="POST" action="{{ url('/paket/custom/' . $category->slug) }}">
                                     @csrf
                                     <input type="hidden" name="service_id" value="{{ $service->id }}">
-                                    <button type="submit" class="w-10 h-10 rounded-full border border-border-subtle flex items-center justify-center text-on-surface-variant hover:bg-primary hover:text-on-primary hover:border-primary transition-colors" title="Pilih layanan ini">
-                                        <span class="material-symbols-outlined text-[20px]">add</span>
+                                    <button type="submit" class="h-10 px-3.5 rounded-full border border-border-subtle flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:bg-primary hover:text-on-primary hover:border-primary transition-colors" title="Tambah layanan ini">
+                                        <span class="material-symbols-outlined text-[18px]">add</span>
+                                        <span>Pilih</span>
                                     </button>
                                 </form>
                                 @endif
@@ -87,8 +125,8 @@
     <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-white/95 backdrop-blur border-t border-border-subtle px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         <div class="max-w-container-max mx-auto flex items-center justify-between gap-4">
             <div>
-                <p class="font-label-sm text-[11px] text-on-surface-variant">Estimasi ({{ $selection->count() }}/{{ $steps->count() }} dipilih)</p>
-                <p class="font-headline-md text-base text-primary font-bold">Rp {{ number_format($selection->sum('price'), 0, ',', '.') }}</p>
+                <p class="font-label-sm text-[11px] text-on-surface-variant">Estimasi ({{ $selectedFlat->count() }} layanan · {{ $selection->count() }}/{{ $steps->count() }} kategori)</p>
+                <p class="font-headline-md text-base text-primary font-bold">Rp {{ number_format($totalEstimate, 0, ',', '.') }}</p>
             </div>
             <a href="{{ $nextUrl }}" class="bg-primary text-on-primary font-label-md text-sm px-6 py-3 rounded-full hover:bg-primary-container transition-colors whitespace-nowrap">
                 Lanjut &rarr;
