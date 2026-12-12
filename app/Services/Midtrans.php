@@ -18,6 +18,21 @@ class Midtrans
         return filled(config('services.midtrans.server_key'));
     }
 
+    /**
+     * Mode production otomatis saat APP_ENV=production, selain itu sandbox.
+     * MIDTRANS_IS_PRODUCTION (bila diisi) memaksa mode tertentu.
+     */
+    public function isProduction(): bool
+    {
+        $forced = config('services.midtrans.is_production');
+
+        if ($forced === null || $forced === '') {
+            return app()->environment('production');
+        }
+
+        return filter_var($forced, FILTER_VALIDATE_BOOLEAN);
+    }
+
     /** Membuat transaksi Snap, mengembalikan ['token' => ..., 'redirect_url' => ...]. */
     public function createTransaction(Payment $payment): array
     {
@@ -126,11 +141,11 @@ class Midtrans
 
     private function snapUrl(): string
     {
-        return config('services.midtrans.is_production') ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com';
+        return $this->isProduction() ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com';
     }
 
     private function apiUrl(): string
     {
-        return config('services.midtrans.is_production') ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
+        return $this->isProduction() ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
     }
 }
