@@ -10,5 +10,5 @@ class VendorAvailability extends Model
 {
     use HasUuids;
 
-    //
+    protected $guarded = [];
 }

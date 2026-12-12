@@ -1,0 +1,95 @@
+@extends('layouts.main')
+
+@section('content')
+@php $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.'); @endphp
+<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-section-mobile md:py-section-desktop">
+    <div class="mb-xl flex flex-col md:flex-row md:items-end justify-between gap-md">
+        <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $booking->booking_number }}</p>
+            <h1 class="font-headline-lg text-headline-lg text-primary">{{ $booking->vendor->name }}</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                {{ $booking->weddingProfile->bride_name }} & {{ $booking->weddingProfile->groom_name }} ·
+                {{ $booking->wedding_date->translatedFormat('d F Y') }} · {{ $booking->guest_count }} tamu
+            </p>
+        </div>
+        <div class="flex gap-2">
+            <span class="px-3 py-1 rounded-full bg-surface-variant font-label-sm text-label-sm text-on-surface">{{ $booking->statusLabel() }}</span>
+            <span class="px-3 py-1 rounded-full bg-secondary-fixed/40 font-label-sm text-label-sm text-on-surface">{{ $booking->paymentStatusLabel() }}</span>
+        </div>
+    </div>
+
+    @if(session('error'))
+    <div class="mb-lg rounded-[12px] border border-error bg-error-container/30 px-md py-sm font-body-sm text-body-sm text-error">{{ session('error') }}</div>
+    @endif
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+        <div class="lg:col-span-8 space-y-xl">
+            <!-- Item -->
+            <section class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg">
+                <h2 class="font-headline-md text-headline-md text-primary mb-md border-b border-border-subtle pb-sm">Rincian Layanan</h2>
+                <div class="space-y-sm font-body-sm text-body-sm">
+                    @foreach($booking->items as $item)
+                    <div class="flex justify-between gap-4">
+                        <span class="text-on-surface">{{ $item->service_name }} <span class="text-on-surface-variant">× {{ $item->quantity }}</span></span>
+                        <span class="whitespace-nowrap">{{ $rp($item->total_price) }}</span>
+                    </div>
+                    @endforeach
+                </div>
+            </section>
+
+            <!-- Riwayat Pembayaran -->
+            <section class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg">
+                <h2 class="font-headline-md text-headline-md text-primary mb-md border-b border-border-subtle pb-sm">Riwayat Pembayaran</h2>
+                @forelse($booking->payments as $payment)
+                <div class="flex justify-between gap-4 py-2 font-body-sm text-body-sm border-b border-border-subtle last:border-0">
+                    <span>
+                        <span class="text-on-surface">{{ $payment->payment_type === 'dp' ? 'DP' : 'Pelunasan' }}</span>
+                        <span class="text-on-surface-variant">· {{ $payment->payment_number }} · {{ $payment->created_at->translatedFormat('d M Y H:i') }}</span>
+                    </span>
+                    <span class="whitespace-nowrap">{{ $rp($payment->amount) }} · {{ $payment->statusLabel() }}</span>
+                </div>
+                @empty
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Belum ada pembayaran.</p>
+                @endforelse
+            </section>
+
+            <!-- Riwayat Status -->
+            <section class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg">
+                <h2 class="font-headline-md text-headline-md text-primary mb-md border-b border-border-subtle pb-sm">Riwayat Status</h2>
+                <ol class="space-y-2 font-body-sm text-body-sm">
+                    @foreach($booking->histories as $history)
+                    <li class="flex justify-between gap-4">
+                        <span class="text-on-surface">{{ \App\Models\Booking::STATUS_LABELS[$history->to_status] ?? $history->to_status }}@if($history->note) <span class="text-on-surface-variant">— {{ $history->note }}</span>@endif</span>
+                        <span class="text-on-surface-variant whitespace-nowrap">{{ $history->created_at->translatedFormat('d M Y H:i') }}</span>
+                    </li>
+                    @endforeach
+                </ol>
+            </section>
+        </div>
+
+        <!-- Tagihan -->
+        <aside class="lg:col-span-4">
+            <div class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg sticky top-lg">
+                <h3 class="font-headline-md text-headline-md text-primary mb-md">Tagihan</h3>
+                <div class="space-y-sm mb-lg font-body-sm text-body-sm">
+                    <div class="flex justify-between"><span>Total</span><span>{{ $rp($booking->total_amount) }}</span></div>
+                    <div class="flex justify-between"><span>Sudah dibayar</span><span>{{ $rp($booking->paid_amount) }}</span></div>
+                    <div class="flex justify-between font-label-md text-label-md text-primary"><span>Sisa</span><span>{{ $rp($booking->remaining_amount) }}</span></div>
+                </div>
+
+                @if($booking->canBePaid())
+                <form method="POST" action="{{ url('/booking/' . $booking->booking_number . '/bayar') }}">
+                    @csrf
+                    <button type="submit" class="w-full bg-primary text-on-primary font-label-md text-label-md py-md rounded hover:opacity-90 transition-opacity">
+                        {{ $booking->paid_amount == 0 ? 'Bayar DP' : 'Bayar Pelunasan' }} {{ $rp($booking->nextPaymentAmount()) }}
+                    </button>
+                </form>
+                <p class="text-center text-[11px] text-on-surface-variant mt-sm">Pembayaran diproses aman oleh Midtrans (VA, QRIS, e-wallet, kartu).</p>
+                @elseif($booking->payment_status === 'paid')
+                <p class="text-center font-label-md text-label-md text-primary">Lunas. Terima kasih!</p>
+                @endif
+            </div>
+        </aside>
+    </div>
+</div>
+@endsection

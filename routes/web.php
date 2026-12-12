@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BuildWeddingController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
@@ -24,9 +26,16 @@ Route::delete('/paket/custom/{slug}', [BuildWeddingController::class, 'remove'])
 // Place detail route after custom routes to avoid conflict with "custom"
 Route::get('/paket/{slug}', [CatalogController::class, 'packageDetail']);
 
-Route::get('/checkout', function () {
-    return view('checkout.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'show']);
+    Route::post('/checkout', [CheckoutController::class, 'store']);
+    Route::get('/checkout/selesai', [CheckoutController::class, 'success']);
+    Route::get('/booking/{number}', [BookingController::class, 'show']);
+    Route::post('/booking/{number}/bayar', [BookingController::class, 'pay']);
 });
+
+// Dipanggil server Midtrans (tanpa CSRF, diverifikasi lewat signature_key).
+Route::post('/payments/midtrans/notification', [BookingController::class, 'notification']);
 
 Route::get(
     '/dashboard',
@@ -54,14 +63,6 @@ Route::get('/kategori/{slug}', [CatalogController::class, 'category']);
 
 Route::get('/checklist', function () {
     return view('checklist.index');
-});
-
-Route::get('/checkout/payment', function () {
-    return view('checkout.payment');
-});
-
-Route::get('/checkout/success', function () {
-    return view('checkout.success');
 });
 
 Route::middleware('guest')->group(function () {
