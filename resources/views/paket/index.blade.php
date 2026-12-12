@@ -77,10 +77,10 @@
         <!-- Heading & Meta -->
         <div class="mb-8">
             <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">
-                Eksplorasi Paket Pernikahan
+                {{ \App\Support\SiteContent::text('packages_page_title') }}
             </h1>
             <p class="font-body-md text-body-md text-on-surface-variant">
-                Menampilkan {{ $packages->total() }} paket yang sesuai dengan pilihan Anda.
+                {{ \App\Support\SiteContent::text('packages_page_subtitle', [':total' => $packages->total()]) }}
             </p>
         </div>
         <!-- Active Filters Tags -->

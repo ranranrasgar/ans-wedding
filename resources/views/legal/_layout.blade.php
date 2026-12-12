@@ -7,7 +7,7 @@
     <section class="max-w-3xl mx-auto px-margin-mobile md:px-gutter pt-12 md:pt-16 pb-8">
         <p class="font-title-caps text-title-caps text-secondary uppercase tracking-[0.1em] mb-3">{{ $site['site_name'] }}</p>
         <h1 class="font-display-lg text-[36px] md:text-[48px] text-primary mb-4 leading-tight">{{ $title }}</h1>
-        <p class="font-body-sm text-body-sm text-on-surface-variant">Terakhir diperbarui: 12 Desember 2026</p>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Terakhir diperbarui: {{ $updatedAt ?? '12 Desember 2026' }}</p>
         <p class="font-body-md text-body-md text-on-surface-variant mt-6">{{ $intro }}</p>
         <nav class="mt-6 flex gap-4 font-label-md text-label-md">
             <a href="{{ route('terms') }}" class="{{ request()->routeIs('terms') ? 'text-primary underline' : 'text-on-surface-variant hover:text-primary' }}">Syarat &amp; Ketentuan</a>

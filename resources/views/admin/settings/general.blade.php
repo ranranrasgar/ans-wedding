@@ -3,6 +3,13 @@
 @section('settings_title', 'Profil Aplikasi')
 @section('settings_subtitle', 'Nama, tagline, dan kontak yang tampil di judul halaman dan footer situs.')
 
+@section('settings_actions')
+    <a href="{{ route('admin.settings.content') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border-subtle bg-surface-white text-[12px] font-semibold text-[#6F1D33] hover:bg-surface-variant transition-colors">
+        <span class="material-symbols-outlined text-[16px]">edit_document</span>
+        Edit Gambar Hero &amp; Teks Halaman Statis &rarr;
+    </a>
+@endsection
+
 @section('settings_content')
 @php $input = 'w-full px-4 py-2.5 rounded-lg border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px]'; @endphp
 @include('admin._flash')

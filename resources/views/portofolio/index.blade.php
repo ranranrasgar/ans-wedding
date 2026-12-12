@@ -5,10 +5,10 @@
 
     <!-- Header -->
     <section class="max-w-container-max mx-auto px-margin-mobile md:px-gutter pt-16 md:pt-24 pb-12 flex flex-col items-center text-center">
-        <span class="font-title-caps text-title-caps text-secondary font-semibold tracking-[0.1em] mb-4 uppercase">Kisah Cinta Nyata</span>
-        <h1 class="font-display-lg text-display-lg md:text-[64px] text-primary mb-6">Momen Abadi dalam Lensa Editorial</h1>
+        <span class="font-title-caps text-title-caps text-secondary font-semibold tracking-[0.1em] mb-4 uppercase">{{ \App\Support\SiteContent::text('portfolio_page_kicker') }}</span>
+        <h1 class="font-display-lg text-display-lg md:text-[64px] text-primary mb-6">{{ \App\Support\SiteContent::text('portfolio_page_title') }}</h1>
         <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-            Jelajahi pernikahan nyata yang diwujudkan para vendor mitra kami.
+            {{ \App\Support\SiteContent::text('portfolio_page_subtitle') }}
         </p>
     </section>
 

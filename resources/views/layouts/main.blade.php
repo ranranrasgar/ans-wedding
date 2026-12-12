@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php
+    $site = \App\Models\Setting::allValues();
+    $siteLogo = ! empty($site['site_logo_url']) ? $site['site_logo_url'] : asset('logo.png');
+@endphp
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.pwa-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ \App\Models\Setting::value('site_name') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}"/>
+    <title>{{ $site['site_name'] }}</title>
+    <link rel="icon" type="image/png" href="{{ $siteLogo }}"/>
 
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
@@ -17,7 +21,6 @@
 </head>
 <body class="font-body-md text-body-md antialiased min-h-screen flex flex-col">
     @php
-        $site = \App\Models\Setting::allValues();
         $navCategories = \App\Models\Category::whereNull('parent_id')
             ->where('status', 'active')
             ->where('slug', '!=', 'complete-wedding')
@@ -43,7 +46,7 @@
     <header class="bg-surface border-b border-border-subtle sticky top-0 z-50" x-data="{ menu: false, layananOpen: false, layananMobile: {{ $layananActive ? 'true' : 'false' }} }">
         <div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-20 gap-4">
             <a href="{{ url('/') }}" class="flex items-center shrink-0">
-                <img src="{{ asset('logo.png') }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">
+                <img src="{{ $siteLogo }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">
             </a>
             <nav class="hidden md:flex items-center gap-6 lg:gap-8 whitespace-nowrap">
                 <a class="{{ request()->is('/') ? 'text-primary' : 'text-on-surface-variant' }} hover:text-primary transition-colors font-label-md text-label-md" href="{{ url('/') }}">Eksplorasi</a>
@@ -110,7 +113,7 @@
                     @endauth
                 </div>
                 <a href="{{ url('/paket') }}" class="bg-primary text-on-primary font-label-md text-label-md px-5 py-2.5 rounded-DEFAULT hover:bg-primary-container transition-colors hidden md:block whitespace-nowrap">
-                    Mulai Merencanakan
+                    {{ \App\Support\SiteContent::text('nav_cta_text') }}
                 </a>
                 <button type="button" class="md:hidden text-on-surface" @click="menu = !menu" :aria-expanded="menu" aria-label="Menu">
                     <span class="material-symbols-outlined" x-text="menu ? 'close' : 'menu'">menu</span>
@@ -172,7 +175,7 @@
     <footer class="bg-tertiary-fixed mt-section-desktop">
         <div class="flex flex-col md:flex-row justify-between items-center w-full px-gutter py-xl max-w-container-max mx-auto gap-8 md:gap-0">
             <a href="{{ url('/') }}" class="flex items-center">
-                <img src="{{ asset('logo.png') }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">
+                <img src="{{ $siteLogo }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">
             </a>
             <nav class="flex flex-wrap justify-center gap-6">
                 @php
@@ -200,7 +203,7 @@
                     @if($site['instagram_url'])<a href="{{ $site['instagram_url'] }}" target="_blank" rel="noopener" class="hover:text-primary">Instagram</a>@endif
                 </p>
                 @endif
-                <p>© {{ now()->year }} {{ $site['site_name'] }}. {{ $site['site_tagline'] }}</p>
+                <p>{{ \App\Support\SiteContent::text('footer_copyright') }}</p>
             </div>
         </div>
     </footer>

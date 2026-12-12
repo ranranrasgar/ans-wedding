@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\MediaStorage;
+use App\Support\SiteContent;
 use Illuminate\Database\Eloquent\Model;
 
 class Setting extends Model
@@ -10,7 +12,6 @@ class Setting extends Model
     public const DEFAULTS = [
         'site_name' => 'Ans Wedding',
         'site_tagline' => 'Modern Romantic Luxury.',
-        'site_hero_image' => null,
         'contact_email' => null,
         'contact_phone' => null,
         'instagram_url' => null,
@@ -32,7 +33,11 @@ class Setting extends Model
     public static function allValues(): array
     {
         if (! app()->bound('site.settings')) {
-            app()->instance('site.settings', array_merge(self::DEFAULTS, static::query()->pluck('value', 'key')->all()));
+            app()->instance('site.settings', array_merge(
+                self::DEFAULTS,
+                SiteContent::DEFAULTS,
+                static::query()->pluck('value', 'key')->all()
+            ));
         }
 
         return app('site.settings');
@@ -45,9 +50,23 @@ class Setting extends Model
 
     public static function put(array $values): void
     {
+        $mediaKeys = ['site_hero_image', 'site_logo_url'];
+        $previousMedia = [];
+        foreach ($mediaKeys as $mk) {
+            if (array_key_exists($mk, $values)) {
+                $previousMedia[$mk] = static::query()->where('key', $mk)->value('value');
+            }
+        }
+
         foreach ($values as $key => $value) {
             static::updateOrCreate(['key' => $key], ['value' => $value]);
         }
         app()->forgetInstance('site.settings');
+
+        foreach ($previousMedia as $mk => $oldUrl) {
+            if (filled($oldUrl) && $oldUrl !== ($values[$mk] ?? null)) {
+                MediaStorage::deleteByUrl((string) $oldUrl);
+            }
+        }
     }
 }

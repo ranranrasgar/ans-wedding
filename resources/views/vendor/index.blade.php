@@ -4,8 +4,8 @@
 @php $input = 'w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant'; @endphp
 <div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-xl md:py-section-desktop">
     <div class="mb-8">
-        <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">Vendor Pernikahan</h1>
-        <p class="font-body-md text-body-md text-on-surface-variant">Menampilkan {{ $vendors->total() }} vendor mitra Ans Wedding.</p>
+        <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">{{ \App\Support\SiteContent::text('vendors_page_title') }}</h1>
+        <p class="font-body-md text-body-md text-on-surface-variant">{{ \App\Support\SiteContent::text('vendors_page_subtitle', [':total' => $vendors->total()]) }}</p>
     </div>
 
     <!-- Filter -->

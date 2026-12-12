@@ -5,14 +5,14 @@
     <!-- Header -->
     <section class="max-w-container-max mx-auto px-margin-mobile md:px-gutter pt-16 md:pt-24 pb-8 border-b border-border-subtle flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
         <div class="max-w-2xl">
-            <h1 class="font-display-lg text-[40px] md:text-[64px] text-primary mb-4 leading-tight">Inspirasi</h1>
+            <h1 class="font-display-lg text-[40px] md:text-[64px] text-primary mb-4 leading-tight">{{ \App\Support\SiteContent::text('inspiration_page_title') }}</h1>
             <p class="font-body-md md:font-body-lg text-on-surface-variant">
-                Foto dari pernikahan nyata yang ditangani vendor mitra kami. Klik foto untuk melihat cerita lengkap dan vendor yang terlibat.
+                {{ \App\Support\SiteContent::text('inspiration_page_subtitle') }}
             </p>
         </div>
         <a href="{{ url('/paket/custom') }}" class="inline-flex items-center gap-2 bg-primary text-white font-label-md text-label-md px-6 py-3 rounded-full hover:bg-primary-container transition-colors shadow-sm">
             <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
-            Bangun Pernikahanmu
+            {{ \App\Support\SiteContent::text('home_hero_cta_secondary') }}
         </a>
     </section>
 

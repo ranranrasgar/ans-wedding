@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\InvitationAccess;
+use App\Support\ImageUploader;
+use App\Support\SiteContent;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Profil aplikasi: nama, tagline, dan kontak yang tampil di footer situs. */
+/** Profil aplikasi & manajemen konten seluruh halaman statis situs. */
 class SettingController extends Controller
 {
     public function edit()
@@ -49,5 +51,64 @@ class SettingController extends Controller
         Setting::put($data);
 
         return redirect('/admin/settings/general')->with('status', 'Pengaturan disimpan.');
+    }
+
+    public function editContent()
+    {
+        return view('admin.settings.content', [
+            'settings' => Setting::allValues(),
+        ]);
+    }
+
+    public function updateContent(Request $request)
+    {
+        $textKeys = array_values(array_diff(
+            array_keys(SiteContent::DEFAULTS),
+            ['site_hero_image', 'site_logo_url']
+        ));
+
+        $rules = [
+            'site_hero_image' => ['nullable', 'image', 'max:4096'],
+            'site_logo_url' => ['nullable', 'image', 'max:2048'],
+            'reset_hero_image' => ['nullable', 'boolean'],
+            'reset_logo' => ['nullable', 'boolean'],
+        ];
+
+        foreach ($textKeys as $key) {
+            $max = str_ends_with($key, '_body') ? 30000 : (str_ends_with($key, '_intro') || str_contains($key, 'subtitle') ? 1000 : 255);
+            $rules[$key] = ['nullable', 'string', 'max:' . $max];
+        }
+
+        $data = $request->validate($rules, [
+            'site_hero_image.max' => 'Ukuran foto hero maksimal 4 MB.',
+            'site_logo_url.max' => 'Ukuran logo situs maksimal 2 MB.',
+        ]);
+
+        $payload = [];
+        foreach ($textKeys as $key) {
+            if (! $request->exists($key)) {
+                continue;
+            }
+            $val = isset($data[$key]) ? trim((string) $data[$key]) : '';
+            $payload[$key] = $val === '' ? (SiteContent::DEFAULTS[$key] ?? '') : $val;
+        }
+
+        $currentHero = Setting::value('site_hero_image');
+        if ($request->hasFile('site_hero_image')) {
+            $payload['site_hero_image'] = ImageUploader::replacePublic($request->file('site_hero_image'), 'site', $currentHero, 1600, 90);
+        } elseif ($request->boolean('reset_hero_image')) {
+            $payload['site_hero_image'] = null;
+        }
+
+        $currentLogo = Setting::value('site_logo_url');
+        if ($request->hasFile('site_logo_url')) {
+            $payload['site_logo_url'] = ImageUploader::replacePublic($request->file('site_logo_url'), 'site', $currentLogo, 600, 92);
+        } elseif ($request->boolean('reset_logo')) {
+            $payload['site_logo_url'] = null;
+        }
+
+        Setting::put($payload);
+
+        return redirect()->route('admin.settings.content')->with('status', 'Konten halaman & gambar utama berhasil diperbarui.');
     }
 }

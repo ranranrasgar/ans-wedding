@@ -172,6 +172,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::prefix('admin/settings')->name('admin.settings.')->group(function () {
         Route::get('/general', [Admin\SettingController::class, 'edit'])->name('general');
         Route::put('/general', [Admin\SettingController::class, 'update'])->name('general.update');
+        Route::get('/content', [Admin\SettingController::class, 'editContent'])->name('content');
+        Route::put('/content', [Admin\SettingController::class, 'updateContent'])->name('content.update');
         Route::get('/users', [Admin\UserController::class, 'index'])->name('users');
         Route::patch('/users/{id}', [Admin\UserController::class, 'update'])->name('users.update');
     });

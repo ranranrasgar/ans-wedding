@@ -5,30 +5,30 @@
 <section class="relative pt-section-desktop pb-section-desktop px-gutter max-w-container-max mx-auto flex flex-col lg:flex-row items-center gap-12">
     <div class="lg:w-1/2 flex flex-col gap-6 z-10">
         <h1 class="font-display-lg text-display-lg md:font-display-lg text-primary">
-            Rencanakan Pernikahan Impianmu
+            {{ \App\Support\SiteContent::text('home_hero_title') }}
         </h1>
         <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-            Temukan vendor terpercaya dan kelola perjalanan menuju hari spesialmu <br class="hidden lg:block"> dengan keanggunan dan presisi.
+            {{ \App\Support\SiteContent::text('home_hero_subtitle') }}
         </p>
         <div class="flex flex-col sm:flex-row gap-4 mt-4">
             <a href="{{ url('/paket') }}" class="bg-primary text-on-primary font-label-md text-label-md px-8 py-4 rounded-DEFAULT hover:bg-primary-container transition-colors text-center inline-block">
-                Mulai Perjalanan Anda
+                {{ \App\Support\SiteContent::text('home_hero_cta_primary') }}
             </a>
             <a href="{{ url('/paket/custom') }}" class="bg-transparent border border-secondary-fixed text-on-surface font-label-md text-label-md px-8 py-4 rounded-DEFAULT hover:bg-surface-variant transition-colors text-center inline-block">
-                Bangun Pernikahanmu
+                {{ \App\Support\SiteContent::text('home_hero_cta_secondary') }}
             </a>
         </div>
     </div>
     <div class="lg:w-1/2 w-full relative">
         <div class="aspect-[4/5] w-full rounded-xl overflow-hidden relative shadow-[0_4px_20px_rgba(31,27,28,0.06)]">
-            <img class="w-full h-full object-cover object-top" alt="Pengantin Ans Wedding" src="{{ \App\Models\Setting::value('site_hero_image') ?: asset('images/hero-wedding.jpg') }}"/>
+            <img class="w-full h-full object-cover object-top" alt="{{ \App\Support\SiteContent::text('home_hero_title') }}" src="{{ \App\Models\Setting::value('site_hero_image') ?: asset('images/hero-wedding.jpg') }}"/>
         </div>
         <div class="absolute -bottom-6 -left-4 md:-left-8 bg-surface-white p-5 rounded-lg shadow-xl max-w-[280px] border border-border-subtle hidden md:block z-20 animate-float">
             <div class="flex items-center gap-3 mb-2">
                 <span class="material-symbols-outlined text-secondary icon-fill">verified</span>
-                <span class="font-label-md text-label-md text-on-surface">Vendor Terkurasi</span>
+                <span class="font-label-md text-label-md text-on-surface">{{ \App\Support\SiteContent::text('home_hero_badge_title') }}</span>
             </div>
-            <p class="font-body-sm text-body-sm text-on-surface-variant">Hanya vendor terbaik untuk memastikan hari spesial Anda sempurna.</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ \App\Support\SiteContent::text('home_hero_badge_text') }}</p>
         </div>
     </div>
 </section>
@@ -36,8 +36,8 @@
 <!-- Pilihan Untuk Hari Spesialmu -->
 <section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
     <div class="text-center mb-16">
-        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Pilihan Untuk Hari Spesialmu</h2>
-        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Kurasi paket pernikahan eksklusif kami, dirancang untuk menghadirkan momen tak terlupakan dengan sentuhan kemewahan modern.</p>
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">{{ \App\Support\SiteContent::text('home_packages_title') }}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">{{ \App\Support\SiteContent::text('home_packages_subtitle') }}</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         @forelse($featuredPackages as $package)
@@ -73,8 +73,8 @@
 @if($categories->isNotEmpty())
 <section class="py-section-desktop px-gutter max-w-container-max mx-auto">
     <div class="text-center mb-12">
-        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Jelajahi Layanan Pernikahan</h2>
-        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Pilih kebutuhan satu per satu dari vendor terpercaya, lalu rangkai menjadi pernikahan versimu.</p>
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">{{ \App\Support\SiteContent::text('home_categories_title') }}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">{{ \App\Support\SiteContent::text('home_categories_subtitle') }}</p>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         @foreach($categories as $category)
@@ -92,8 +92,8 @@
 @if($featuredVendors->isNotEmpty())
 <section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
     <div class="text-center mb-12">
-        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Vendor Pilihan</h2>
-        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">Vendor terverifikasi dengan penilaian terbaik dari pasangan sebelumnya.</p>
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">{{ \App\Support\SiteContent::text('home_vendors_title') }}</h2>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto">{{ \App\Support\SiteContent::text('home_vendors_subtitle') }}</p>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         @foreach($featuredVendors as $vendor)
@@ -131,8 +131,8 @@
 <section class="py-section-desktop px-gutter max-w-container-max mx-auto">
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
         <div>
-            <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Pernikahan Nyata, Cerita Nyata</h2>
-            <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">Hasil karya vendor kami di hari bahagia para pasangan.</p>
+            <h2 class="font-headline-lg text-headline-lg text-primary mb-4">{{ \App\Support\SiteContent::text('home_portfolios_title') }}</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">{{ \App\Support\SiteContent::text('home_portfolios_subtitle') }}</p>
         </div>
         <a href="{{ url('/portofolio') }}" class="text-primary font-label-md text-label-md border-b border-primary pb-1 hover:text-primary-container transition-colors w-fit">Lihat Semua Portofolio</a>
     </div>
@@ -156,14 +156,14 @@
 <!-- Cara Kerja -->
 <section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
     <div class="text-center mb-12">
-        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">Cara Kerja Ans Wedding</h2>
+        <h2 class="font-headline-lg text-headline-lg text-primary mb-4">{{ \App\Support\SiteContent::text('home_how_title') }}</h2>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         @foreach([
-            ['01', 'Jelajahi', 'Cari paket dan vendor yang sesuai.'],
-            ['02', 'Sesuaikan', 'Atur kebutuhan sesuai budget.'],
-            ['03', 'Pesan', 'Pilih tanggal dan lakukan booking.'],
-            ['04', 'Rayakan', 'Nikmati hari spesialmu.'],
+            ['01', \App\Support\SiteContent::text('home_step_1_title'), \App\Support\SiteContent::text('home_step_1_desc')],
+            ['02', \App\Support\SiteContent::text('home_step_2_title'), \App\Support\SiteContent::text('home_step_2_desc')],
+            ['03', \App\Support\SiteContent::text('home_step_3_title'), \App\Support\SiteContent::text('home_step_3_desc')],
+            ['04', \App\Support\SiteContent::text('home_step_4_title'), \App\Support\SiteContent::text('home_step_4_desc')],
         ] as [$step, $title, $desc])
         <div class="text-center flex flex-col items-center gap-3">
             <span class="font-display-lg text-display-lg text-secondary">{{ $step }}</span>
@@ -177,10 +177,10 @@
 <!-- Call to Action -->
 <section class="py-section-desktop px-gutter max-w-container-max mx-auto text-center">
     <div class="bg-surface-container-high py-24 px-8 rounded-2xl flex flex-col items-center max-w-4xl mx-auto">
-        <h2 class="font-display-lg text-display-lg text-primary mb-6">Selamanya dimulai dengan sebuah rencana.</h2>
-        <p class="font-body-lg text-body-lg text-on-surface-variant mb-10 max-w-2xl">Mari wujudkan visi pernikahan Anda menjadi kenyataan yang tak terlupakan bersama kami.</p>
+        <h2 class="font-display-lg text-display-lg text-primary mb-6">{{ \App\Support\SiteContent::text('home_cta_title') }}</h2>
+        <p class="font-body-lg text-body-lg text-on-surface-variant mb-10 max-w-2xl">{{ \App\Support\SiteContent::text('home_cta_subtitle') }}</p>
         <a href="{{ url('/paket') }}" class="bg-primary text-on-primary font-label-md text-label-md px-10 py-5 rounded-DEFAULT hover:bg-primary-container transition-colors text-lg inline-block">
-            Pesan Konsultasi Gratis
+            {{ \App\Support\SiteContent::text('home_cta_button') }}
         </a>
     </div>
 </section>

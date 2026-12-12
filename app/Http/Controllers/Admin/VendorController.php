@@ -190,7 +190,8 @@ class VendorController extends Controller
             ->values();
 
         $site = Setting::allValues();
-        $siteLogoData = MediaStorage::fileToDataUri(public_path('logo.png'));
+        $siteLogoData = MediaStorage::readImageDataUri($site['site_logo_url'] ?? '')
+            ?: MediaStorage::fileToDataUri(public_path('logo.png'));
         $coverData = MediaStorage::readImageDataUri($vendor->cover_url);
         $logoData = MediaStorage::readImageDataUri($vendor->logo_url);
 

@@ -118,8 +118,13 @@ class MigrateMediaToR2 extends Command
                     continue;
                 }
 
+                $pk = $table === 'settings' ? 'key' : 'id';
+                if (! Schema::hasColumn($table, $pk)) {
+                    continue;
+                }
+
                 $rows = DB::table($table)
-                    ->select(['id', $column])
+                    ->select([$pk, $column])
                     ->whereNotNull($column)
                     ->where($column, '!=', '')
                     ->get();
@@ -139,12 +144,12 @@ class MigrateMediaToR2 extends Command
 
                     $newUrl = MediaStorage::urlForPath($relPath, 'r2');
                     if ($dryRun) {
-                        $this->line("[DRY-RUN] DB {$table}.{$column} ({$row->id}): {$current} -> {$newUrl}");
+                        $this->line("[DRY-RUN] DB {$table}.{$column} ({$row->{$pk}}): {$current} -> {$newUrl}");
                         $updated++;
                         continue;
                     }
 
-                    DB::table($table)->where('id', $row->id)->update([$column => $newUrl]);
+                    DB::table($table)->where($pk, $row->{$pk})->update([$column => $newUrl]);
                     $updated++;
                 }
             }
@@ -169,8 +174,13 @@ class MigrateMediaToR2 extends Command
                     continue;
                 }
 
+                $pk = $table === 'settings' ? 'key' : 'id';
+                if (! Schema::hasColumn($table, $pk)) {
+                    continue;
+                }
+
                 $rows = DB::table($table)
-                    ->select(['id', $column])
+                    ->select([$pk, $column])
                     ->whereNotNull($column)
                     ->where(function ($q) use ($column) {
                         $q->where($column, 'like', 'http://%')
@@ -192,7 +202,7 @@ class MigrateMediaToR2 extends Command
                     }
 
                     $remoteUrls[$url] = true;
-                    $locations[$table][$column][$url][] = $row->id;
+                    $locations[$table][$column][$url][] = $row->{$pk};
                 }
             }
         }

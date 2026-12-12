@@ -31,6 +31,7 @@ class MediaStorage
         'albums' => ['cover_url'],
         'album_media' => ['url'],
         'invitations' => ['bride_photo_url', 'groom_photo_url', 'cover_photo_url', 'soundtrack_url'],
+        'settings' => ['value'],
     ];
 
     /** @var list<string> */
