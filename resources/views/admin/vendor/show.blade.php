@@ -12,9 +12,24 @@
         <h2 class="font-['Playfair_Display'] text-[28px] font-bold text-[#470519]">{{ $vendor->name }}</h2>
         <p class="text-[13px] text-on-surface-variant">{{ $vendor->city }}{{ $vendor->province ? ', ' . $vendor->province : '' }} · terdaftar {{ $vendor->created_at->translatedFormat('d M Y') }}</p>
     </div>
-    <div class="flex gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         @include('admin._badge', ['text' => $verification[$vendor->verification_status] ?? $vendor->verification_status, 'tone' => $verifyTone[$vendor->verification_status] ?? 'muted'])
         @include('admin._badge', ['text' => $statuses[$vendor->status] ?? $vendor->status, 'tone' => $statusTone[$vendor->status] ?? 'muted'])
+        <a href="{{ route('admin.vendors.pdf', $vendor->id) }}" target="_blank" class="px-3.5 py-1.5 rounded-full bg-[#470519] text-white text-[12px] font-semibold hover:bg-[#6F1D33] transition-colors">
+            Cetak PDF Client
+        </a>
+        <a href="{{ route('admin.vendors.pdf', [$vendor->id, 'download' => 1]) }}" class="px-3.5 py-1.5 rounded-full border border-[#6F1D33]/40 text-[#6F1D33] text-[12px] font-semibold hover:bg-[#6F1D33] hover:text-white transition-colors">
+            Unduh PDF
+        </a>
+        <a href="{{ route('admin.vendors.edit', $vendor->id) }}" class="px-3.5 py-1.5 rounded-full border border-border-subtle bg-surface-white text-on-surface text-[12px] font-semibold hover:border-[#6F1D33] transition-colors">
+            Edit Vendor
+        </a>
+        <form method="POST" action="{{ route('admin.vendors.destroy', $vendor->id) }}" onsubmit="return confirm('Hapus vendor {{ addslashes($vendor->name) }} dari direktori?')">
+            @csrf @method('DELETE')
+            <button type="submit" class="px-3.5 py-1.5 rounded-full border border-red-200 bg-surface-white text-red-700 text-[12px] font-semibold hover:bg-red-50 transition-colors">
+                Hapus
+            </button>
+        </form>
     </div>
 </div>
 

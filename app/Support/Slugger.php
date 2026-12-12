@@ -15,7 +15,9 @@ class Slugger
         $i = 2;
 
         while (
-            $modelClass::where('slug', $slug)
+            (method_exists($modelClass, 'withTrashed')
+                ? $modelClass::withTrashed()->where('slug', $slug)
+                : $modelClass::where('slug', $slug))
                 ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
                 ->exists()
         ) {

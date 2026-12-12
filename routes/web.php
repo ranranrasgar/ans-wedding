@@ -147,6 +147,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/vendors', [Admin\VendorController::class, 'index'])->name('admin.vendors');
     Route::get('/admin/vendors/{id}', [Admin\VendorController::class, 'show'])->name('admin.vendors.show');
+    Route::get('/admin/vendors/{id}/edit', [Admin\VendorController::class, 'edit'])->name('admin.vendors.edit');
+    Route::put('/admin/vendors/{id}', [Admin\VendorController::class, 'update'])->name('admin.vendors.update');
+    Route::delete('/admin/vendors/{id}', [Admin\VendorController::class, 'destroy'])->name('admin.vendors.destroy');
+    Route::get('/admin/vendors/{id}/pdf', [Admin\VendorController::class, 'pdf'])->name('admin.vendors.pdf');
     Route::post('/admin/vendors/{id}/verification', [Admin\VendorController::class, 'updateVerification'])->name('admin.vendors.verification');
     Route::post('/admin/vendors/{id}/status', [Admin\VendorController::class, 'updateStatus'])->name('admin.vendors.status');
 

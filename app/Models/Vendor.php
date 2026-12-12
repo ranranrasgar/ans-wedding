@@ -6,11 +6,13 @@ use App\Support\Slugger;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Vendor extends Model
 {
     use HasFactory;
     use HasUuids;
+    use SoftDeletes;
 
     protected $guarded = [];
 
@@ -52,5 +54,10 @@ class Vendor extends Model
     public function payouts()
     {
         return $this->hasMany(VendorPayout::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
 }
