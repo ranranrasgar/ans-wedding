@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\InvitationOrder;
 use App\Models\Payment;
 use App\Models\Review;
 use App\Services\Midtrans;
@@ -125,8 +126,15 @@ class BookingController extends Controller
             abort(403, 'Signature tidak valid.');
         }
 
-        $payment = Payment::where('payment_number', $data['order_id'] ?? null)->firstOrFail();
-        $this->midtrans->apply($payment, $data);
+        $orderId = $data['order_id'] ?? null;
+        if ($payment = Payment::where('payment_number', $orderId)->first()) {
+            $this->midtrans->apply($payment, $data);
+
+            return response()->json(['ok' => true]);
+        }
+
+        $invitationOrder = InvitationOrder::where('order_number', $orderId)->firstOrFail();
+        $this->midtrans->applyInvitationOrder($invitationOrder, $data);
 
         return response()->json(['ok' => true]);
     }

@@ -1,0 +1,281 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Booking;
+use App\Models\Invitation;
+use App\Models\InvitationOrder;
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\User;
+use App\Models\Vendor;
+use App\Models\WeddingProfile;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class DigitalInvitationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createMember(string $name = 'Aulia & Rizky', string $email = 'aulia@example.com'): User
+    {
+        $user = User::factory()->create(['full_name' => $name, 'email' => $email]);
+        $user->roles()->attach(Role::firstOrCreate(['name' => 'customer'], ['description' => 'Customer']));
+
+        return $user;
+    }
+
+    private function createPaidBooking(User $user): Booking
+    {
+        $profile = WeddingProfile::create([
+            'user_id' => $user->id,
+            'bride_name' => 'Aulia',
+            'groom_name' => 'Rizky',
+            'wedding_date' => now()->addMonths(4)->toDateString(),
+        ]);
+
+        return Booking::create([
+            'booking_number' => Booking::generateNumber(),
+            'user_id' => $user->id,
+            'wedding_profile_id' => $profile->id,
+            'vendor_id' => Vendor::factory()->create(['status' => 'active'])->id,
+            'wedding_date' => $profile->wedding_date,
+            'subtotal' => 20_000_000,
+            'total_amount' => 20_000_000,
+            'dp_amount' => 6_000_000,
+            'paid_amount' => 6_000_000,
+            'remaining_amount' => 14_000_000,
+            'status' => 'confirmed',
+            'payment_status' => 'partially_paid',
+        ]);
+    }
+
+    public function test_member_can_customize_template_layout_soundtrack_photos_and_subdomain(): void
+    {
+        Storage::fake('public');
+        $user = $this->createMember();
+
+        $this->actingAs($user)->get('/undangan-saya')->assertOk()->assertSee('Undangan Digital');
+
+        // Reserved subdomain ditolak
+        $this->actingAs($user)->put('/undangan-saya', [
+            'subdomain' => 'admin',
+            'template_key' => 'classic-burgundy',
+            'primary_feature' => 'invitation',
+        ])->assertSessionHasErrors('subdomain');
+
+        // Subdomain custom (wa_bu -> wa-bu), template, custom section order, soundtrack upload, personal photos
+        $this->actingAs($user)->put('/undangan-saya', [
+            'subdomain' => 'wa_bu',
+            'template_key' => 'botanical-sage',
+            'primary_feature' => 'invitation',
+            'use_personal_photos' => '1',
+            'is_published' => '1',
+            'opening_title' => 'Walimatul Ursy',
+            'bride_name' => 'Wati Putri',
+            'bride_nickname' => 'Wa',
+            'groom_name' => 'Budi Santoso',
+            'groom_nickname' => 'Bu',
+            'event_date' => now()->addMonths(3)->toDateString(),
+            'akad_venue' => 'Masjid Istiqlal',
+            'resepsi_venue' => 'Balai Kartini',
+            'soundtrack_enabled' => '1',
+            'soundtrack_preset' => 'custom',
+            'soundtrack_title' => 'Lagu Spesial Kami',
+            'soundtrack_file' => UploadedFile::fake()->create('music.mp3', 200, 'audio/mpeg'),
+            'cover_photo' => UploadedFile::fake()->image('cover.jpg', 1200, 800),
+            'theme_config' => [
+                'primary_color' => '#264638',
+                'accent_color' => '#9E7D4B',
+                'font_pair' => 'cormorant',
+                'hero_style' => 'split',
+            ],
+            'layout_sections' => [
+                ['key' => 'hero', 'enabled' => '1'],
+                ['key' => 'events', 'enabled' => '1'],
+                ['key' => 'gallery', 'enabled' => '1'],
+                ['key' => 'rsvp', 'enabled' => '1'],
+                ['key' => 'quote', 'enabled' => '0'],
+            ],
+        ])->assertRedirect('/undangan-saya');
+
+        $invitation = $user->invitation()->firstOrFail();
+        $this->assertSame('wa-bu', $invitation->subdomain);
+        $this->assertSame('botanical-sage', $invitation->template_key);
+        $this->assertTrue($invitation->soundtrack_enabled);
+        $this->assertTrue($invitation->use_personal_photos);
+        $this->assertStringStartsWith('/storage/invitations/audio/', $invitation->soundtrack_url);
+        $this->assertStringStartsWith('/storage/invitations/photos/', $invitation->cover_photo_url);
+
+        $orderedKeys = collect($invitation->orderedSections())->pluck('key')->take(4)->all();
+        $this->assertSame(['hero', 'events', 'gallery', 'rsvp'], $orderedKeys);
+
+        // Upload foto ke galeri album
+        $this->actingAs($user)->post('/undangan-saya/galeri', [
+            'photos' => [UploadedFile::fake()->image('galeri1.jpg', 800, 600)],
+            'category' => 'prewedding',
+        ])->assertRedirect('/undangan-saya#galeri');
+
+        $this->assertSame(1, $user->albums()->firstOrFail()->media()->count());
+    }
+
+    public function test_access_modes_free_client_only_and_paid_control_public_subdomain(): void
+    {
+        $user = $this->createMember();
+        $this->actingAs($user)->get('/undangan-saya')->assertOk();
+        $this->actingAs($user)->put('/undangan-saya', [
+            'subdomain' => 'my',
+            'template_key' => 'minimalist-ivory',
+            'primary_feature' => 'invitation',
+            'is_published' => '1',
+        ])->assertRedirect('/undangan-saya');
+
+        // 1. Mode client_only (default): member belum bayar -> publik terkunci (403), preview pemilik (200)
+        Setting::put(['invitation_billing_mode' => 'client_only']);
+        $this->actingAs($user)->get('/undangan-saya/preview')->assertOk();
+
+        auth()->logout();
+        $this->get('/u/my')->assertForbidden();
+        $this->get('http://my.answedding.com/')->assertForbidden();
+
+        // 2. Mode free: member mana pun otomatis bisa publikasi subdomain
+        Setting::put(['invitation_billing_mode' => 'free']);
+        $this->get('/u/my')->assertOk()->assertSee('Buka Undangan');
+        $this->get('http://my.answedding.com/')->assertOk()->assertSee('Buka Undangan');
+
+        // 3. Mode client_only setelah menjadi client (melakukan pembayaran booking)
+        Setting::put(['invitation_billing_mode' => 'client_only']);
+        $this->createPaidBooking($user);
+        $this->get('http://my.answedding.com/')->assertOk();
+    }
+
+    public function test_paid_addon_via_midtrans_unlocks_invitation_subdomain(): void
+    {
+        config(['services.midtrans.server_key' => 'SB-Mid-server-TEST', 'services.midtrans.is_production' => false]);
+        Http::fake(['app.sandbox.midtrans.com/snap/v1/transactions' => Http::response([
+            'token' => 'snap-inv',
+            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/snap-inv',
+        ], 201)]);
+
+        Setting::put([
+            'invitation_billing_mode' => 'paid',
+            'invitation_price' => '149000',
+            'invitation_free_for_booking_client' => '1',
+        ]);
+
+        $user = $this->createMember();
+        $this->actingAs($user)->get('/undangan-saya')->assertOk();
+        $this->actingAs($user)->put('/undangan-saya', [
+            'subdomain' => 'dina-rafi',
+            'template_key' => 'javanese-royal',
+            'primary_feature' => 'invitation',
+            'is_published' => '1',
+        ])->assertRedirect('/undangan-saya');
+
+        $this->actingAs($user)->post('/undangan-saya/bayar')
+            ->assertRedirect('https://app.sandbox.midtrans.com/snap/v4/redirection/snap-inv');
+
+        $order = InvitationOrder::where('user_id', $user->id)->firstOrFail();
+        $this->assertStringStartsWith('ANS-INV-', $order->order_number);
+        $this->assertSame(149000, (int) $order->amount);
+
+        auth()->logout();
+        $this->get('http://dina-rafi.answedding.com/')->assertForbidden();
+
+        // Simulasikan callback Midtrans via gateway (/api/webhooks/midtrans/callback)
+        $gross = '149000.00';
+        $payload = [
+            'order_id' => $order->order_number,
+            'status_code' => '200',
+            'gross_amount' => $gross,
+            'transaction_status' => 'settlement',
+            'transaction_id' => 'trx-inv-01',
+            'payment_type' => 'qris',
+            'signature_key' => hash('sha512', $order->order_number . '200' . $gross . 'SB-Mid-server-TEST'),
+        ];
+
+        $this->postJson('/api/webhooks/midtrans/callback', $payload)->assertOk();
+        $this->assertSame('paid', $order->fresh()->status);
+
+        // Sekarang subdomain aktif 200!
+        $this->get('http://dina-rafi.answedding.com/')->assertOk();
+    }
+
+    public function test_use_personal_photos_toggle_controls_photo_visibility_and_rsvp_works(): void
+    {
+        Storage::fake('public');
+        Setting::put(['invitation_billing_mode' => 'free']);
+        $user = $this->createMember();
+
+        $this->actingAs($user)->put('/undangan-saya', [
+            'subdomain' => 'syari-couple',
+            'template_key' => 'classic-burgundy',
+            'primary_feature' => 'invitation',
+            'use_personal_photos' => '0',
+            'cover_photo' => UploadedFile::fake()->image('cover.jpg', 800, 600),
+        ])->assertRedirect('/undangan-saya');
+
+        $this->actingAs($user)->post('/undangan-saya/galeri', [
+            'photos' => [UploadedFile::fake()->image('album.jpg', 800, 600)],
+        ]);
+
+        $invitation = $user->invitation()->firstOrFail();
+        auth()->logout();
+
+        // Foto pribadi disembunyikan pada mode tanpa foto
+        $this->get('http://syari-couple.answedding.com/?to=Tamu+VIP')
+            ->assertOk()
+            ->assertSee('Tamu VIP')
+            ->assertDontSee($invitation->cover_photo_url, false);
+
+        $this->get('http://syari-couple.answedding.com/galeri')
+            ->assertOk()
+            ->assertSee('menonaktifkan tampilan foto pribadi');
+
+        // Tamu kirim RSVP melalui subdomain
+        $this->post('http://syari-couple.answedding.com/rsvp', [
+            'guest_name' => 'Hendra Wijaya',
+            'attendance' => 'hadir',
+            'guest_count' => 2,
+            'message' => 'Barakallahu lakuma!',
+        ])->assertRedirect();
+
+        $this->get('http://syari-couple.answedding.com/')
+            ->assertOk()
+            ->assertSee('Hendra Wijaya')
+            ->assertSee('Barakallahu lakuma!');
+    }
+
+    public function test_admin_can_configure_invitation_settings_and_grant_manual_access(): void
+    {
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::firstOrCreate(['name' => 'admin'], ['description' => 'Admin']));
+
+        $this->actingAs($admin)->put('/admin/settings/general', [
+            'site_name' => 'Ans Wedding',
+            'invitation_billing_mode' => 'paid',
+            'invitation_price' => '199000',
+            'invitation_free_for_booking_client' => '1',
+        ])->assertRedirect('/admin/settings/general');
+
+        $this->assertSame('paid', Setting::value('invitation_billing_mode'));
+        $this->assertSame('199000', Setting::value('invitation_price'));
+
+        $client = $this->createMember('Pasangan VIP', 'vip@example.com');
+        $this->actingAs($client)->get('/undangan-saya')->assertOk();
+        $subdomain = $client->invitation()->firstOrFail()->subdomain;
+
+        // Belum bayar -> terkunci
+        $this->actingAs($client)->get('/u/' . $subdomain)->assertOk(); // pemilik ok
+        auth()->logout();
+        $this->get('/u/' . $subdomain)->assertForbidden();
+
+        // Admin aktifkan manual
+        $this->actingAs($admin)->patch('/admin/clients/' . $client->id . '/invitation-access')->assertRedirect();
+        auth()->logout();
+        $this->get('/u/' . $subdomain)->assertOk();
+    }
+}

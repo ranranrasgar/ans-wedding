@@ -14,6 +14,9 @@ class Setting extends Model
         'contact_phone' => null,
         'instagram_url' => null,
         'platform_commission_percent' => '10',
+        'invitation_billing_mode' => 'client_only',
+        'invitation_price' => '149000',
+        'invitation_free_for_booking_client' => '1',
     ];
 
     protected $primaryKey = 'key';

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Vendor;
 use App\Models\WeddingProfile;
+use App\Services\InvitationAccess;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -12,7 +13,7 @@ class DashboardController extends Controller
     /** Booking dengan status ini tidak dihitung sebagai aktif. */
     private const INACTIVE_STATUSES = ['cancelled', 'refunded', 'completed'];
 
-    public function index(Request $request)
+    public function index(Request $request, InvitationAccess $invitationAccess)
     {
         $user = $request->user();
 
@@ -53,6 +54,8 @@ class DashboardController extends Controller
             'remainingTotal' => (int) $active->sum('remaining_amount'),
             'paidTotal' => (int) $bookings->sum('paid_amount'),
             'recommendedVendors' => $recommendedVendors,
+            'invitation' => $user->invitation,
+            'invitationStatus' => $invitationAccess->statusSummary($user, $user->invitation),
         ]);
     }
 }

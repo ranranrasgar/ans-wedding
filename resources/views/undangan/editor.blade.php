@@ -1,0 +1,483 @@
+@extends('layouts.main')
+
+@section('content')
+@php
+    $rp = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.');
+    $input = 'w-full bg-surface-white border border-border-subtle rounded-lg px-md py-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-body-md text-sm';
+    $baseDomain = config('app.base_domain', 'answedding.com');
+@endphp
+
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-gutter py-xl md:py-section-desktop">
+    <!-- Header & Status Publikasi -->
+    <div class="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-border-subtle">
+        <div>
+            <a href="{{ route('dashboard') }}" class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary">&larr; Kembali ke Dashboard</a>
+            <h1 class="font-display-lg text-3xl md:text-display-lg text-primary mt-2">Undangan Digital &amp; Galeri Album</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                Kustomisasi template, urutan layout, soundtrack musik, galeri album, serta alamat subdomain pribadi Anda.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <a href="{{ route('invitation.preview') }}" target="_blank" class="border border-primary text-primary font-label-md text-sm px-5 py-2.5 rounded-full hover:bg-primary hover:text-on-primary transition-colors">
+                Preview Undangan
+            </a>
+            @if($status['unlocked'] && $invitation->is_published)
+            <a href="{{ $invitation->pathUrl() }}" target="_blank" class="bg-primary text-on-primary font-label-md text-sm px-5 py-2.5 rounded-full hover:bg-primary-container transition-colors">
+                Buka Link Publik &rarr;
+            </a>
+            @endif
+        </div>
+    </div>
+
+    @if(session('status'))
+        <div class="mb-6 rounded-xl bg-secondary-fixed/40 border border-secondary/30 px-5 py-3 text-sm text-on-surface">{{ session('status') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="mb-6 rounded-xl bg-error-container/40 border border-error px-5 py-3 text-sm text-error">{{ session('error') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="mb-6 rounded-xl bg-error-container/40 border border-error px-5 py-3 text-sm text-error">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach
+            </ul>
+        </div>
+    @endif
+
+    <!-- Status Subdomain & Akses -->
+    <div class="mb-8 rounded-2xl border {{ $status['unlocked'] ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/60' }} p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $status['unlocked'] ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white' }}">
+                    {{ $status['unlocked'] ? 'Subdomain & Publikasi Aktif' : 'Draft (Subdomain Terkunci)' }}
+                </span>
+                <span class="text-xs text-on-surface-variant">{{ $invitation->view_count }} kali dibuka · {{ $rsvps->count() }} RSVP tamu</span>
+            </div>
+            <p class="font-body-sm text-sm text-on-surface mt-2">{{ $status['reason'] }}</p>
+            <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs pt-1">
+                <span>Subdomain Anda: <strong class="font-mono text-primary">{{ $invitation->subdomain }}.{{ $baseDomain }}</strong></span>
+                <span>Tautan Langsung: <a href="{{ $invitation->pathUrl() }}" target="_blank" class="font-mono text-primary underline">{{ $invitation->pathUrl() }}</a></span>
+            </div>
+        </div>
+
+        @if(! $status['unlocked'])
+        <div class="flex flex-wrap gap-3 shrink-0">
+            @if($status['can_pay_addon'])
+            <form method="POST" action="{{ route('invitation.pay') }}">
+                @csrf
+                <button type="submit" class="bg-primary text-on-primary font-label-md text-sm px-6 py-3 rounded-full hover:bg-primary-container transition-colors">
+                    Aktifkan Sekarang ({{ $rp($status['price']) }})
+                </button>
+            </form>
+            @endif
+            <a href="{{ url('/paket') }}" class="border border-primary text-primary font-label-md text-sm px-5 py-3 rounded-full hover:bg-primary hover:text-on-primary transition-colors">
+                Pesan Paket Vendor
+            </a>
+        </div>
+        @endif
+    </div>
+
+    <!-- Form Utama Builder Undangan -->
+    <form method="POST" action="{{ route('invitation.update') }}" enctype="multipart/form-data"
+          x-data='{
+              subdomain: @json(old("subdomain", $invitation->subdomain)),
+              templateKey: @json(old("template_key", $invitation->template_key)),
+              templates: @json($templates),
+              primaryColor: @json(old("theme_config.primary_color", $theme["primary_color"])),
+              accentColor: @json(old("theme_config.accent_color", $theme["accent_color"])),
+              fontPair: @json(old("theme_config.font_pair", $theme["font_pair"])),
+              heroStyle: @json(old("theme_config.hero_style", $theme["hero_style"])),
+              usePhotos: {{ old("use_personal_photos", $invitation->use_personal_photos) ? "true" : "false" }},
+              soundtrackEnabled: {{ old("soundtrack_enabled", $invitation->soundtrack_enabled) ? "true" : "false" }},
+              soundtrackPreset: @json(old("soundtrack_preset", $invitation->soundtrack_preset ?? "romantic-piano")),
+              sections: @json($sections),
+              applyTemplate(key) {
+                  this.templateKey = key;
+                  const tpl = this.templates[key];
+                  if (tpl) {
+                      this.primaryColor = tpl.primary_color;
+                      this.accentColor = tpl.accent_color;
+                      this.fontPair = tpl.font_pair;
+                      this.heroStyle = tpl.hero_style;
+                  }
+              },
+              moveUp(i) {
+                  if (i <= 0) return;
+                  const tmp = this.sections[i - 1];
+                  this.sections.splice(i - 1, 2, this.sections[i], tmp);
+              },
+              moveDown(i) {
+                  if (i >= this.sections.length - 1) return;
+                  const tmp = this.sections[i + 1];
+                  this.sections.splice(i, 2, tmp, this.sections[i]);
+              },
+              normalizedSub() {
+                  return (this.subdomain || "").toLowerCase().replace(/[_ ]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
+              }
+          }'
+          class="space-y-8 mb-14">
+        @csrf
+        @method('PUT')
+
+        <!-- 1. Subdomain & Pengaturan Utama -->
+        <section class="bg-surface-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-6">
+            <h2 class="font-headline-md text-headline-md text-primary border-b border-border-subtle pb-3">1. Subdomain Custom &amp; Pengaturan Tampilan</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="subdomain" class="font-label-md text-label-md mb-xs block">Subdomain Pilihan Anda *</label>
+                    <div class="flex items-center rounded-lg border border-border-subtle overflow-hidden bg-surface-white focus-within:border-primary">
+                        <input id="subdomain" name="subdomain" x-model="subdomain" required placeholder="wa-bu atau my" class="w-full px-md py-sm text-sm font-mono focus:outline-none">
+                        <span class="px-3 py-sm bg-surface-container text-xs font-mono text-on-surface-variant whitespace-nowrap">.{{ $baseDomain }}</span>
+                    </div>
+                    <p class="text-xs text-on-surface-variant mt-1.5">
+                        Pratinjau alamat: <strong class="font-mono text-primary" x-text="(normalizedSub() || 'nama-anda') + '.{{ $baseDomain }}'"></strong>
+                        (karakter <code>_</code> atau spasi otomatis diubah menjadi <code>-</code> agar valid DNS/SSL).
+                    </p>
+                </div>
+
+                <div>
+                    <label class="font-label-md text-label-md mb-xs block">Tujuan Utama Subdomain</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-2 p-3 rounded-xl border border-border-subtle cursor-pointer hover:border-primary">
+                            <input type="radio" name="primary_feature" value="invitation" @checked(old('primary_feature', $invitation->primary_feature) === 'invitation') class="text-primary">
+                            <span class="text-sm font-medium">Surat Undangan Digital</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-3 rounded-xl border border-border-subtle cursor-pointer hover:border-primary">
+                            <input type="radio" name="primary_feature" value="gallery" @checked(old('primary_feature', $invitation->primary_feature) === 'gallery') class="text-primary">
+                            <span class="text-sm font-medium">Galeri Album Pernikahan</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <label class="flex items-start gap-3 p-4 rounded-xl bg-surface border border-border-subtle cursor-pointer">
+                    <input type="checkbox" name="use_personal_photos" value="1" x-model="usePhotos" class="mt-0.5 rounded border-border-subtle text-primary">
+                    <span>
+                        <span class="font-semibold text-sm text-on-surface block">Tampilkan Foto Pribadi Pasangan</span>
+                        <span class="text-xs text-on-surface-variant">Matikan bila ingin konsep undangan islami/minimalis dengan ornamen monogram tanpa foto wajah.</span>
+                    </span>
+                </label>
+                <label class="flex items-start gap-3 p-4 rounded-xl bg-surface border border-border-subtle cursor-pointer">
+                    <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $invitation->is_published)) class="mt-0.5 rounded border-border-subtle text-primary">
+                    <span>
+                        <span class="font-semibold text-sm text-on-surface block">Publikasikan Undangan</span>
+                        <span class="text-xs text-on-surface-variant">Hilangkan centang bila ingin menyimpan sebagai draft privat sementara.</span>
+                    </span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 2. Pilihan Template & Custom Layout -->
+        <section class="bg-surface-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-6">
+            <h2 class="font-headline-md text-headline-md text-primary border-b border-border-subtle pb-3">2. Template Siap Pakai &amp; Kustomisasi Layout</h2>
+
+            <div>
+                <p class="font-label-md text-label-md mb-3">Pilih Template Desain</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach($templates as $key => $tpl)
+                    <label @click="applyTemplate('{{ $key }}')"
+                           class="cursor-pointer rounded-xl border-2 p-4 transition-all flex flex-col justify-between"
+                           :class="templateKey === '{{ $key }}' ? 'border-primary bg-surface' : 'border-border-subtle hover:border-secondary'">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex gap-1.5">
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background: {{ $tpl['primary_color'] }}"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background: {{ $tpl['accent_color'] }}"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background: {{ $tpl['surface_color'] }}"></span>
+                                </div>
+                                <input type="radio" name="template_key" value="{{ $key }}" x-model="templateKey" class="text-primary">
+                            </div>
+                            <h3 class="font-headline-sm text-base text-on-surface font-semibold">{{ $tpl['name'] }}</h3>
+                            <p class="text-xs text-on-surface-variant mt-1">{{ $tpl['tagline'] }}</p>
+                        </div>
+                    </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Kustomisasi Warna, Font, Hero -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-border-subtle">
+                <div>
+                    <label for="primary_color" class="font-label-sm text-xs mb-1.5 block">Warna Utama</label>
+                    <div class="flex items-center gap-2">
+                        <input id="primary_color" type="color" name="theme_config[primary_color]" x-model="primaryColor" class="h-10 w-14 rounded border border-border-subtle cursor-pointer">
+                        <span class="text-xs font-mono text-on-surface-variant" x-text="primaryColor"></span>
+                    </div>
+                </div>
+                <div>
+                    <label for="accent_color" class="font-label-sm text-xs mb-1.5 block">Warna Aksen</label>
+                    <div class="flex items-center gap-2">
+                        <input id="accent_color" type="color" name="theme_config[accent_color]" x-model="accentColor" class="h-10 w-14 rounded border border-border-subtle cursor-pointer">
+                        <span class="text-xs font-mono text-on-surface-variant" x-text="accentColor"></span>
+                    </div>
+                </div>
+                <div>
+                    <label for="font_pair" class="font-label-sm text-xs mb-1.5 block">Gaya Huruf (Typography)</label>
+                    <select id="font_pair" name="theme_config[font_pair]" x-model="fontPair" class="{{ $input }}">
+                        @foreach($fontPairs as $fk => $fl)
+                        <option value="{{ $fk }}">{{ $fl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="hero_style" class="font-label-sm text-xs mb-1.5 block">Layout Sampul Utama</label>
+                    <select id="hero_style" name="theme_config[hero_style]" x-model="heroStyle" class="{{ $input }}">
+                        @foreach($heroStyles as $hk => $hl)
+                        <option value="{{ $hk }}">{{ $hl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <!-- Custom Layout Section Ordering & Visibility -->
+            <div class="pt-4 border-t border-border-subtle">
+                <p class="font-label-md text-label-md mb-1">Susun Urutan &amp; Seksi Layout Undangan</p>
+                <p class="text-xs text-on-surface-variant mb-4">Geser urutan tampilan dari atas ke bawah atau matikan seksi yang tidak diperlukan.</p>
+
+                <div class="space-y-2 max-w-2xl">
+                    <template x-for="(sec, idx) in sections" :key="sec.key">
+                        <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border-subtle bg-surface">
+                            <input type="hidden" :name="'layout_sections[' + idx + '][key]'" :value="sec.key">
+                            <label class="flex items-center gap-3 cursor-pointer flex-1">
+                                <input type="checkbox" :name="'layout_sections[' + idx + '][enabled]'" value="1" x-model="sec.enabled" class="rounded border-border-subtle text-primary">
+                                <span class="text-sm font-medium text-on-surface" x-text="(idx + 1) + '. ' + sec.label"></span>
+                            </label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" @click="moveUp(idx)" :disabled="idx === 0" class="px-2.5 py-1 rounded border border-border-subtle bg-surface-white text-xs hover:border-primary disabled:opacity-30">&uarr; Naik</button>
+                                <button type="button" @click="moveDown(idx)" :disabled="idx === sections.length - 1" class="px-2.5 py-1 rounded border border-border-subtle bg-surface-white text-xs hover:border-primary disabled:opacity-30">&darr; Turun</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Soundtrack / Musik Latar -->
+        <section class="bg-surface-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-5">
+            <h2 class="font-headline-md text-headline-md text-primary border-b border-border-subtle pb-3">3. Soundtrack / Backsound Musik</h2>
+
+            <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" name="soundtrack_enabled" value="1" x-model="soundtrackEnabled" class="rounded border-border-subtle text-primary">
+                <span class="font-semibold text-sm text-on-surface">Putar musik latar saat tamu membuka undangan</span>
+            </label>
+
+            <div x-show="soundtrackEnabled" class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+                <div>
+                    <label for="soundtrack_preset" class="font-label-sm text-xs mb-1.5 block">Pilih Musik Latar</label>
+                    <select id="soundtrack_preset" name="soundtrack_preset" x-model="soundtrackPreset" class="{{ $input }}">
+                        @foreach($soundtracks as $sk => $sl)
+                        <option value="{{ $sk }}">{{ $sl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="soundtrack_title" class="font-label-sm text-xs mb-1.5 block">Judul Lagu (Opsional)</label>
+                    <input id="soundtrack_title" name="soundtrack_title" value="{{ old('soundtrack_title', $invitation->soundtrack_title) }}" placeholder="Contoh: Akad - Payung Teduh" class="{{ $input }}">
+                </div>
+                <div x-show="soundtrackPreset === 'custom'" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-surface border border-border-subtle">
+                    <div>
+                        <label for="soundtrack_file" class="font-label-sm text-xs mb-1.5 block">Upload File Audio Sendiri (MP3 / WAV / M4A, maks 10MB)</label>
+                        <input id="soundtrack_file" type="file" name="soundtrack_file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="text-sm w-full">
+                        @if($invitation->soundtrack_url)
+                        <p class="text-xs text-primary mt-1">Audio aktif: {{ basename($invitation->soundtrack_url) }}</p>
+                        @endif
+                    </div>
+                    <div>
+                        <label for="soundtrack_url" class="font-label-sm text-xs mb-1.5 block">Atau URL Audio Eksternal (Opsional)</label>
+                        <input id="soundtrack_url" name="soundtrack_url" value="{{ old('soundtrack_url', $invitation->soundtrack_url) }}" placeholder="https://.../lagu.mp3" class="{{ $input }}">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Konten Mempelai, Foto Pribadi & Acara -->
+        <section class="bg-surface-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-6">
+            <h2 class="font-headline-md text-headline-md text-primary border-b border-border-subtle pb-3">4. Data Mempelai, Acara &amp; Amplop Digital</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="opening_title" class="font-label-sm text-xs mb-1 block">Judul Pembuka</label>
+                    <input id="opening_title" name="opening_title" value="{{ old('opening_title', $invitation->opening_title) }}" class="{{ $input }}">
+                </div>
+                <div>
+                    <label for="event_date" class="font-label-sm text-xs mb-1 block">Tanggal Acara Utama</label>
+                    <input id="event_date" type="date" name="event_date" value="{{ old('event_date', $invitation->event_date?->toDateString()) }}" class="{{ $input }}">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <div class="p-4 rounded-xl bg-surface border border-border-subtle space-y-3">
+                    <h3 class="font-semibold text-sm text-primary">Mempelai Wanita</h3>
+                    <input name="bride_name" value="{{ old('bride_name', $invitation->bride_name) }}" placeholder="Nama Lengkap Wanita" class="{{ $input }}">
+                    <input name="bride_nickname" value="{{ old('bride_nickname', $invitation->bride_nickname) }}" placeholder="Nama Panggilan (untuk sampul)" class="{{ $input }}">
+                    <input name="bride_parents" value="{{ old('bride_parents', $invitation->bride_parents) }}" placeholder="Putri dari Bpk. ... & Ibu ..." class="{{ $input }}">
+                    <div x-show="usePhotos">
+                        <label class="text-xs text-on-surface-variant block mb-1">Foto Mempelai Wanita</label>
+                        @if($invitation->bride_photo_url)<img src="{{ $invitation->bride_photo_url }}" alt="Mempelai Wanita" class="h-16 w-16 rounded-full object-cover mb-2 border border-border-subtle">@endif
+                        <input type="file" name="bride_photo" accept="image/*" class="text-xs w-full">
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-surface border border-border-subtle space-y-3">
+                    <h3 class="font-semibold text-sm text-primary">Mempelai Pria</h3>
+                    <input name="groom_name" value="{{ old('groom_name', $invitation->groom_name) }}" placeholder="Nama Lengkap Pria" class="{{ $input }}">
+                    <input name="groom_nickname" value="{{ old('groom_nickname', $invitation->groom_nickname) }}" placeholder="Nama Panggilan (untuk sampul)" class="{{ $input }}">
+                    <input name="groom_parents" value="{{ old('groom_parents', $invitation->groom_parents) }}" placeholder="Putra dari Bpk. ... & Ibu ..." class="{{ $input }}">
+                    <div x-show="usePhotos">
+                        <label class="text-xs text-on-surface-variant block mb-1">Foto Mempelai Pria</label>
+                        @if($invitation->groom_photo_url)<img src="{{ $invitation->groom_photo_url }}" alt="Mempelai Pria" class="h-16 w-16 rounded-full object-cover mb-2 border border-border-subtle">@endif
+                        <input type="file" name="groom_photo" accept="image/*" class="text-xs w-full">
+                    </div>
+                </div>
+            </div>
+
+            <div x-show="usePhotos" class="p-4 rounded-xl bg-surface border border-border-subtle">
+                <label class="font-label-sm text-xs block mb-1.5">Foto Sampul Utama Undangan (Pre-wedding / Hero)</label>
+                @if($invitation->cover_photo_url)<img src="{{ $invitation->cover_photo_url }}" alt="Cover Undangan" class="h-24 w-40 rounded-lg object-cover mb-2 border border-border-subtle">@endif
+                <input type="file" name="cover_photo" accept="image/*" class="text-sm w-full">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="font-label-sm text-xs mb-1 block">Kutipan / Ayat Cinta</label>
+                    <textarea name="quote_text" rows="2" class="{{ $input }}">{{ old('quote_text', $invitation->quote_text) }}</textarea>
+                    <input name="quote_source" value="{{ old('quote_source', $invitation->quote_source) }}" placeholder="Sumber kutipan (mis. QS. Ar-Rum: 21)" class="{{ $input }} mt-2">
+                </div>
+                <div>
+                    <label class="font-label-sm text-xs mb-1 block">Pesan Pembuka untuk Tamu</label>
+                    <textarea name="opening_message" rows="4" class="{{ $input }}">{{ old('opening_message', $invitation->opening_message) }}</textarea>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 rounded-xl bg-surface border border-border-subtle space-y-3">
+                    <h3 class="font-semibold text-sm text-primary">Jadwal Acara 1</h3>
+                    <input name="akad_title" value="{{ old('akad_title', $invitation->akad_title) }}" placeholder="Akad Nikah / Pemberkatan" class="{{ $input }}">
+                    <input name="akad_time" value="{{ old('akad_time', $invitation->akad_time) }}" placeholder="08.00 - 10.00 WIB" class="{{ $input }}">
+                    <input name="akad_venue" value="{{ old('akad_venue', $invitation->akad_venue) }}" placeholder="Nama Tempat / Masjid" class="{{ $input }}">
+                    <input name="akad_address" value="{{ old('akad_address', $invitation->akad_address) }}" placeholder="Alamat lengkap" class="{{ $input }}">
+                </div>
+                <div class="p-4 rounded-xl bg-surface border border-border-subtle space-y-3">
+                    <h3 class="font-semibold text-sm text-primary">Jadwal Acara 2</h3>
+                    <input name="resepsi_title" value="{{ old('resepsi_title', $invitation->resepsi_title) }}" placeholder="Resepsi Pernikahan" class="{{ $input }}">
+                    <input name="resepsi_time" value="{{ old('resepsi_time', $invitation->resepsi_time) }}" placeholder="11.00 - 14.00 WIB" class="{{ $input }}">
+                    <input name="resepsi_venue" value="{{ old('resepsi_venue', $invitation->resepsi_venue) }}" placeholder="Nama Gedung / Hotel" class="{{ $input }}">
+                    <input name="resepsi_address" value="{{ old('resepsi_address', $invitation->resepsi_address) }}" placeholder="Alamat lengkap" class="{{ $input }}">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="font-label-sm text-xs mb-1 block">Link Google Maps Lokasi Acara</label>
+                    <input type="url" name="maps_url" value="{{ old('maps_url', $invitation->maps_url) }}" placeholder="https://maps.google.com/..." class="{{ $input }}">
+                </div>
+                <div>
+                    <label class="font-label-sm text-xs mb-1 block">Kisah Cinta (Opsional)</label>
+                    <textarea name="love_story" rows="2" placeholder="Ceritakan singkat perjalanan Anda berdua..." class="{{ $input }}">{{ old('love_story', $invitation->love_story) }}</textarea>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-surface border border-border-subtle space-y-3">
+                <h3 class="font-semibold text-sm text-primary">Amplop Digital / Alamat Kado (Opsional)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input name="gift_bank_name" value="{{ old('gift_bank_name', $invitation->gift_bank_name) }}" placeholder="Bank / E-Wallet (BCA / Mandiri)" class="{{ $input }}">
+                    <input name="gift_account_number" value="{{ old('gift_account_number', $invitation->gift_account_number) }}" placeholder="Nomor Rekening" class="{{ $input }}">
+                    <input name="gift_account_holder" value="{{ old('gift_account_holder', $invitation->gift_account_holder) }}" placeholder="Atas Nama" class="{{ $input }}">
+                </div>
+                <input name="gift_address" value="{{ old('gift_address', $invitation->gift_address) }}" placeholder="Alamat kirim kado fisik (opsional)" class="{{ $input }}">
+            </div>
+        </section>
+
+        <div class="flex flex-wrap justify-end gap-4">
+            <a href="{{ route('invitation.preview') }}" target="_blank" class="border border-primary text-primary font-label-md text-sm px-6 py-3 rounded-full hover:bg-primary hover:text-on-primary transition-colors">
+                Preview Hasil
+            </a>
+            <button type="submit" class="bg-primary text-on-primary font-label-md text-sm px-8 py-3 rounded-full hover:bg-primary-container transition-colors shadow-sm">
+                Simpan Undangan &amp; Subdomain
+            </button>
+        </div>
+    </form>
+
+    <!-- 5. Manajemen Galeri Album Pernikahan -->
+    <section id="galeri" class="bg-surface-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-6 mb-10">
+        <div>
+            <h2 class="font-headline-md text-headline-md text-primary">5. Galeri Album Foto ({{ $album->media->count() }} Foto)</h2>
+            <p class="font-body-sm text-sm text-on-surface-variant">Foto di album ini otomatis tampil di halaman Galeri Subdomain Anda (<code>{{ $invitation->subdomain }}.{{ $baseDomain }}/galeri</code>) dan seksi Galeri Undangan jika "Tampilkan Foto Pribadi" aktif.</p>
+        </div>
+
+        <form method="POST" action="{{ route('invitation.gallery.store') }}" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end p-4 rounded-xl bg-surface border border-border-subtle">
+            @csrf
+            <div class="md:col-span-2">
+                <label class="font-label-sm text-xs mb-1 block">Pilih Foto (Bisa banyak file, maks 4MB/foto)</label>
+                <input type="file" name="photos[]" accept="image/*" multiple required class="text-sm w-full">
+            </div>
+            <div>
+                <label class="font-label-sm text-xs mb-1 block">Kategori Album</label>
+                <select name="category" class="{{ $input }}">
+                    <option value="prewedding">Pre-wedding</option>
+                    <option value="akad">Akad</option>
+                    <option value="resepsi">Resepsi</option>
+                    <option value="keluarga">Keluarga</option>
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="w-full bg-secondary text-on-secondary font-label-md text-sm py-2.5 px-4 rounded-full hover:opacity-90">
+                    + Upload ke Galeri
+                </button>
+            </div>
+        </form>
+
+        @if($album->media->isNotEmpty())
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            @foreach($album->media as $photo)
+            <div class="group relative rounded-xl overflow-hidden border border-border-subtle bg-surface-container-high aspect-square">
+                <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Foto album' }}" class="w-full h-full object-cover">
+                <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/75 to-transparent flex items-center justify-between gap-2 text-white text-[11px]">
+                    <span class="uppercase tracking-wider">{{ $photo->category ?? 'album' }}</span>
+                    <form method="POST" action="{{ route('invitation.gallery.destroy', $photo->id) }}" onsubmit="return confirm('Hapus foto ini?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="text-rose-200 hover:text-white font-semibold">Hapus</button>
+                    </form>
+                </div>
+            </div>
+            @endforeach
+        </div>
+        @else
+        <p class="font-body-sm text-sm text-on-surface-variant">Belum ada foto di galeri album Anda.</p>
+        @endif
+    </section>
+
+    <!-- 6. Buku Tamu & RSVP -->
+    <section class="bg-surface-white border border-border-subtle rounded-2xl p-6 md:p-8 overflow-x-auto">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-4">
+            <h2 class="font-headline-md text-headline-md text-primary">6. Daftar Konfirmasi Kehadiran (RSVP) &amp; Ucapan</h2>
+            <span class="text-xs font-semibold text-on-surface-variant">Total tamu hadir: {{ $rsvps->where('attendance', 'hadir')->sum('guest_count') }} orang</span>
+        </div>
+
+        <table class="w-full text-left text-sm min-w-[600px]">
+            <thead>
+                <tr class="border-b border-border-subtle text-xs uppercase text-on-surface-variant">
+                    <th class="py-2.5 pr-4">Nama Tamu</th>
+                    <th class="py-2.5 pr-4">Status Kehadiran</th>
+                    <th class="py-2.5 pr-4">Jumlah</th>
+                    <th class="py-2.5">Ucapan &amp; Doa</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($rsvps as $rsvp)
+                <tr class="border-b border-border-subtle last:border-0">
+                    <td class="py-3 pr-4 font-semibold">{{ $rsvp->guest_name }}</td>
+                    <td class="py-3 pr-4">{{ $rsvp->attendanceLabel() }}</td>
+                    <td class="py-3 pr-4">{{ $rsvp->guest_count }} orang</td>
+                    <td class="py-3 text-on-surface-variant">{{ $rsvp->message ?? '—' }}</td>
+                </tr>
+                @empty
+                <tr><td colspan="4" class="py-6 text-center text-on-surface-variant">Belum ada tamu yang mengisi RSVP. Bagikan link undangan dengan format <code>?to=Nama+Tamu</code>.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </section>
+</div>
+@endsection

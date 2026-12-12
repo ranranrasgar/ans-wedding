@@ -40,6 +40,9 @@
             <div class="flex items-center gap-4">
                 <div class="hidden lg:flex items-center gap-4 text-on-surface-variant">
                     @auth
+                        @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
+                        <a href="{{ route('invitation.edit') }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Undangan Digital & Galeri">mail</a>
+                        @endif
                         <a href="{{ $homeUrl }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Dashboard Saya">person</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -66,6 +69,9 @@
             <div class="border-t border-border-subtle pt-3 flex gap-4">
                 @auth
                     <a href="{{ $homeUrl }}" class="font-label-md text-label-md text-primary">Dashboard Saya</a>
+                    @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
+                    <a href="{{ route('invitation.edit') }}" class="font-label-md text-label-md text-secondary">Undangan Digital</a>
+                    @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="font-label-md text-label-md text-on-surface-variant">Keluar</button>

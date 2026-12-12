@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\InvitationOrder;
 use App\Models\Payment;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -33,16 +35,36 @@ class Midtrans
         return filter_var($forced, FILTER_VALIDATE_BOOLEAN);
     }
 
-    /** Membuat transaksi Snap, mengembalikan ['token' => ..., 'redirect_url' => ...]. */
+    /** Membuat transaksi Snap untuk pembayaran booking, mengembalikan ['token' => ..., 'redirect_url' => ...]. */
     public function createTransaction(Payment $payment): array
     {
         $booking = $payment->booking;
-        $user = $booking->user;
 
+        return $this->createSnapTransaction(
+            $payment->payment_number,
+            (int) $payment->amount,
+            $booking->user,
+            url('/booking/' . $booking->booking_number)
+        );
+    }
+
+    /** Membuat transaksi Snap untuk aktivasi Layanan Undangan Digital & Subdomain. */
+    public function createInvitationTransaction(InvitationOrder $order): array
+    {
+        return $this->createSnapTransaction(
+            $order->order_number,
+            (int) $order->amount,
+            $order->user,
+            url('/undangan-saya')
+        );
+    }
+
+    private function createSnapTransaction(string $orderId, int $grossAmount, User $user, string $finishUrl): array
+    {
         $response = $this->http()->post($this->snapUrl() . '/snap/v1/transactions', [
             'transaction_details' => [
-                'order_id' => $payment->payment_number,
-                'gross_amount' => (int) $payment->amount,
+                'order_id' => $orderId,
+                'gross_amount' => $grossAmount,
             ],
             'customer_details' => [
                 'first_name' => $user->full_name,
@@ -50,7 +72,7 @@ class Midtrans
                 'phone' => $user->phone,
             ],
             'callbacks' => [
-                'finish' => url('/booking/' . $booking->booking_number),
+                'finish' => $finishUrl,
             ],
         ]);
 
@@ -115,6 +137,32 @@ class Midtrans
 
             if ($booking->status === 'pending_payment') {
                 $booking->transitionTo('confirmed', null, 'Pembayaran ' . $payment->payment_number . ' diterima.');
+            }
+        });
+    }
+
+    /** Menerapkan status transaksi Midtrans pada order aktivasi Undangan Digital & Subdomain. */
+    public function applyInvitationOrder(InvitationOrder $order, array $data): void
+    {
+        $status = $this->mapStatus($data['transaction_status'] ?? '', $data['fraud_status'] ?? null);
+
+        DB::transaction(function () use ($order, $status, $data) {
+            $order = InvitationOrder::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->status === 'paid' || $status === $order->status) {
+                return;
+            }
+
+            $order->update([
+                'status' => $status,
+                'external_transaction_id' => $data['transaction_id'] ?? $order->external_transaction_id,
+                'method' => $data['payment_type'] ?? $order->method,
+                'paid_at' => $status === 'paid' ? now() : null,
+                'metadata' => array_merge($order->metadata ?? [], ['last_notification' => $data]),
+            ]);
+
+            if ($status === 'paid' && $order->invitation) {
+                $order->invitation->update(['is_published' => true]);
             }
         });
     }

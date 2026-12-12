@@ -105,6 +105,21 @@
                 <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $checklist['total'] ? $checklist['done'] . ' dari ' . $checklist['total'] . ' tugas selesai' : 'Susun daftar persiapan pernikahan Anda.' }}</p>
             </a>
 
+            <a href="{{ route('invitation.edit') }}" class="block bg-surface-white border border-border-subtle rounded-[16px] p-6 ambient-shadow hover:border-primary transition-colors">
+                <div class="flex justify-between items-start gap-3 mb-2">
+                    <h3 class="font-headline-md text-headline-md text-primary">Undangan Digital &amp; Galeri</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ ($invitationStatus['unlocked'] ?? false) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                        {{ ($invitationStatus['unlocked'] ?? false) ? 'Subdomain Aktif' : 'Draft' }}
+                    </span>
+                </div>
+                @if($invitation ?? null)
+                    <p class="font-mono text-xs text-primary mb-2">{{ $invitation->subdomain }}.{{ config('app.base_domain') }}</p>
+                @endif
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Pilih template, custom layout, tambah soundtrack &amp; album foto dengan subdomain sendiri &rarr;
+                </p>
+            </a>
+
             @if($profile)
             <div class="bg-surface-white border border-border-subtle rounded-[16px] p-6 ambient-shadow">
                 <h3 class="font-headline-md text-headline-md text-primary mb-4">Profil Pernikahan</h3>

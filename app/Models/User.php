@@ -57,6 +57,21 @@ class User extends Authenticatable
         return $this->hasMany(WeddingProfile::class);
     }
 
+    public function invitation(): HasOne
+    {
+        return $this->hasOne(Invitation::class);
+    }
+
+    public function invitationOrders(): HasMany
+    {
+        return $this->hasMany(InvitationOrder::class);
+    }
+
+    public function albums(): HasMany
+    {
+        return $this->hasMany(Album::class);
+    }
+
     public function hasRole(string ...$names): bool
     {
         return $this->roles()->whereIn('name', $names)->exists();

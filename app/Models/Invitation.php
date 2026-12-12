@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\InvitationTemplates;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+
+class Invitation extends Model
+{
+    use HasUuids;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'layout_sections' => 'array',
+            'theme_config' => 'array',
+            'use_personal_photos' => 'boolean',
+            'soundtrack_enabled' => 'boolean',
+            'is_published' => 'boolean',
+            'admin_complimentary' => 'boolean',
+            'event_date' => 'date',
+        ];
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function weddingProfile()
+    {
+        return $this->belongsTo(WeddingProfile::class);
+    }
+
+    public function rsvps()
+    {
+        return $this->hasMany(InvitationRsvp::class)->latest();
+    }
+
+    public function resolvedTheme(): array
+    {
+        return InvitationTemplates::themeFor($this->template_key, $this->theme_config ?? []);
+    }
+
+    public function orderedSections(): array
+    {
+        return InvitationTemplates::normalizeSections($this->layout_sections);
+    }
+
+    public function subdomainUrl(): string
+    {
+        $scheme = parse_url(config('app.url', 'https://answedding.com'), PHP_URL_SCHEME) ?: 'https';
+        $baseDomain = config('app.base_domain', 'answedding.com');
+
+        return "{$scheme}://{$this->subdomain}.{$baseDomain}";
+    }
+
+    public function pathUrl(): string
+    {
+        return url('/u/' . $this->subdomain);
+    }
+}

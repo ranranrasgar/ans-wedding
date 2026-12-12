@@ -20,6 +20,23 @@
         @else
         <p class="text-on-surface-variant">Klien belum mengisi profil pernikahan.</p>
         @endif
+
+        <div class="mt-6 pt-5 border-t border-border-subtle space-y-2">
+            <h4 class="font-semibold text-[#470519]">Undangan Digital &amp; Subdomain</h4>
+            @if($invitation)
+                <p>Subdomain: <span class="font-mono font-semibold">{{ $invitation->subdomain }}.{{ config('app.base_domain') }}</span></p>
+                <p>Status Akses: <span class="font-semibold {{ $invitationStatus['unlocked'] ? 'text-emerald-700' : 'text-amber-700' }}">{{ $invitationStatus['unlocked'] ? 'Aktif' : 'Belum Aktif' }}</span></p>
+                <p class="text-[12px] text-on-surface-variant">{{ $invitationStatus['reason'] }}</p>
+                <form method="POST" action="{{ route('admin.clients.invitation-access', $client->id) }}" class="pt-2">
+                    @csrf @method('PATCH')
+                    <button type="submit" class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold {{ $invitation->admin_complimentary ? 'bg-surface-variant text-on-surface' : 'bg-[#6F1D33] text-white' }}">
+                        {{ $invitation->admin_complimentary ? 'Cabut Akses Manual Admin' : 'Aktifkan Subdomain Manual' }}
+                    </button>
+                </form>
+            @else
+                <p class="text-on-surface-variant">Belum membuat undangan digital.</p>
+            @endif
+        </div>
     </section>
 
     <section class="xl:col-span-2 bg-surface-white border border-border-subtle rounded-2xl p-6 overflow-x-auto">

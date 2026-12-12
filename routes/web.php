@@ -10,8 +10,19 @@ use App\Http\Controllers\Mitra;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicInvitationController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\CatalogController;
 use Illuminate\Support\Facades\Route;
+
+// Subdomain custom per klien/pasangan (mis. my.answedding.com, wa-bu.answedding.com)
+Route::domain('{subdomain}.' . config('app.base_domain'))
+    ->where(['subdomain' => '^(?!www$)[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$'])
+    ->group(function () {
+        Route::get('/', [PublicInvitationController::class, 'showBySubdomain'])->name('subdomain.invitation');
+        Route::get('/galeri', [PublicInvitationController::class, 'galleryBySubdomain'])->name('subdomain.gallery');
+        Route::post('/rsvp', [PublicInvitationController::class, 'storeRsvp'])->name('subdomain.rsvp');
+    });
 
 Route::get('/', [HomeController::class, 'index']);
 
@@ -105,7 +116,19 @@ Route::middleware('auth')->group(function () {
     Route::patch('/checklist/tanggal', [ChecklistController::class, 'updateDate']);
     Route::patch('/checklist/{id}', [ChecklistController::class, 'toggle']);
     Route::delete('/checklist/{id}', [ChecklistController::class, 'destroy']);
+
+    Route::get('/undangan-saya', [InvitationController::class, 'index'])->name('invitation.edit');
+    Route::put('/undangan-saya', [InvitationController::class, 'update'])->name('invitation.update');
+    Route::get('/undangan-saya/preview', [InvitationController::class, 'preview'])->name('invitation.preview');
+    Route::post('/undangan-saya/bayar', [InvitationController::class, 'pay'])->name('invitation.pay');
+    Route::post('/undangan-saya/galeri', [InvitationController::class, 'uploadGallery'])->name('invitation.gallery.store');
+    Route::delete('/undangan-saya/galeri/{id}', [InvitationController::class, 'destroyGalleryPhoto'])->name('invitation.gallery.destroy');
 });
+
+// Fallback tautan undangan digital & galeri di domain utama (bila DNS wildcard belum aktif / preview cepat)
+Route::get('/u/{subdomain}', [PublicInvitationController::class, 'showByPath'])->name('invitation.public');
+Route::get('/u/{subdomain}/galeri', [PublicInvitationController::class, 'galleryByPath'])->name('invitation.public.gallery');
+Route::post('/u/{subdomain}/rsvp', [PublicInvitationController::class, 'storeRsvp'])->name('invitation.public.rsvp');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login-admin', function () {
@@ -120,6 +143,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/clients', [Admin\ClientController::class, 'index'])->name('admin.clients');
     Route::get('/admin/clients/{id}', [Admin\ClientController::class, 'show'])->name('admin.clients.show');
+    Route::patch('/admin/clients/{id}/invitation-access', [Admin\ClientController::class, 'toggleInvitationAccess'])->name('admin.clients.invitation-access');
 
     Route::get('/admin/vendors', [Admin\VendorController::class, 'index'])->name('admin.vendors');
     Route::get('/admin/vendors/{id}', [Admin\VendorController::class, 'show'])->name('admin.vendors.show');
