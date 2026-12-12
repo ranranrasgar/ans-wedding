@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BuildWeddingController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CatalogController;
@@ -37,13 +38,7 @@ Route::middleware('auth')->group(function () {
 // Dipanggil server Midtrans (tanpa CSRF, diverifikasi lewat signature_key).
 Route::post('/payments/midtrans/notification', [BookingController::class, 'notification']);
 
-Route::get(
-    '/dashboard',
-    function () {
-        
-        return view('dashboard.index');
-    }
-)
+Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 

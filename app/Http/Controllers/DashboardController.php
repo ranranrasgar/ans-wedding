@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Vendor;
+use App\Models\WeddingProfile;
+use Illuminate\Http\Request;
+
+class DashboardController extends Controller
+{
+    /** Booking dengan status ini tidak dihitung sebagai aktif. */
+    private const INACTIVE_STATUSES = ['cancelled', 'refunded', 'completed'];
+
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        $profile = WeddingProfile::where('user_id', $user->id)->latest()->first();
+
+        $daysLeft = $profile?->wedding_date && $profile->wedding_date->isFuture()
+            ? (int) now()->startOfDay()->diffInDays($profile->wedding_date->startOfDay())
+            : null;
+
+        $bookings = Booking::with('vendor')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->get();
+
+        $active = $bookings->whereNotIn('status', self::INACTIVE_STATUSES);
+
+        $recommendedVendors = Vendor::where('status', 'active')
+            ->where('verification_status', 'verified')
+            ->whereNotIn('id', $bookings->pluck('vendor_id'))
+            ->orderByDesc('average_rating')
+            ->limit(3)
+            ->get();
+
+        return view('dashboard.index', [
+            'user' => $user,
+            'profile' => $profile,
+            'daysLeft' => $daysLeft,
+            'bookings' => $bookings,
+            'activeCount' => $active->count(),
+            'remainingTotal' => (int) $active->sum('remaining_amount'),
+            'paidTotal' => (int) $bookings->sum('paid_amount'),
+            'recommendedVendors' => $recommendedVendors,
+        ]);
+    }
+}
