@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -54,7 +55,10 @@ class MediaStorage
             return rtrim((string) $configuredUrl, '/') . '/' . $path;
         }
 
-        return rtrim((string) Storage::disk($disk)->url($path), '/');
+        /** @var FilesystemAdapter $storage */
+        $storage = Storage::disk($disk);
+
+        return rtrim((string) $storage->url($path), '/');
     }
 
     /**

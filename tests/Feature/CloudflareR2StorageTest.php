@@ -16,6 +16,7 @@ use App\Models\ServiceMedia;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\WeddingProfile;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
@@ -27,10 +28,19 @@ class CloudflareR2StorageTest extends TestCase
 {
     use RefreshDatabase;
 
+    private FilesystemAdapter $publicDisk;
+
+    private FilesystemAdapter $r2Disk;
+
     private function enableFakeR2Disk(): void
     {
-        Storage::fake('public');
-        Storage::fake('r2');
+        /** @var FilesystemAdapter $publicDisk */
+        $publicDisk = Storage::fake('public');
+        /** @var FilesystemAdapter $r2Disk */
+        $r2Disk = Storage::fake('r2');
+
+        $this->publicDisk = $publicDisk;
+        $this->r2Disk = $r2Disk;
 
         Config::set('filesystems.media_disk', 'r2');
         Config::set('filesystems.disks.r2.key', 'test-r2-key');
@@ -105,13 +115,13 @@ class CloudflareR2StorageTest extends TestCase
         $this->assertStringStartsWith('https://pub-test123.r2.dev/vendors/logos/', $vendor->logo_url);
         $this->assertStringStartsWith('https://pub-test123.r2.dev/vendors/covers/', $vendor->cover_url);
 
-        Storage::disk('public')->assertMissing('vendors/logos/legacy-logo.jpg');
-        Storage::disk('r2')->assertMissing('vendors/covers/old-r2-cover.jpg');
+        $this->publicDisk->assertMissing('vendors/logos/legacy-logo.jpg');
+        $this->r2Disk->assertMissing('vendors/covers/old-r2-cover.jpg');
 
         $logoRel = substr($vendor->logo_url, strlen('https://pub-test123.r2.dev/'));
         $coverRel = substr($vendor->cover_url, strlen('https://pub-test123.r2.dev/'));
-        Storage::disk('r2')->assertExists($logoRel);
-        Storage::disk('r2')->assertExists($coverRel);
+        $this->r2Disk->assertExists($logoRel);
+        $this->r2Disk->assertExists($coverRel);
 
         $pdfResp = $this->actingAs($admin)->get('/admin/vendors/' . $vendor->id . '/pdf');
         $pdfResp->assertOk();
@@ -143,7 +153,7 @@ class CloudflareR2StorageTest extends TestCase
         $this->assertStringStartsWith('https://pub-test123.r2.dev/invitations/photos/', $invitation->cover_photo_url);
 
         $audioRel = substr($invitation->soundtrack_url, strlen('https://pub-test123.r2.dev/'));
-        Storage::disk('r2')->assertExists($audioRel);
+        $this->r2Disk->assertExists($audioRel);
 
         // Upload foto + video ke galeri album
         $this->actingAs($user)->post('/undangan-saya/galeri', [
@@ -165,7 +175,7 @@ class CloudflareR2StorageTest extends TestCase
         $this->assertStringStartsWith('https://pub-test123.r2.dev/albums/media/', $videoMedia->url);
 
         $videoRel = substr($videoMedia->url, strlen('https://pub-test123.r2.dev/'));
-        Storage::disk('r2')->assertExists($videoRel);
+        $this->r2Disk->assertExists($videoRel);
 
         $this->actingAs($user)->get('/u/nadia-putra')
             ->assertOk()
@@ -175,7 +185,7 @@ class CloudflareR2StorageTest extends TestCase
         // Hapus video dari galeri -> ikut terhapus di R2
         $this->actingAs($user)->delete('/undangan-saya/galeri/' . $videoMedia->id)
             ->assertRedirect('/undangan-saya#galeri');
-        Storage::disk('r2')->assertMissing($videoRel);
+        $this->r2Disk->assertMissing($videoRel);
     }
 
     public function test_artisan_command_migrates_local_media_to_r2_and_updates_database(): void
@@ -208,10 +218,10 @@ class CloudflareR2StorageTest extends TestCase
 
         $this->assertSame('https://pub-test123.r2.dev/vendors/logos/local-v.jpg', $vendor->logo_url);
         $this->assertSame('https://pub-test123.r2.dev/invitations/audio/local-song.mp3', $invitation->soundtrack_url);
-        Storage::disk('r2')->assertExists('vendors/logos/local-v.jpg');
-        Storage::disk('r2')->assertExists('invitations/audio/local-song.mp3');
-        Storage::disk('public')->assertMissing('vendors/logos/local-v.jpg');
-        Storage::disk('public')->assertMissing('invitations/audio/local-song.mp3');
+        $this->r2Disk->assertExists('vendors/logos/local-v.jpg');
+        $this->r2Disk->assertExists('invitations/audio/local-song.mp3');
+        $this->publicDisk->assertMissing('vendors/logos/local-v.jpg');
+        $this->publicDisk->assertMissing('invitations/audio/local-song.mp3');
     }
 
     public function test_include_remote_syncs_seeded_external_images_once_and_reference_safe_cleanup_deletes_on_edit_and_delete(): void
@@ -286,13 +296,13 @@ class CloudflareR2StorageTest extends TestCase
         $this->assertSame($expected1, $package1->cover_url);
         $this->assertSame($expected2, $serviceMedia->url);
         $this->assertSame($expected2, $portfolio->cover_url);
-        Storage::disk('r2')->assertExists($rel1);
-        Storage::disk('r2')->assertExists($rel2);
+        $this->r2Disk->assertExists($rel1);
+        $this->r2Disk->assertExists($rel2);
 
         // 1) Hapus paket 1 -> file seeded #1 TIDAK boleh terhapus karena $vendor masih memakainya
         $this->actingAs($vendorOwner)->delete('/mitra/paket/' . $package1->id)
             ->assertRedirect('/mitra/paket');
-        Storage::disk('r2')->assertExists($rel1);
+        $this->r2Disk->assertExists($rel1);
 
         // 2) Edit layanan (ganti foto baru), lalu hapus layanan -> foto baru ikut terhapus dari R2 tanpa jadi sampah
         $this->actingAs($vendorOwner)->put('/mitra/layanan/' . $service1->id, [
@@ -306,21 +316,21 @@ class CloudflareR2StorageTest extends TestCase
 
         $customUrl = $service1->fresh()->media()->firstOrFail()->url;
         $customRel = substr($customUrl, strlen('https://pub-test123.r2.dev/'));
-        Storage::disk('r2')->assertExists($customRel);
+        $this->r2Disk->assertExists($customRel);
         // Seeded #2 tetap aman karena portfolio masih memakainya
-        Storage::disk('r2')->assertExists($rel2);
+        $this->r2Disk->assertExists($rel2);
 
         $this->actingAs($vendorOwner)->delete('/mitra/layanan/' . $service1->id)
             ->assertRedirect('/mitra/layanan');
-        Storage::disk('r2')->assertMissing($customRel);
+        $this->r2Disk->assertMissing($customRel);
 
         // 3) Admin hapus vendor -> seluruh media tersisa milik vendor ($rel1 logo/cover & $rel2 portfolio) ikut bersih dari R2!
         $admin = $this->createAdmin();
         $this->actingAs($admin)->delete('/admin/vendors/' . $vendor->id)
             ->assertRedirect('/admin/vendors');
 
-        Storage::disk('r2')->assertMissing($rel1);
-        Storage::disk('r2')->assertMissing($rel2);
+        $this->r2Disk->assertMissing($rel1);
+        $this->r2Disk->assertMissing($rel2);
     }
 
     public function test_removing_media_explicitly_via_edit_form_deletes_r2_object(): void
@@ -351,7 +361,7 @@ class CloudflareR2StorageTest extends TestCase
         ])->assertRedirect('/admin/vendors/' . $vendor->id);
 
         $this->assertNull($vendor->fresh()->logo_url);
-        Storage::disk('r2')->assertMissing('vendors/logos/to-remove.jpg');
+        $this->r2Disk->assertMissing('vendors/logos/to-remove.jpg');
 
         $this->actingAs($admin)->put('/admin/categories/' . $cat->id, [
             'name' => 'MC',
@@ -360,6 +370,6 @@ class CloudflareR2StorageTest extends TestCase
         ])->assertRedirect('/admin/categories');
 
         $this->assertNull($cat->fresh()->image_url);
-        Storage::disk('r2')->assertMissing('categories/cat-old.jpg');
+        $this->r2Disk->assertMissing('categories/cat-old.jpg');
     }
 }
