@@ -40,12 +40,12 @@
 
                 <!-- Nama Lengkap -->
                 <div class="flex flex-col gap-1.5">
-                    <label for="name" class="font-label-sm text-[13px] text-on-surface">Nama Lengkap</label>
+                    <label for="full_name" class="font-label-sm text-[13px] text-on-surface">Nama Lengkap</label>
                     <div class="relative">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">person</span>
-                        <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus placeholder="Contoh: Anisa Maharani" class="w-full pl-10 pr-4 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm transition-colors shadow-sm">
+                        <input id="full_name" type="text" name="full_name" value="{{ old('full_name') }}" required autofocus placeholder="Contoh: Anisa Maharani" class="w-full pl-10 pr-4 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm transition-colors shadow-sm">
                     </div>
-                    <x-input-error :messages="$errors->get('name')" class="mt-1 text-xs text-error" />
+                    <x-input-error :messages="$errors->get('full_name')" class="mt-1 text-xs text-error" />
                 </div>
 
                 <!-- Alamat Email -->
