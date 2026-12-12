@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mitra;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Service;
+use App\Support\ImageUploader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -79,7 +80,9 @@ class ServiceController extends Controller
             'price_type' => ['required', Rule::in(array_keys(self::PRICE_TYPES))],
             'unit' => ['nullable', 'string', 'max:50'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
-            'photo' => ['nullable', 'image', 'max:4096'],
+            'photo' => ['nullable', 'image', 'max:3072'],
+        ], [
+            'photo.max' => 'Ukuran foto layanan maksimal 3 MB.',
         ]);
     }
 
@@ -98,11 +101,18 @@ class ServiceController extends Controller
             return;
         }
 
-        $path = $request->file('photo')->store('services', 'public');
+        $primaryMedia = $service->media()->where('sort_order', 0)->first();
+        $url = ImageUploader::replacePublic(
+            $request->file('photo'),
+            'services',
+            $primaryMedia?->url,
+            1600,
+            88,
+        );
 
         $service->media()->updateOrCreate(['sort_order' => 0], [
             'media_type' => 'image',
-            'url' => '/storage/' . $path, // relatif agar tidak bergantung APP_URL
+            'url' => $url,
             'alt_text' => $service->name,
         ]);
     }

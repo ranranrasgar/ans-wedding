@@ -5,11 +5,10 @@ namespace App\Http\Controllers\Mitra;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Support\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -62,11 +61,11 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('logo')) {
-            $payload['logo_url'] = $this->replacePublicUpload($request->file('logo'), 'vendors/logos', $vendor->logo_url);
+            $payload['logo_url'] = ImageUploader::replacePublic($request->file('logo'), 'vendors/logos', $vendor->logo_url, 800, 88);
         }
 
         if ($request->hasFile('cover')) {
-            $payload['cover_url'] = $this->replacePublicUpload($request->file('cover'), 'vendors/covers', $vendor->cover_url);
+            $payload['cover_url'] = ImageUploader::replacePublic($request->file('cover'), 'vendors/covers', $vendor->cover_url, 1600, 88);
         }
 
         $vendor->update($payload);
@@ -111,17 +110,5 @@ class ProfileController extends Controller
         ]);
 
         return back()->with('status', 'Kata sandi akun berhasil diperbarui.');
-    }
-
-    private function replacePublicUpload(UploadedFile $file, string $directory, ?string $currentUrl): string
-    {
-        if ($currentUrl && str_starts_with($currentUrl, '/storage/')) {
-            $relative = substr($currentUrl, strlen('/storage/'));
-            Storage::disk('public')->delete($relative);
-        }
-
-        $path = $file->store($directory, 'public');
-
-        return '/storage/' . ltrim($path, '/');
     }
 }

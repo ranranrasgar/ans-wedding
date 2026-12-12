@@ -7,11 +7,11 @@ use App\Models\Category;
 use App\Models\Package;
 use App\Models\PackageItem;
 use App\Models\Service;
+use App\Support\ImageUploader;
 use App\Support\Slugger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -200,11 +200,7 @@ class PackageController extends Controller
     private function resolveCoverUrl(Request $request, ?string $submittedUrl, ?string $existingUrl): ?string
     {
         if ($request->hasFile('cover')) {
-            if ($existingUrl && str_starts_with($existingUrl, '/storage/')) {
-                Storage::disk('public')->delete(substr($existingUrl, strlen('/storage/')));
-            }
-
-            return '/storage/' . ltrim($request->file('cover')->store('packages/covers', 'public'), '/');
+            return ImageUploader::replacePublic($request->file('cover'), 'packages/covers', $existingUrl, 1600, 88);
         }
 
         if ($submittedUrl !== null && trim($submittedUrl) !== '') {

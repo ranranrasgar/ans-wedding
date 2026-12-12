@@ -9,6 +9,7 @@ use App\Models\InvitationOrder;
 use App\Models\WeddingProfile;
 use App\Services\InvitationAccess;
 use App\Services\Midtrans;
+use App\Support\ImageUploader;
 use App\Support\InvitationTemplates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -174,13 +175,13 @@ class InvitationController extends Controller
         ];
 
         if ($request->hasFile('cover_photo')) {
-            $payload['cover_photo_url'] = $this->replacePublicFile($request->file('cover_photo'), 'invitations/photos', $invitation->cover_photo_url);
+            $payload['cover_photo_url'] = ImageUploader::replacePublic($request->file('cover_photo'), 'invitations/photos', $invitation->cover_photo_url, 1600, 88);
         }
         if ($request->hasFile('bride_photo')) {
-            $payload['bride_photo_url'] = $this->replacePublicFile($request->file('bride_photo'), 'invitations/photos', $invitation->bride_photo_url);
+            $payload['bride_photo_url'] = ImageUploader::replacePublic($request->file('bride_photo'), 'invitations/photos', $invitation->bride_photo_url, 1000, 88);
         }
         if ($request->hasFile('groom_photo')) {
-            $payload['groom_photo_url'] = $this->replacePublicFile($request->file('groom_photo'), 'invitations/photos', $invitation->groom_photo_url);
+            $payload['groom_photo_url'] = ImageUploader::replacePublic($request->file('groom_photo'), 'invitations/photos', $invitation->groom_photo_url, 1000, 88);
         }
         if ($request->hasFile('soundtrack_file')) {
             $payload['soundtrack_url'] = $this->replacePublicFile($request->file('soundtrack_file'), 'invitations/audio', $invitation->soundtrack_url);
@@ -212,7 +213,7 @@ class InvitationController extends Controller
         $nextOrder = (int) $album->media()->max('sort_order') + 1;
 
         foreach ($request->file('photos') as $photo) {
-            $url = '/storage/' . ltrim($photo->store('albums/media', 'public'), '/');
+            $url = ImageUploader::replacePublic($photo, 'albums/media', null, 1600, 88);
             AlbumMedia::create([
                 'album_id' => $album->id,
                 'url' => $url,

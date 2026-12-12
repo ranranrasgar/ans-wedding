@@ -181,4 +181,44 @@ class AdminVendorManagementTest extends TestCase
         // Non-admin dilarang cetak PDF admin
         $this->actingAs($customer)->get('/admin/vendors/' . $vendor->id . '/pdf')->assertForbidden();
     }
+
+    public function test_high_resolution_vendor_logo_and_cover_are_resized_crisply_and_old_files_cleaned(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('vendors/logos/old-logo.jpg', 'old');
+        Storage::disk('public')->put('vendors/covers/old-cover.jpg', 'old');
+
+        $vendor = Vendor::factory()->create([
+            'name' => 'Vendor HD Studio',
+            'city' => 'Bandung',
+            'logo_url' => '/storage/vendors/logos/old-logo.jpg',
+            'cover_url' => '/storage/vendors/covers/old-cover.jpg',
+        ]);
+
+        $this->actingAs($this->admin)->put('/admin/vendors/' . $vendor->id, [
+            'name' => 'Vendor HD Studio',
+            'city' => 'Bandung',
+            'verification_status' => 'verified',
+            'status' => 'active',
+            'logo' => UploadedFile::fake()->image('huge-logo.png', 1400, 1000),
+            'cover' => UploadedFile::fake()->image('huge-cover.jpg', 2400, 1600),
+        ])->assertRedirect('/admin/vendors/' . $vendor->id);
+
+        $vendor->refresh();
+        Storage::disk('public')->assertMissing('vendors/logos/old-logo.jpg');
+        Storage::disk('public')->assertMissing('vendors/covers/old-cover.jpg');
+
+        $logoRel = substr($vendor->logo_url, strlen('/storage/'));
+        $coverRel = substr($vendor->cover_url, strlen('/storage/'));
+        Storage::disk('public')->assertExists($logoRel);
+        Storage::disk('public')->assertExists($coverRel);
+
+        [$logoW, $logoH] = getimagesizefromstring(Storage::disk('public')->get($logoRel));
+        [$coverW, $coverH] = getimagesizefromstring(Storage::disk('public')->get($coverRel));
+
+        $this->assertLessThanOrEqual(800, max($logoW, $logoH));
+        $this->assertGreaterThanOrEqual(500, $logoW);
+        $this->assertSame(1600, $coverW);
+        $this->assertSame(1067, $coverH);
+    }
 }

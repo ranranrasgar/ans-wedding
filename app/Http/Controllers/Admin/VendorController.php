@@ -8,9 +8,9 @@ use App\Models\Category;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Vendor;
+use App\Support\ImageUploader;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -117,7 +117,10 @@ class VendorController extends Controller
             'verification_status' => ['required', Rule::in(array_keys(self::VERIFICATION))],
             'status' => ['required', Rule::in(array_keys(self::STATUS))],
             'logo' => ['nullable', 'image', 'max:2048'],
-            'cover' => ['nullable', 'image', 'max:4096'],
+            'cover' => ['nullable', 'image', 'max:3072'],
+        ], [
+            'logo.max' => 'Ukuran logo maksimal 2 MB.',
+            'cover.max' => 'Ukuran foto sampul maksimal 3 MB.',
         ]);
 
         $payload = [
@@ -138,11 +141,11 @@ class VendorController extends Controller
         }
 
         if ($request->hasFile('logo')) {
-            $payload['logo_url'] = $this->replacePublicUpload($request->file('logo'), 'vendors/logos', $vendor->logo_url);
+            $payload['logo_url'] = ImageUploader::replacePublic($request->file('logo'), 'vendors/logos', $vendor->logo_url, 800, 88);
         }
 
         if ($request->hasFile('cover')) {
-            $payload['cover_url'] = $this->replacePublicUpload($request->file('cover'), 'vendors/covers', $vendor->cover_url);
+            $payload['cover_url'] = ImageUploader::replacePublic($request->file('cover'), 'vendors/covers', $vendor->cover_url, 1600, 88);
         }
 
         $vendor->update($payload);
@@ -225,15 +228,6 @@ class VendorController extends Controller
         $vendor->update($data);
 
         return back()->with('status', $vendor->name . ' kini ' . self::STATUS[$data['status']] . '.');
-    }
-
-    private function replacePublicUpload(UploadedFile $file, string $directory, ?string $currentUrl): string
-    {
-        if ($currentUrl && str_starts_with($currentUrl, '/storage/')) {
-            Storage::disk('public')->delete(substr($currentUrl, strlen('/storage/')));
-        }
-
-        return '/storage/' . ltrim($file->store($directory, 'public'), '/');
     }
 
     private function resolveAssetToDataUri(?string $url): ?string
