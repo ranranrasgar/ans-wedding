@@ -336,4 +336,39 @@ class CollectivePaymentTest extends TestCase
         $this->actingAs($intruder)->post(route('payments.collective.pay'), ['booking_ids' => $bookingIds])
             ->assertSessionHas('error');
     }
+
+    public function test_google_user_checkout_with_existing_phone_does_not_fail_with_unique_constraint(): void
+    {
+        Http::fake(['https://app.sandbox.midtrans.com/*' => Http::response([
+            'token' => 'snap-google-1',
+            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-google-1',
+        ])]);
+
+        User::factory()->create(['phone' => '081333335871']);
+        $googleUser = User::factory()->create(['phone' => null, 'google_id' => 'google-oauth-123']);
+
+        $svcA = $this->service($this->vendorA, $this->catering, 'Catering Google', 10_000_000);
+        $svcB = $this->service($this->vendorB, $this->dekorasi, 'Dekor Google', 20_000_000);
+
+        $this->post('/paket/custom/catering', ['service_id' => $svcA->id]);
+        $this->post('/paket/custom/dekorasi', ['service_id' => $svcB->id]);
+
+        $response = $this->actingAs($googleUser)->post('/checkout', [
+            'bride_name' => 'Maya',
+            'groom_name' => 'Raka',
+            'phone' => '081333335871',
+            'wedding_date' => now()->addMonths(4)->toDateString(),
+            'guest_count' => 100,
+            'payment_mode' => 'collective',
+        ]);
+
+        $payment = Payment::whereNull('booking_id')->firstOrFail();
+        $response->assertRedirect(route('invoices.show', $payment->payment_number));
+
+        $this->assertNull($googleUser->fresh()->phone);
+        $booking = Booking::where('user_id', $googleUser->id)->firstOrFail();
+        $this->assertStringContainsString('Kontak WA: 081333335871', (string) $booking->customer_notes);
+
+        Http::assertSent(fn ($req) => ! array_key_exists('phone', $req['customer_details'] ?? []));
+    }
 }

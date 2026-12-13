@@ -7,6 +7,7 @@ use App\Services\BookingPaymentService;
 use App\Services\Midtrans;
 use App\Models\Package;
 use App\Models\Service;
+use App\Models\User;
 use App\Models\VendorAvailability;
 use App\Models\WeddingProfile;
 use Illuminate\Http\Request;
@@ -71,11 +72,27 @@ class CheckoutController extends Controller
                 'wedding_location' => $data['venue_address'] ?? null,
             ]);
 
+            $phone = trim($data['phone']);
+            $customerNotes = $data['customer_notes'] ?? null;
+
             if (! $user->phone) {
-                $user->update(['phone' => $data['phone']]);
+                $phoneTaken = User::withTrashed()
+                    ->where('phone', $phone)
+                    ->where('id', '!=', $user->id)
+                    ->exists();
+
+                if ($phoneTaken) {
+                    $contactNote = 'Kontak WA: ' . $phone;
+                    $customerNotes = $customerNotes ? $contactNote . "\n" . $customerNotes : $contactNote;
+                } else {
+                    $user->update(['phone' => $phone]);
+                }
+            } elseif ($user->phone !== $phone) {
+                $contactNote = 'Kontak WA: ' . $phone;
+                $customerNotes = $customerNotes ? $contactNote . "\n" . $customerNotes : $contactNote;
             }
 
-            return $carts->map(function ($cart) use ($data, $user, $profile) {
+            return $carts->map(function ($cart) use ($data, $user, $profile, $customerNotes) {
                 $lines = collect($cart['items'])->map(function ($item) use ($data) {
                     $quantity = $item['per_pax'] ? (int) $data['guest_count'] : 1;
 
@@ -100,7 +117,7 @@ class CheckoutController extends Controller
                     'remaining_amount' => $total,
                     'status' => 'pending_payment',
                     'payment_status' => 'unpaid',
-                    'customer_notes' => $data['customer_notes'] ?? null,
+                    'customer_notes' => $customerNotes,
                 ]);
 
                 foreach ($lines as $line) {

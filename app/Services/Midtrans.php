@@ -79,11 +79,11 @@ class Midtrans
                 'order_id' => $orderId,
                 'gross_amount' => $grossAmount,
             ],
-            'customer_details' => [
+            'customer_details' => array_filter([
                 'first_name' => $user->full_name,
                 'email' => $user->email,
                 'phone' => $user->phone,
-            ],
+            ], fn ($v) => filled($v)),
             'callbacks' => [
                 'finish' => $finishUrl,
             ],
