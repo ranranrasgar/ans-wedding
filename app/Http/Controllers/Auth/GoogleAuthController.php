@@ -79,13 +79,18 @@ class GoogleAuthController extends Controller
             ]);
         }
 
-        $user = User::where('google_id', $googleId)
-            ->orWhereRaw('LOWER(email) = ?', [$email])
+        $user = User::withTrashed()
+            ->where(function ($q) use ($googleId, $email) {
+                $q->where('google_id', $googleId)
+                    ->orWhereRaw('LOWER(email) = ?', [$email]);
+            })
             ->first();
 
-        if ($user && $user->status === 'blocked') {
+        if ($user && ($user->trashed() || $user->status === 'blocked')) {
             return redirect()->route($returnRoute)->withErrors([
-                'oauth' => 'Akun Anda sedang diblokir. Hubungi admin untuk bantuan.',
+                'oauth' => $user->trashed()
+                    ? 'Akun Anda sedang dinonaktifkan. Hubungi admin untuk bantuan.'
+                    : 'Akun Anda sedang diblokir. Hubungi admin untuk bantuan.',
             ]);
         }
 

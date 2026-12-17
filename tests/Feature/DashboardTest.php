@@ -96,4 +96,23 @@ class DashboardTest extends TestCase
         // Vendor yang sudah dipesan hanya muncul di daftar booking, bukan di rekomendasi.
         $this->assertSame(1, substr_count($response->getContent(), 'Vendor Sudah Dipesan'));
     }
+
+    public function test_dashboard_and_booking_page_handle_soft_deleted_vendor_gracefully(): void
+    {
+        $user = User::factory()->create();
+        $profile = $this->profile($user);
+        $vendor = Vendor::factory()->create(['name' => 'Vendor Lama Arsip', 'status' => 'active']);
+        $booking = $this->booking($user, $profile, ['vendor_id' => $vendor->id]);
+
+        $vendor->delete();
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee($booking->booking_number)
+            ->assertSee('Vendor Lama Arsip');
+
+        $this->actingAs($user)->get('/booking/' . $booking->booking_number)
+            ->assertOk()
+            ->assertSee('Vendor Lama Arsip');
+    }
 }

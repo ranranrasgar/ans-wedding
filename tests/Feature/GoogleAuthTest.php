@@ -195,4 +195,23 @@ class GoogleAuthTest extends TestCase
             ->assertSessionHasErrors('oauth');
         $this->assertGuest();
     }
+
+    public function test_soft_deleted_user_with_google_email_is_rejected_cleanly_without_500(): void
+    {
+        $this->enableGoogleOAuth();
+
+        $trashed = User::factory()->create([
+            'email' => 'trashed.user@gmail.com',
+            'google_id' => null,
+        ]);
+        $trashed->delete();
+
+        Socialite::fake('google', $this->fakeGoogleUser('google-trashed-1', 'trashed.user@gmail.com', 'Trashed User'));
+
+        $this->withSession(['google_oauth_mode' => 'customer'])
+            ->get('/auth/google/callback')
+            ->assertRedirect('/register')
+            ->assertSessionHasErrors('oauth');
+        $this->assertGuest();
+    }
 }

@@ -44,7 +44,7 @@
         <div class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg flex flex-col md:flex-row md:items-center justify-between gap-md">
             <div>
                 <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $booking->booking_number }}</p>
-                <p class="font-headline-md text-headline-md text-on-surface">{{ $booking->vendor->name }}</p>
+                <p class="font-headline-md text-headline-md text-on-surface">{{ $booking->vendor?->name ?? 'Vendor tidak tersedia' }}</p>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">
                     {{ $booking->wedding_date->translatedFormat('d F Y') }} ·
                     Total {{ $rp($booking->total_amount) }} ·

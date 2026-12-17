@@ -125,7 +125,7 @@
                 <a href="{{ url('/booking/' . $booking->booking_number) }}" class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 border border-border-subtle rounded-xl hover:border-secondary transition-colors mb-3 last:mb-0">
                     <div>
                         <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $booking->booking_number }} · {{ $booking->wedding_date->translatedFormat('d M Y') }}</p>
-                        <p class="font-label-md text-label-md text-on-surface">{{ $booking->vendor->name }}</p>
+                        <p class="font-label-md text-label-md text-on-surface">{{ $booking->vendor?->name ?? 'Vendor tidak tersedia' }}</p>
                         <p class="font-body-sm text-body-sm text-on-surface-variant">Total {{ $rp($booking->total_amount) }} · Sisa {{ $rp($booking->remaining_amount) }}</p>
                     </div>
                     <div class="flex gap-2 shrink-0">

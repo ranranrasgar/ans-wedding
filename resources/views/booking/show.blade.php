@@ -6,9 +6,9 @@
     <div class="mb-xl flex flex-col md:flex-row md:items-end justify-between gap-md">
         <div>
             <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $booking->booking_number }}</p>
-            <h1 class="font-headline-lg text-headline-lg text-primary">{{ $booking->vendor->name }}</h1>
+            <h1 class="font-headline-lg text-headline-lg text-primary">{{ $booking->vendor?->name ?? 'Vendor tidak tersedia' }}</h1>
             <p class="font-body-md text-body-md text-on-surface-variant">
-                {{ $booking->weddingProfile->bride_name }} & {{ $booking->weddingProfile->groom_name }} ·
+                {{ $booking->weddingProfile?->bride_name }} & {{ $booking->weddingProfile?->groom_name }} ·
                 {{ $booking->wedding_date->translatedFormat('d F Y') }} · {{ $booking->guest_count }} tamu
             </p>
         </div>
@@ -90,7 +90,7 @@
             @elseif($booking->status === 'completed')
             <section class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg">
                 <h2 class="font-headline-md text-headline-md text-primary mb-sm">Beri Ulasan</h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Bagaimana pengalaman Anda dengan {{ $booking->vendor->name }}? Ulasan Anda tampil di halaman paket dan membantu pasangan lain.</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mb-md">Bagaimana pengalaman Anda dengan {{ $booking->vendor?->name ?? 'vendor ini' }}? Ulasan Anda tampil di halaman paket dan membantu pasangan lain.</p>
                 <form method="POST" action="{{ url('/booking/' . $booking->booking_number . '/ulasan') }}" class="space-y-md" x-data="{ rating: {{ (int) old('rating', 5) }} }">
                     @csrf
                     <input type="hidden" name="rating" :value="rating">
