@@ -218,10 +218,7 @@ class CheckoutController extends Controller
 
     private function ensureVendorsAvailable(Collection $carts, string $date): void
     {
-        $unavailable = VendorAvailability::whereIn('vendor_id', $carts->pluck('vendor.id'))
-            ->whereDate('date', $date)
-            ->whereIn('status', ['booked', 'blocked'])
-            ->pluck('vendor_id');
+        $unavailable = VendorAvailability::unavailableVendorIds($carts->pluck('vendor.id'), $date);
 
         if ($unavailable->isNotEmpty()) {
             $names = $carts->pluck('vendor')->whereIn('id', $unavailable)->pluck('name')->join(', ');

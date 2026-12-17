@@ -137,10 +137,7 @@ class CatalogController extends Controller
     {
         $data = $request->validate(['tanggal' => ['required', 'date', 'after:today']]);
 
-        $taken = VendorAvailability::where('vendor_id', $vendorId)
-            ->whereDate('date', $data['tanggal'])
-            ->whereIn('status', ['booked', 'blocked'])
-            ->exists();
+        $taken = ! VendorAvailability::isVendorAvailable($vendorId, $data['tanggal']);
 
         $label = Carbon::parse($data['tanggal'])->translatedFormat('d F Y');
 

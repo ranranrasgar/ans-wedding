@@ -39,6 +39,7 @@ class ProfileController extends Controller
             'email' => ['nullable', 'email', 'max:255'],
             'website_url' => ['nullable', 'url', 'max:255'],
             'description' => ['nullable', 'string', 'max:3000'],
+            'daily_booking_capacity' => ['nullable', 'integer', 'min:1', 'max:50'],
             'logo' => ['nullable', 'image', 'max:2048'],
             'cover' => ['nullable', 'image', 'max:4096'],
         ], [
@@ -54,6 +55,7 @@ class ProfileController extends Controller
             'email' => $data['email'] ?? null,
             'website_url' => $data['website_url'] ?? null,
             'description' => $data['description'] ?? null,
+            'daily_booking_capacity' => (int) ($data['daily_booking_capacity'] ?? $vendor->daily_booking_capacity ?? 1),
         ];
 
         if ($data['name'] !== $vendor->name) {

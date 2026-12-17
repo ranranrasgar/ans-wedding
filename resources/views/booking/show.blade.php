@@ -125,6 +125,14 @@
                     </button>
                 </form>
                 <p class="text-center text-[11px] text-on-surface-variant mt-sm">Pembayaran diproses aman oleh Midtrans (VA, QRIS, e-wallet, kartu).</p>
+                @if($booking->status === 'pending_payment' && (int) $booking->paid_amount === 0)
+                <p class="text-center text-[11px] text-error mt-xs">Bayar DP sebelum {{ $booking->created_at->addHours((int) config('booking.unpaid_expiry_hours'))->timezone('Asia/Jakarta')->translatedFormat('d F Y, H:i') }} WIB agar booking tidak dibatalkan otomatis.</p>
+                @endif
+                @elseif($booking->status === 'cancelled')
+                <p class="text-center font-label-md text-label-md text-error">Booking dibatalkan.</p>
+                @if($booking->cancellation_reason)
+                <p class="text-center text-[11px] text-on-surface-variant mt-xs">{{ $booking->cancellation_reason }}</p>
+                @endif
                 @elseif($booking->payment_status === 'paid')
                 <p class="text-center font-label-md text-label-md text-primary">Lunas. Terima kasih!</p>
                 @endif

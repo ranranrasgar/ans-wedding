@@ -6,6 +6,8 @@ use App\Models\Booking;
 use App\Models\InvitationOrder;
 use App\Models\Payment;
 use App\Models\User;
+use App\Models\Vendor;
+use App\Models\VendorAvailability;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -148,7 +150,7 @@ class Midtrans
 
                 foreach ($allocations as $allocation) {
                     if ($booking = $bookings->get($allocation->booking_id)) {
-                        $this->settleBooking($booking, (int) $allocation->amount, $payment->payment_number);
+                        $this->settleBooking($booking, (int) $allocation->amount, $payment);
                     }
                 }
 
@@ -156,24 +158,88 @@ class Midtrans
             }
 
             $booking = $payment->booking()->lockForUpdate()->firstOrFail();
-            $this->settleBooking($booking, (int) $payment->amount, $payment->payment_number);
+            $this->settleBooking($booking, (int) $payment->amount, $payment);
         });
     }
 
-    private function settleBooking(Booking $booking, int $amount, string $paymentNumber): void
+    /**
+     * Mencatat dana yang masuk ke booking lalu mengonfirmasinya bila tanggal vendor masih tersedia.
+     * Dana yang melebihi sisa tagihan tidak ditambahkan ke booking (agar saldo vendor tidak membengkak),
+     * melainkan dicatat sebagai kelebihan bayar untuk direfund admin.
+     */
+    private function settleBooking(Booking $booking, int $amount, Payment $payment): void
     {
-        $paid = $booking->paid_amount + $amount;
-        $remaining = max(0, $booking->total_amount - $paid);
+        $outstanding = max(0, (int) $booking->total_amount - (int) $booking->paid_amount);
+        $applied = min($amount, $outstanding);
+        $excess = $amount - $applied;
+
+        $paid = (int) $booking->paid_amount + $applied;
+        $remaining = max(0, (int) $booking->total_amount - $paid);
 
         $booking->update([
             'paid_amount' => $paid,
             'remaining_amount' => $remaining,
-            'payment_status' => $remaining <= 0 ? 'paid' : 'partially_paid',
+            'payment_status' => $remaining <= 0 ? 'paid' : ($paid > 0 ? 'partially_paid' : $booking->payment_status),
         ]);
 
-        if ($booking->status === 'pending_payment') {
-            $booking->transitionTo('confirmed', null, 'Pembayaran ' . $paymentNumber . ' diterima.');
+        if ($excess > 0) {
+            $payment->update([
+                'metadata' => array_merge($payment->metadata ?? [], [
+                    'excess' => array_merge($payment->metadata['excess'] ?? [], [$booking->booking_number => $excess]),
+                ]),
+            ]);
+            $this->note($booking, 'Kelebihan bayar Rp ' . number_format($excess, 0, ',', '.') . ' dari ' . $payment->payment_number
+                . ' tidak ditambahkan ke tagihan. Perlu refund oleh admin.');
         }
+
+        if (! in_array($booking->status, ['pending_payment', 'cancelled'], true) || $applied <= 0) {
+            return;
+        }
+
+        // Kunci baris vendor agar dua pembayaran bersamaan tidak sama-sama mengambil kuota terakhir.
+        Vendor::whereKey($booking->vendor_id)->lockForUpdate()->first();
+
+        if (VendorAvailability::isVendorAvailable($booking->vendor_id, $booking->wedding_date->toDateString(), $booking->id)) {
+            $note = $booking->status === 'cancelled'
+                ? 'Pembayaran ' . $payment->payment_number . ' diterima setelah booking dibatalkan; booking diaktifkan kembali.'
+                : 'Pembayaran ' . $payment->payment_number . ' diterima.';
+            $booking->update(['cancelled_at' => null, 'cancellation_reason' => null]);
+            $booking->transitionTo('confirmed', null, $note);
+
+            return;
+        }
+
+        $this->note($booking, 'Pembayaran ' . $payment->payment_number . ' diterima, tetapi tanggal vendor sudah penuh. '
+            . 'Admin perlu menghubungi customer untuk penjadwalan ulang atau refund.');
+    }
+
+    private function note(Booking $booking, string $note): void
+    {
+        $booking->histories()->create([
+            'from_status' => $booking->status, 'to_status' => $booking->status, 'changed_by' => null, 'note' => $note,
+        ]);
+    }
+
+    /**
+     * Membatalkan transaksi yang masih pending di Midtrans.
+     * Mengembalikan 'cancelled' bila berhasil dibatalkan, 'not_found' bila Snap belum pernah dibuka,
+     * atau 'failed' bila Midtrans menolak (mis. transaksi sudah dibayar).
+     */
+    public function cancel(string $orderId): string
+    {
+        try {
+            $response = $this->http()->post($this->apiUrl() . '/v2/' . $orderId . '/cancel');
+        } catch (\Throwable) {
+            return 'failed';
+        }
+
+        $code = (string) ($response->json('status_code') ?? $response->status());
+
+        return match (true) {
+            $code === '200' || $response->json('transaction_status') === 'cancel' => 'cancelled',
+            $code === '404' => 'not_found',
+            default => 'failed',
+        };
     }
 
     /** Menerapkan status transaksi Midtrans pada order aktivasi Undangan Digital & Subdomain. */

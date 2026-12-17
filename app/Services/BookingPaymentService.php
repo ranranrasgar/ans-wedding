@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\User;
+use App\Models\VendorAvailability;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -92,6 +93,19 @@ class BookingPaymentService
             return $existing;
         }
 
+        // Tutup tagihan lain (tunggal/kolektif) yang masih pending untuk booking ini agar tidak terbayar ganda.
+        $this->voidPendingPayments(collect([$booking]));
+        $booking->refresh();
+
+        if (! $booking->canBePaid()) {
+            throw new RuntimeException('Booking ini tidak memiliki tagihan yang perlu dibayar.');
+        }
+
+        $this->assertDatesAvailable(collect([$booking]));
+
+        $amount = $booking->nextPaymentAmount();
+        $type = $booking->paid_amount == 0 && $amount < $booking->total_amount ? 'dp' : 'full_payment';
+
         $payment = $booking->payments()->create([
             'user_id' => $booking->user_id,
             'payment_number' => Payment::generateNumber(),
@@ -166,6 +180,32 @@ class BookingPaymentService
             return $existing;
         }
 
+        // Tutup tagihan lain yang masih pending untuk booking-booking ini, lalu hitung ulang nominalnya.
+        $this->voidPendingPayments($payable);
+        $payable = $payable->each->refresh()->filter(fn (Booking $b) => $b->canBePaid())->values();
+
+        if ($payable->isEmpty()) {
+            throw new RuntimeException('Tidak ada booking aktif yang memiliki tagihan.');
+        }
+
+        $this->assertDatesAvailable($payable);
+
+        if ($payable->count() === 1) {
+            return $this->paySingle($payable->first());
+        }
+
+        $allocRows = $payable->map(function (Booking $booking) {
+            $amount = $booking->nextPaymentAmount();
+            $type = $booking->paid_amount == 0 && $amount < $booking->total_amount ? 'dp' : 'full_payment';
+
+            return [
+                'booking_id' => $booking->id,
+                'amount' => $amount,
+                'payment_type' => $type,
+                'booking_number' => $booking->booking_number,
+            ];
+        });
+
         $types = $allocRows->pluck('payment_type')->unique()->values();
         $overallType = $types->count() === 1 ? $types->first() : 'collective';
         $totalAmount = (int) $allocRows->sum('amount');
@@ -198,6 +238,72 @@ class BookingPaymentService
         });
 
         return $this->attachSnapUrl($payment);
+    }
+
+    /**
+     * Semua payment Midtrans yang masih pending dan mencakup booking-booking ini (langsung maupun via invoice kolektif).
+     *
+     * @param  Collection<int, Booking>  $bookings
+     * @return Collection<int, Payment>
+     */
+    public function pendingPaymentsFor(Collection $bookings): Collection
+    {
+        $ids = $bookings->pluck('id')->all();
+
+        return Payment::where('status', 'pending')
+            ->where('provider', 'midtrans')
+            ->where(fn ($q) => $q->whereIn('booking_id', $ids)
+                ->orWhereHas('allocations', fn ($a) => $a->whereIn('booking_id', $ids)))
+            ->get();
+    }
+
+    /**
+     * Membatalkan tagihan pending lama sebelum tagihan baru dibuat, supaya satu tagihan tidak bisa dibayar dua kali.
+     * Status di Midtrans dicek dulu; bila ternyata sudah dibayar, pembayaran itu yang diterapkan.
+     *
+     * @param  Collection<int, Booking>  $bookings
+     */
+    public function voidPendingPayments(Collection $bookings, string $reason = 'Digantikan tagihan baru.'): void
+    {
+        foreach ($this->pendingPaymentsFor($bookings) as $payment) {
+            $this->syncPendingPayment($payment);
+            if ($payment->refresh()->status !== 'pending') {
+                continue;
+            }
+
+            $result = $this->midtrans->cancel($payment->payment_number);
+            if ($result === 'failed') {
+                // Mungkin baru saja dibayar: cek sekali lagi sebelum menyerah.
+                $this->syncPendingPayment($payment);
+                if ($payment->refresh()->status !== 'pending') {
+                    continue;
+                }
+
+                throw new RuntimeException('Masih ada tagihan ' . $payment->payment_number
+                    . ' yang sedang diproses. Selesaikan atau tunggu beberapa menit, lalu coba lagi.');
+            }
+
+            $payment->update(['status' => 'cancelled', 'failure_reason' => $reason]);
+        }
+    }
+
+    /**
+     * Tolak pembayaran DP bila tanggal vendor sudah penuh oleh booking lain yang lebih dulu terkonfirmasi.
+     *
+     * @param  Collection<int, Booking>  $bookings
+     */
+    private function assertDatesAvailable(Collection $bookings): void
+    {
+        $full = $bookings
+            ->filter(fn (Booking $b) => $b->status === 'pending_payment')
+            ->reject(fn (Booking $b) => VendorAvailability::isVendorAvailable($b->vendor_id, $b->wedding_date->toDateString(), $b->id));
+
+        if ($full->isNotEmpty()) {
+            $full->each->loadMissing('vendor');
+
+            throw new RuntimeException('Tanggal pernikahan untuk ' . $full->pluck('vendor.name')->join(', ')
+                . ' sudah penuh dipesan customer lain. Silakan hubungi admin Ans Wedding untuk memilih tanggal lain.');
+        }
     }
 
     private function assertMidtransReady(): void

@@ -74,6 +74,13 @@
             </div>
 
             <div>
+                <label for="daily_booking_capacity" class="font-label-md text-label-md mb-xs block">Kuota Acara per Hari</label>
+                <input id="daily_booking_capacity" type="number" min="1" max="50" name="daily_booking_capacity" value="{{ old('daily_booking_capacity', $vendor->daily_booking_capacity ?? 1) }}" class="{{ $input }}"/>
+                <p class="text-[11px] text-on-surface-variant mt-1">Berapa pernikahan yang bisa Anda layani di tanggal yang sama. Setelah kuota terisi booking yang sudah DP, tanggal itu otomatis tertutup untuk customer lain.</p>
+                <x-input-error :messages="$errors->get('daily_booking_capacity')" class="mt-1" />
+            </div>
+
+            <div>
                 <label for="description" class="font-label-md text-label-md mb-xs block">Deskripsi & Keunggulan Vendor</label>
                 <textarea id="description" name="description" rows="4" class="{{ $input }}">{{ old('description', $vendor->description) }}</textarea>
                 <x-input-error :messages="$errors->get('description')" class="mt-1" />
