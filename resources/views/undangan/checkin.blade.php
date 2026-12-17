@@ -77,7 +77,7 @@
                 <button type="button" onclick="location.reload()" style="font-size:12px;text-decoration:underline">Muat ulang daftar</button>
             </div>
             @if($guests->isEmpty())
-                <p style="font-size:13px;color:#6b5b5d">Belum ada tamu. Bagikan link undangan dengan nama, contoh: <code>{{ $invitation->pathUrl() }}?to=Budi+Santoso</code></p>
+                <p style="font-size:13px;color:#6b5b5d">Belum ada tamu. Bagikan link undangan dengan nama, contoh: <code style="word-break:break-all">{{ $invitation->pathUrl() }}?to=Budi+Santoso</code></p>
             @else
             <div style="max-height:520px;overflow-y:auto">
                 <table class="ci-table">

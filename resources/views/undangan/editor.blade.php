@@ -57,18 +57,18 @@
     @endif
 
     <!-- Status Subdomain & Akses -->
-    <div class="mb-8 rounded-2xl border {{ $status['unlocked'] ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/60' }} p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1">
+    <div class="mb-8 rounded-2xl border {{ $status['unlocked'] ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/60' }} p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden">
+        <div class="space-y-1 min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $status['unlocked'] ? 'bg-emerald-600 text-white' : 'bg-amber-600 text-white' }}">
                     {{ $status['unlocked'] ? 'Subdomain & Publikasi Aktif' : 'Draft (Subdomain Terkunci)' }}
                 </span>
-                <span class="text-xs text-on-surface-variant">{{ $invitation->view_count }} kali dibuka · {{ $rsvps->count() }} RSVP tamu</span>
+                <span class="text-xs text-on-surface-variant">{{ $invitation->view_count ?? 0 }} kali dibuka · {{ $rsvps->count() }} RSVP tamu</span>
             </div>
             <p class="font-body-sm text-sm text-on-surface mt-2">{{ $status['reason'] }}</p>
-            <div class="flex flex-wrap gap-x-6 gap-y-1 text-xs pt-1">
-                <span>Subdomain Anda: <strong class="font-mono text-primary">{{ $invitation->subdomain }}.{{ $baseDomain }}</strong></span>
-                <span>Tautan Langsung: <a href="{{ $invitation->pathUrl() }}" target="_blank" class="font-mono text-primary underline">{{ $invitation->pathUrl() }}</a></span>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap gap-x-6 gap-y-1.5 text-xs pt-1 min-w-0">
+                <span class="min-w-0">Subdomain Anda: <strong class="font-mono text-primary break-all">{{ $invitation->subdomain }}.{{ $baseDomain }}</strong></span>
+                <span class="min-w-0">Tautan Langsung: <a href="{{ $invitation->pathUrl() }}" target="_blank" class="font-mono text-primary underline break-all">{{ $invitation->pathUrl() }}</a></span>
             </div>
         </div>
 
@@ -163,14 +163,14 @@
             <h2 class="font-headline-md text-headline-md text-primary border-b border-border-subtle pb-3">1. Subdomain Custom &amp; Pengaturan Tampilan</h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
+                <div class="min-w-0">
                     <label for="subdomain" class="font-label-md text-label-md mb-xs block">Subdomain Pilihan Anda *</label>
                     <div class="flex items-center rounded-lg border border-border-subtle overflow-hidden bg-surface-white focus-within:border-primary">
-                        <input id="subdomain" name="subdomain" x-model="subdomain" required placeholder="wa-bu atau my" class="w-full px-md py-sm text-sm font-mono focus:outline-none">
-                        <span class="px-3 py-sm bg-surface-container text-xs font-mono text-on-surface-variant whitespace-nowrap">.{{ $baseDomain }}</span>
+                        <input id="subdomain" name="subdomain" x-model="subdomain" required placeholder="wa-bu atau my" class="w-full min-w-0 px-md py-sm text-sm font-mono focus:outline-none">
+                        <span class="px-3 py-sm bg-surface-container text-xs font-mono text-on-surface-variant whitespace-nowrap shrink-0">.{{ $baseDomain }}</span>
                     </div>
-                    <p class="text-xs text-on-surface-variant mt-1.5">
-                        Pratinjau alamat: <strong class="font-mono text-primary" x-text="(normalizedSub() || 'nama-anda') + '.{{ $baseDomain }}'"></strong>
+                    <p class="text-xs text-on-surface-variant mt-1.5 break-words">
+                        Pratinjau alamat: <strong class="font-mono text-primary break-all" x-text="(normalizedSub() || 'nama-anda') + '.{{ $baseDomain }}'"></strong>
                         (karakter <code>_</code> atau spasi otomatis diubah menjadi <code>-</code> agar valid DNS/SSL).
                     </p>
                 </div>
