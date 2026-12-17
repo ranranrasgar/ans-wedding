@@ -53,6 +53,11 @@ class Invitation extends Model
         return $this->hasMany(InvitationRsvp::class)->latest();
     }
 
+    public function guests()
+    {
+        return $this->hasMany(InvitationGuest::class);
+    }
+
     public function resolvedTheme(): array
     {
         return InvitationTemplates::themeFor($this->template_key, $this->theme_config ?? []);

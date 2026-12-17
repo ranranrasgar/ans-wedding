@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Album;
 use App\Models\Invitation;
+use App\Models\InvitationGuest;
 use App\Models\InvitationRsvp;
 use App\Services\InvitationAccess;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +59,8 @@ class PublicInvitationController extends Controller
         ]);
 
         $invitation->rsvps()->create($data);
+        // Simpan nama tamu agar undangan menampilkan QR kehadirannya walau dibuka tanpa ?to=
+        $request->session()->put('invitation_guest.' . $invitation->id, $data['guest_name']);
 
         return back()->with('rsvp_status', 'Terima kasih atas doa restu dan konfirmasi kehadiran Anda!');
     }
@@ -85,13 +88,21 @@ class PublicInvitationController extends Controller
         $album = Album::with('media')->where('user_id', $invitation->user_id)->first();
         $rsvps = $invitation->rsvps()->latest()->limit(50)->get();
 
+        $guestName = trim((string) ($request->query('to') ?: $request->session()->get('invitation_guest.' . $invitation->id, '')));
+        $galleryOnly = $forceGallery || $invitation->primary_feature === 'gallery';
+        // QR kehadiran hanya untuk tamu bernama (bukan pemilik yang sedang melihat)
+        $guestPass = (! $isOwner && ! $galleryOnly && $guestName !== '' && mb_strlen($guestName) <= 150)
+            ? InvitationGuest::forName($invitation, $guestName)
+            : null;
+
         return view('undangan.show', [
             'invitation' => $invitation,
             'album' => $album,
             'rsvps' => $rsvps,
-            'guestName' => $request->query('to'),
+            'guestName' => $guestName,
+            'guestPass' => $guestPass,
             'isPreview' => $isOwner && (! $unlocked || ! $invitation->is_published),
-            'galleryOnly' => $forceGallery || $invitation->primary_feature === 'gallery',
+            'galleryOnly' => $galleryOnly,
             'rsvpAction' => $viaSubdomain ? '/rsvp' : url('/u/' . $invitation->subdomain . '/rsvp'),
             'galleryUrl' => $viaSubdomain ? '/galeri' : url('/u/' . $invitation->subdomain . '/galeri'),
             'homeUrl' => $viaSubdomain ? '/' : url('/u/' . $invitation->subdomain),

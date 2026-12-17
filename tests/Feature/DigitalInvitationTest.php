@@ -471,4 +471,46 @@ class DigitalInvitationTest extends TestCase
 
         $this->get('/undangan-digital')->assertOk()->assertSee('Koleksi Pro');
     }
+
+    public function test_guest_gets_qr_pass_and_owner_scans_attendance(): void
+    {
+        Setting::put(['invitation_billing_mode' => 'free']);
+        $owner = $this->createMember();
+        $this->actingAs($owner)->put('/undangan-saya', [
+            'subdomain' => 'qr-test',
+            'template_key' => 'classic-burgundy',
+            'primary_feature' => 'invitation',
+            'is_published' => '1',
+            'bride_nickname' => 'Aulia',
+            'groom_nickname' => 'Rizky',
+        ])->assertRedirect('/undangan-saya');
+        $this->actingAs($owner)->get('/undangan-saya')->assertSee('Scan Kehadiran Tamu');
+        auth()->logout();
+
+        // Tamu dengan link bernama mendapat QR; link yang sama tidak membuat tamu ganda
+        $this->get('/u/qr-test?to=Budi+Santoso')->assertOk()->assertSee('QR Masuk')->assertSee('id="inv-qr"', false);
+        $this->get('/u/qr-test?to=Budi+Santoso')->assertOk();
+        $this->assertSame(1, \App\Models\InvitationGuest::count());
+        $guest = \App\Models\InvitationGuest::first();
+        $this->assertMatchesRegularExpression('/^AW-[2-9A-HJ-NP-Z]{8}$/', $guest->code);
+
+        // Tamu tanpa nama tidak mendapat QR; setelah RSVP, QR muncul untuk namanya
+        $this->get('/u/qr-test')->assertOk()->assertDontSee('id="inv-qr"', false);
+        $this->post('/u/qr-test/rsvp', ['guest_name' => 'Sari', 'attendance' => 'hadir', 'guest_count' => 1]);
+        $this->get('/u/qr-test')->assertOk()->assertSee('id="inv-qr"', false)->assertSee('Sari');
+
+        // Pemilik memindai: hadir, lalu scan ulang terdeteksi sudah hadir, kode asing ditolak
+        $this->actingAs($owner)->get('/undangan-saya/kehadiran')->assertOk()->assertSee('Budi Santoso')->assertSee($guest->code);
+        $this->actingAs($owner)->postJson('/undangan-saya/kehadiran/scan', ['code' => strtolower($guest->code) . "\n"])
+            ->assertOk()->assertJson(['status' => 'ok', 'name' => 'Budi Santoso', 'present' => 1]);
+        $this->assertNotNull($guest->fresh()->checked_in_at);
+        $this->actingAs($owner)->postJson('/undangan-saya/kehadiran/scan', ['code' => 'https://x.test/?c=' . $guest->code])
+            ->assertOk()->assertJson(['status' => 'duplicate']);
+        $this->actingAs($owner)->postJson('/undangan-saya/kehadiran/scan', ['code' => 'AW-ZZZZZZZZ'])
+            ->assertNotFound()->assertJson(['status' => 'not_found']);
+
+        // Pengguna lain tidak bisa mencatat tamu undangan ini
+        $other = $this->createMember('Lain', 'lain@example.com');
+        $this->actingAs($other)->postJson('/undangan-saya/kehadiran/scan', ['code' => $guest->code])->assertNotFound();
+    }
 }

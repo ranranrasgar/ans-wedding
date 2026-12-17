@@ -86,6 +86,12 @@
                 Pesan Paket Vendor
             </a>
         </div>
+        @else
+        <div class="flex flex-wrap gap-3 shrink-0">
+            <a href="{{ route('invitation.checkin') }}" class="bg-primary text-on-primary font-label-md text-sm px-5 py-3 rounded-full hover:bg-primary-container transition-colors inline-flex items-center gap-2">
+                <span class="material-symbols-outlined" style="font-size:18px">qr_code_scanner</span> Scan Kehadiran Tamu
+            </a>
+        </div>
         @endif
     </div>
 

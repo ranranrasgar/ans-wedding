@@ -62,6 +62,42 @@
 @includeFirst(['undangan.layouts.' . $layoutKey, 'undangan.layouts.classic'])
 
 
+@if(! empty($guestPass))
+{{-- QR kehadiran tamu: ditunjukkan di meja penerima tamu, discan pemilik undangan --}}
+<button type="button" id="inv-qr-btn" onclick="document.getElementById('inv-qr-modal').style.display='flex'"
+        style="position:fixed;right:20px;bottom:80px;z-index:30;display:flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;border:0;background:var(--inv-primary);color:#fff;font-size:13px;font-weight:600;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)">
+    <span class="material-symbols-outlined" style="font-size:20px">qr_code_2</span>QR Masuk
+</button>
+<div id="inv-qr-modal" role="dialog" aria-modal="true" aria-label="QR kehadiran"
+     onclick="if(event.target===this)this.style.display='none'"
+     style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6)">
+    <div style="background:#fff;color:#1f1b1c;border-radius:24px;padding:26px 22px;width:100%;max-width:340px;text-align:center;font-family:Inter,sans-serif">
+        <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a6b3f">QR Kehadiran Tamu</p>
+        <p style="font-size:20px;font-weight:700;margin-top:6px">{{ $guestPass->name }}</p>
+        <p style="font-size:12px;color:#6b5b5d;margin-top:4px">Tunjukkan QR ini di meja penerima tamu {{ $brideDisplay }} &amp; {{ $groomDisplay }}.</p>
+        <div id="inv-qr" data-code="{{ $guestPass->code }}" style="margin:16px auto 8px;width:220px;height:220px;display:flex;align-items:center;justify-content:center"></div>
+        <p style="font-family:monospace;font-size:16px;letter-spacing:.12em;font-weight:700">{{ $guestPass->code }}</p>
+        @if($guestPass->checked_in_at)
+        <p style="margin-top:10px;font-size:12px;color:#166534;font-weight:600">✓ Sudah tercatat hadir {{ $guestPass->checked_in_at->format('d/m H:i') }}</p>
+        @endif
+        <p style="font-size:11px;color:#6b5b5d;margin-top:10px">Tip: screenshot QR ini agar tetap bisa ditunjukkan tanpa internet.</p>
+        <button type="button" onclick="document.getElementById('inv-qr-modal').style.display='none'" style="margin-top:14px;padding:10px 22px;border-radius:999px;border:1px solid #ddd;background:#fff;font-size:13px;font-weight:600">Tutup</button>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+    const box = document.getElementById('inv-qr');
+    if (!box || typeof qrcode === 'undefined') return;
+    const qr = qrcode(0, 'M');
+    qr.addData(box.dataset.code);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    box.firstChild.setAttribute('width', '220'); box.firstChild.setAttribute('height', '220');
+})();
+</script>
+@endif
+
 @if($invitation->soundtrack_enabled)
     @php $youtubeId = $invitation->soundtrackYoutubeId(); @endphp
     @if($youtubeId)

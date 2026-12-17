@@ -129,6 +129,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/undangan-saya/bayar', [InvitationController::class, 'pay'])->name('invitation.pay');
     Route::post('/undangan-saya/galeri', [InvitationController::class, 'uploadGallery'])->name('invitation.gallery.store');
     Route::delete('/undangan-saya/galeri/{id}', [InvitationController::class, 'destroyGalleryPhoto'])->name('invitation.gallery.destroy');
+    Route::get('/undangan-saya/kehadiran', [App\Http\Controllers\InvitationCheckinController::class, 'index'])->name('invitation.checkin');
+    Route::post('/undangan-saya/kehadiran/scan', [App\Http\Controllers\InvitationCheckinController::class, 'scan'])->name('invitation.checkin.scan');
 });
 
 // Fallback tautan undangan digital & galeri di domain utama (bila DNS wildcard belum aktif / preview cepat)
