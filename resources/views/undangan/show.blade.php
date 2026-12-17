@@ -56,7 +56,12 @@
 
 
 @if($invitation->soundtrack_enabled)
-    @if($invitation->soundtrack_url)
+    @php $youtubeId = $invitation->soundtrackYoutubeId(); @endphp
+    @if($youtubeId)
+    {{-- Musik dari YouTube: pemutar disembunyikan, hanya suaranya yang dipakai --}}
+    <div aria-hidden="true" style="position:fixed;width:200px;height:200px;left:0;bottom:0;opacity:0;pointer-events:none;z-index:-1;overflow:hidden"><div id="inv-yt" data-video="{{ $youtubeId }}"></div></div>
+    <script src="https://www.youtube.com/iframe_api" async></script>
+    @elseif($invitation->soundtrack_url)
     <audio id="inv-audio" loop preload="none">
         <source src="{{ $invitation->soundtrack_url }}">
     </audio>
@@ -122,11 +127,28 @@ function stopPresetSynth() {
     if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
 }
 
+let ytPlayer = null;
+let ytReady = false;
+const ytHost = document.getElementById('inv-yt');
+window.onYouTubeIframeAPIReady = function () {
+    if (!ytHost) return;
+    const vid = ytHost.dataset.video;
+    ytPlayer = new YT.Player('inv-yt', {
+        width: 200, height: 200, videoId: vid,
+        playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: vid, playsinline: 1, rel: 0 },
+        events: {
+            onReady: () => { ytReady = true; if (playing) ytPlayer.playVideo(); },
+        },
+    });
+};
+if (window.YT && window.YT.Player) window.onYouTubeIframeAPIReady();
+
 function playSoundtrack() {
     if (!soundtrackEnabled) return;
     playing = true;
     const el = document.getElementById('inv-audio');
-    if (el) { el.play().catch(() => {}); } else { startPresetSynth(); }
+    if (ytHost) { if (ytReady) ytPlayer.playVideo(); }
+    else if (el) { el.play().catch(() => {}); } else { startPresetSynth(); }
     document.getElementById('inv-music-icon')?.classList.add('spin-slow');
 }
 
@@ -136,6 +158,7 @@ function toggleSoundtrack() {
     if (playing) {
         playing = false;
         if (el) el.pause();
+        if (ytReady) ytPlayer.pauseVideo();
         stopPresetSynth();
         icon?.classList.remove('spin-slow');
     } else {

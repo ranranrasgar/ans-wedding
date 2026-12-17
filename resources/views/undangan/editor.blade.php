@@ -374,8 +374,9 @@
                         @endif
                     </div>
                     <div>
-                        <label for="soundtrack_url" class="font-label-sm text-xs mb-1.5 block">Atau URL Audio Eksternal (Opsional)</label>
-                        <input id="soundtrack_url" name="soundtrack_url" value="{{ old('soundtrack_url', $invitation->soundtrack_url) }}" placeholder="https://.../lagu.mp3" class="{{ $input }}">
+                        <label for="soundtrack_url" class="font-label-sm text-xs mb-1.5 block">Atau Link YouTube / URL Audio (Opsional)</label>
+                        <input id="soundtrack_url" name="soundtrack_url" value="{{ old('soundtrack_url', $invitation->soundtrack_url) }}" placeholder="https://youtu.be/... atau https://.../lagu.mp3" class="{{ $input }}">
+                        <p class="text-xs text-on-surface-variant mt-1">Bisa link YouTube (video, Shorts, YouTube Music) atau link langsung file MP3. Video YouTube yang dinonaktifkan pemutaran sematannya oleh pemiliknya tidak bisa diputar.</p>
                     </div>
                 </div>
             </div>

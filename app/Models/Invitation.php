@@ -42,6 +42,12 @@ class Invitation extends Model
         return $this->belongsTo(WeddingProfile::class);
     }
 
+    /** ID video bila soundtrack memakai link YouTube. */
+    public function soundtrackYoutubeId(): ?string
+    {
+        return InvitationTemplates::youtubeId($this->soundtrack_url);
+    }
+
     public function rsvps()
     {
         return $this->hasMany(InvitationRsvp::class)->latest();

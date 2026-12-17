@@ -193,6 +193,21 @@ class InvitationTemplates
         return $result;
     }
 
+    /**
+     * Ambil ID video dari link YouTube (youtube.com/watch, youtu.be, shorts, embed, live, music.youtube.com).
+     * Mengembalikan null bila bukan link YouTube.
+     */
+    public static function youtubeId(?string $url): ?string
+    {
+        if (! $url) {
+            return null;
+        }
+
+        $pattern = '~^(?:https?://)?(?:www\.|m\.|music\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/|v/)|youtube-nocookie\.com/embed/|youtu\.be/)([A-Za-z0-9_-]{11})~i';
+
+        return preg_match($pattern, trim($url), $m) ? $m[1] : null;
+    }
+
     /** Mengubah masukan subdomain menjadi label DNS yang valid (a-z, 0-9, '-'). */
     public static function normalizeSubdomain(string $raw): string
     {

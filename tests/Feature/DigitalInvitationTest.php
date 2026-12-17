@@ -353,4 +353,37 @@ class DigitalInvitationTest extends TestCase
 
         $this->assertSame('classic-burgundy', $user->invitation()->firstOrFail()->template_key);
     }
+
+    public function test_youtube_link_can_be_used_as_soundtrack(): void
+    {
+        foreach ([
+            'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s',
+            'https://youtu.be/dQw4w9WgXcQ?si=abc',
+            'https://youtube.com/shorts/dQw4w9WgXcQ',
+            'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RD',
+            'https://m.youtube.com/watch?feature=share&v=dQw4w9WgXcQ',
+        ] as $url) {
+            $this->assertSame('dQw4w9WgXcQ', \App\Support\InvitationTemplates::youtubeId($url), $url);
+        }
+        $this->assertNull(\App\Support\InvitationTemplates::youtubeId('https://example.com/lagu.mp3'));
+
+        Setting::put(['invitation_billing_mode' => 'free']);
+        $user = $this->createMember();
+        $this->actingAs($user)->put('/undangan-saya', [
+            'subdomain' => 'musik-yt',
+            'template_key' => 'classic-burgundy',
+            'primary_feature' => 'invitation',
+            'is_published' => '1',
+            'soundtrack_enabled' => '1',
+            'soundtrack_preset' => 'custom',
+            'soundtrack_url' => 'https://youtu.be/dQw4w9WgXcQ',
+        ])->assertRedirect('/undangan-saya');
+        auth()->logout();
+
+        $this->get('/u/musik-yt')
+            ->assertOk()
+            ->assertSee('data-video="dQw4w9WgXcQ"', false)
+            ->assertSee('youtube.com/iframe_api', false)
+            ->assertDontSee('id="inv-audio"', false);
+    }
 }
