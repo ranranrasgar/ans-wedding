@@ -138,7 +138,7 @@ class InvitationTemplates
         'romantic-piano' => 'Romantic Piano Waltz (Bawaan)',
         'harp-serenade' => 'Harp Serenade Garden (Bawaan)',
         'acoustic-warmth' => 'Acoustic Sunset Chimes (Bawaan)',
-        'custom' => 'Upload Audio Sendiri / URL MP3',
+        'custom' => 'Link YouTube / Upload Audio / URL MP3',
     ];
 
     public const FONT_PAIRS = [
