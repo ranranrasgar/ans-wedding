@@ -154,6 +154,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/admin/clients', [Admin\ClientController::class, 'index'])->name('admin.clients');
     Route::get('/admin/clients/{id}', [Admin\ClientController::class, 'show'])->name('admin.clients.show');
+    Route::get('/admin/clients/{id}/edit', [Admin\ClientController::class, 'edit'])->name('admin.clients.edit');
+    Route::put('/admin/clients/{id}', [Admin\ClientController::class, 'update'])->name('admin.clients.update');
+    Route::post('/admin/clients/{id}/status', [Admin\ClientController::class, 'updateStatus'])->name('admin.clients.status');
+    Route::delete('/admin/clients/{id}', [Admin\ClientController::class, 'destroy'])->name('admin.clients.destroy');
     Route::patch('/admin/clients/{id}/invitation-access', [Admin\ClientController::class, 'toggleInvitationAccess'])->name('admin.clients.invitation-access');
 
     Route::get('/admin/vendors', [Admin\VendorController::class, 'index'])->name('admin.vendors');

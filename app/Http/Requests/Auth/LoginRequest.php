@@ -42,8 +42,8 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        // Akun yang diblokir admin tidak bisa masuk.
-        $credentials = $this->only('email', 'password') + ['status' => fn ($q) => $q->where('status', '!=', 'blocked')];
+        // Akun yang ditangguhkan/diblokir admin tidak bisa masuk.
+        $credentials = $this->only('email', 'password') + ['status' => fn ($q) => $q->whereNotIn('status', ['blocked', 'suspended'])];
 
         if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());

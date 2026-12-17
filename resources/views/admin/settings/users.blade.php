@@ -6,7 +6,7 @@
 @section('settings_content')
 @php
     $field = 'px-4 py-2 rounded-full bg-surface-white border border-border-subtle focus:outline-none focus:border-[#6F1D33] text-[13px]';
-    $statusTone = ['active' => 'ok', 'pending' => 'warn', 'blocked' => 'bad'];
+    $statusTone = ['active' => 'ok', 'pending' => 'warn', 'suspended' => 'bad', 'blocked' => 'bad'];
 @endphp
 @include('admin._flash')
 

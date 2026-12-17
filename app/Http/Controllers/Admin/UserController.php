@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    public const STATUS = ['active' => 'Aktif', 'pending' => 'Menunggu', 'blocked' => 'Diblokir'];
+    public const STATUS = ['active' => 'Aktif', 'pending' => 'Menunggu', 'suspended' => 'Ditangguhkan', 'blocked' => 'Diblokir'];
 
     public function index(Request $request)
     {

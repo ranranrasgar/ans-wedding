@@ -86,11 +86,13 @@ class GoogleAuthController extends Controller
             })
             ->first();
 
-        if ($user && ($user->trashed() || $user->status === 'blocked')) {
+        if ($user && ($user->trashed() || $user->isSuspendedOrBlocked())) {
             return redirect()->route($returnRoute)->withErrors([
                 'oauth' => $user->trashed()
                     ? 'Akun Anda sedang dinonaktifkan. Hubungi admin untuk bantuan.'
-                    : 'Akun Anda sedang diblokir. Hubungi admin untuk bantuan.',
+                    : ($user->status === 'suspended'
+                        ? 'Akun Anda sedang ditangguhkan oleh admin. Hubungi admin untuk bantuan.'
+                        : 'Akun Anda sedang diblokir. Hubungi admin untuk bantuan.'),
             ]);
         }
 

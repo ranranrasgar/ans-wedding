@@ -95,4 +95,9 @@ class User extends Authenticatable
     {
         return $this->roles()->whereIn('name', $names)->exists();
     }
+
+    public function isSuspendedOrBlocked(): bool
+    {
+        return in_array($this->status, ['suspended', 'blocked'], true);
+    }
 }
