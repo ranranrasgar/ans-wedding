@@ -485,6 +485,9 @@ class DigitalInvitationTest extends TestCase
             'groom_nickname' => 'Rizky',
         ])->assertRedirect('/undangan-saya');
         $this->actingAs($owner)->get('/undangan-saya')->assertSee('Scan Kehadiran Tamu');
+        // Pemilik bisa mencoba tampilan QR lewat link bernama, tapi tidak lewat nama di sesi
+        $this->actingAs($owner)->get('/u/qr-test?to=Coba+Pemilik')->assertOk()->assertSee('id="inv-qr"', false);
+        \App\Models\InvitationGuest::query()->delete();
         auth()->logout();
 
         // Tamu dengan link bernama mendapat QR; link yang sama tidak membuat tamu ganda
@@ -494,8 +497,8 @@ class DigitalInvitationTest extends TestCase
         $guest = \App\Models\InvitationGuest::first();
         $this->assertMatchesRegularExpression('/^AW-[2-9A-HJ-NP-Z]{8}$/', $guest->code);
 
-        // Tamu tanpa nama tidak mendapat QR; setelah RSVP, QR muncul untuk namanya
-        $this->get('/u/qr-test')->assertOk()->assertDontSee('id="inv-qr"', false);
+        // Tamu tanpa nama diminta mengisi nama dulu; setelah RSVP, QR muncul untuk namanya
+        $this->get('/u/qr-test')->assertOk()->assertDontSee('id="inv-qr"', false)->assertSee('QR Masuk')->assertSee('Tampilkan QR Saya');
         $this->post('/u/qr-test/rsvp', ['guest_name' => 'Sari', 'attendance' => 'hadir', 'guest_count' => 1]);
         $this->get('/u/qr-test')->assertOk()->assertSee('id="inv-qr"', false)->assertSee('Sari');
 

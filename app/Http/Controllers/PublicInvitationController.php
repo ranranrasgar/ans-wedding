@@ -91,7 +91,8 @@ class PublicInvitationController extends Controller
         $guestName = trim((string) ($request->query('to') ?: $request->session()->get('invitation_guest.' . $invitation->id, '')));
         $galleryOnly = $forceGallery || $invitation->primary_feature === 'gallery';
         // QR kehadiran hanya untuk tamu bernama (bukan pemilik yang sedang melihat)
-        $guestPass = (! $isOwner && ! $galleryOnly && $guestName !== '' && mb_strlen($guestName) <= 150)
+        // Pemilik hanya mendapat QR bila membuka link bernama (?to=) untuk mencoba tampilan tamunya.
+        $guestPass = (! $galleryOnly && $guestName !== '' && mb_strlen($guestName) <= 150 && (! $isOwner || $request->filled('to')))
             ? InvitationGuest::forName($invitation, $guestName)
             : null;
 
@@ -101,6 +102,7 @@ class PublicInvitationController extends Controller
             'rsvps' => $rsvps,
             'guestName' => $guestName,
             'guestPass' => $guestPass,
+            'guestQrEnabled' => ! $galleryOnly,
             'isPreview' => $isOwner && (! $unlocked || ! $invitation->is_published),
             'galleryOnly' => $galleryOnly,
             'rsvpAction' => $viaSubdomain ? '/rsvp' : url('/u/' . $invitation->subdomain . '/rsvp'),

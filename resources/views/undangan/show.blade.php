@@ -94,8 +94,33 @@
     qr.make();
     box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
     box.firstChild.setAttribute('width', '220'); box.firstChild.setAttribute('height', '220');
+    // Baru mengisi nama dari tombol QR Masuk: langsung tampilkan QR-nya
+    if (new URLSearchParams(location.search).get('qr') === '1') {
+        document.getElementById('inv-cover')?.remove();
+        document.getElementById('inv-qr-modal').style.display = 'flex';
+    }
 })();
 </script>
+@endif
+
+@if(empty($guestPass) && ! empty($guestQrEnabled))
+{{-- Tamu belum dikenali (link tanpa nama): minta nama dulu agar QR kehadirannya bisa dibuat --}}
+<button type="button" id="inv-qr-btn" onclick="document.getElementById('inv-qr-modal').style.display='flex'"
+        style="position:fixed;right:20px;bottom:80px;z-index:30;display:flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;border:0;background:var(--inv-primary);color:#fff;font-size:13px;font-weight:600;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)">
+    <span class="material-symbols-outlined" style="font-size:20px">qr_code_2</span>QR Masuk
+</button>
+<div id="inv-qr-modal" role="dialog" aria-modal="true" aria-label="QR kehadiran"
+     onclick="if(event.target===this)this.style.display='none'"
+     style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6)">
+    <form method="GET" action="{{ url()->current() }}" style="background:#fff;color:#1f1b1c;border-radius:24px;padding:26px 22px;width:100%;max-width:340px;text-align:center;font-family:Inter,sans-serif">
+        <p style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a6b3f">QR Kehadiran Tamu</p>
+        <p style="font-size:14px;margin-top:8px">Tulis nama Anda untuk membuat QR yang ditunjukkan di meja penerima tamu.</p>
+        <input type="hidden" name="qr" value="1">
+        <input name="to" required maxlength="150" placeholder="Nama lengkap Anda" style="margin-top:14px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ddd;font-size:14px">
+        <button type="submit" style="margin-top:12px;width:100%;padding:12px;border-radius:999px;border:0;background:var(--inv-primary);color:#fff;font-size:14px;font-weight:600">Tampilkan QR Saya</button>
+        <button type="button" onclick="document.getElementById('inv-qr-modal').style.display='none'" style="margin-top:8px;font-size:12px;color:#6b5b5d;background:none;border:0">Nanti saja</button>
+    </form>
+</div>
 @endif
 
 @if($invitation->soundtrack_enabled)
