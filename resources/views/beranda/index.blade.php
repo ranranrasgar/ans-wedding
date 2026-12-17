@@ -1,6 +1,8 @@
 @extends('layouts.main')
 
 @section('content')
+@include('beranda.mobile')
+<div class="d-only">
 <!-- Hero Section -->
 <section class="relative pt-section-desktop pb-section-desktop px-gutter max-w-container-max mx-auto flex flex-col lg:flex-row items-center gap-12">
     <div class="lg:w-1/2 flex flex-col gap-6 z-10">
@@ -203,4 +205,5 @@
         </a>
     </div>
 </section>
+</div>
 @endsection

@@ -6,7 +6,7 @@
 @endphp
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     @include('partials.pwa-head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -47,7 +47,7 @@
         $undanganActive = request()->is('undangan', 'undangan/*', 'undangan-saya', 'undangan-saya/*');
     @endphp
     <!-- TopNavBar -->
-    <header class="bg-surface border-b border-border-subtle sticky top-0 z-50" x-data="{ menu: false, layananOpen: false, layananMobile: {{ $layananActive ? 'true' : 'false' }} }">
+    <header class="site-header bg-surface border-b border-border-subtle sticky top-0 z-50" x-data="{ menu: false, layananOpen: false, layananMobile: {{ $layananActive ? 'true' : 'false' }} }">
         <div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-20 gap-4">
             <a href="{{ url('/') }}" class="flex items-center shrink-0">
                 <img src="{{ $siteLogo }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">
@@ -178,6 +178,7 @@
             </div>
         </nav>
     </header>
+    @include('partials.mobile-app')
 
     <main class="grow">
         @yield('content')
@@ -185,7 +186,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-tertiary-fixed mt-section-desktop">
+    <footer class="site-footer bg-tertiary-fixed mt-section-desktop">
         <div class="flex flex-col md:flex-row justify-between items-center w-full px-gutter py-xl max-w-container-max mx-auto gap-8 md:gap-0">
             <a href="{{ url('/') }}" class="flex items-center">
                 <img src="{{ $siteLogo }}" alt="{{ $site['site_name'] }}" class="h-8 md:h-10">

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>{{ ($invitation->bride_nickname ?: $invitation->bride_name) . ' & ' . ($invitation->groom_nickname ?: $invitation->groom_name) }} — Undangan Pernikahan</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}"/>
     @if(! empty($embed))
