@@ -25,6 +25,7 @@ class InvitationTemplates
             'text_color' => '#1F1B1C',
             'font_pair' => 'playfair',
             'hero_style' => 'split',
+            'layout' => 'classic',
         ],
         'botanical-sage' => [
             'name' => 'Botanical Sage Garden',
@@ -36,6 +37,7 @@ class InvitationTemplates
             'text_color' => '#1B2822',
             'font_pair' => 'cormorant',
             'hero_style' => 'centered',
+            'layout' => 'classic',
         ],
         'minimalist-ivory' => [
             'name' => 'Editorial Minimalist Ivory',
@@ -47,6 +49,7 @@ class InvitationTemplates
             'text_color' => '#1C1C18',
             'font_pair' => 'plus-jakarta',
             'hero_style' => 'centered',
+            'layout' => 'classic',
         ],
         'javanese-royal' => [
             'name' => 'Royal Heritage Nusantara',
@@ -58,7 +61,65 @@ class InvitationTemplates
             'text_color' => '#241610',
             'font_pair' => 'playfair',
             'hero_style' => 'ornament',
+            'layout' => 'classic',
         ],
+        'noir-cinematic' => [
+            'name' => 'Midnight Noir Cinematic',
+            'tagline' => 'Gelap sinematik layar penuh, tipografi besar & aksen champagne.',
+            'primary_color' => '#D4B483',
+            'accent_color' => '#8E7A5A',
+            'surface_color' => '#0E0E11',
+            'card_color' => '#17171C',
+            'text_color' => '#EEE8DC',
+            'font_pair' => 'cormorant',
+            'hero_style' => 'centered',
+            'layout' => 'noir',
+        ],
+        'editorial-vogue' => [
+            'name' => 'Editorial Magazine Cover',
+            'tagline' => 'Ala sampul majalah: huruf raksasa, grid asimetris, sudut tegas.',
+            'primary_color' => '#111111',
+            'accent_color' => '#B3261E',
+            'surface_color' => '#F2EFE9',
+            'card_color' => '#FFFFFF',
+            'text_color' => '#141414',
+            'font_pair' => 'playfair',
+            'hero_style' => 'centered',
+            'layout' => 'editorial',
+        ],
+        'garden-arch' => [
+            'name' => 'Pastel Garden Arch',
+            'tagline' => 'Bingkai foto lengkung, ornamen daun & palet blush yang lembut.',
+            'primary_color' => '#8E4F52',
+            'accent_color' => '#7C8C6E',
+            'surface_color' => '#F8EFEC',
+            'card_color' => '#FFFBF9',
+            'text_color' => '#3A2A2B',
+            'font_pair' => 'cormorant',
+            'hero_style' => 'centered',
+            'layout' => 'arch',
+        ],
+        'boho-scrapbook' => [
+            'name' => 'Boho Scrapbook Terracotta',
+            'tagline' => 'Polaroid miring, selotip, tiket acara & tulisan tangan hangat.',
+            'primary_color' => '#B0532F',
+            'accent_color' => '#6B6A3A',
+            'surface_color' => '#EFE6D8',
+            'card_color' => '#FFFDF8',
+            'text_color' => '#3B2E25',
+            'font_pair' => 'playfair',
+            'hero_style' => 'centered',
+            'layout' => 'scrapbook',
+        ],
+    ];
+
+    /** Layout halaman undangan; setiap layout punya struktur HTML sendiri di resources/views/undangan/layouts. */
+    public const LAYOUTS = [
+        'classic' => 'Klasik Kartu',
+        'noir' => 'Sinematik Layar Penuh',
+        'editorial' => 'Majalah Editorial',
+        'arch' => 'Taman Lengkung',
+        'scrapbook' => 'Scrapbook Polaroid',
     ];
 
     public const DEFAULT_SECTIONS = [

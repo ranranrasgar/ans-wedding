@@ -324,6 +324,7 @@ class InvitationController extends Controller
         $user = $request->user();
         $profile = WeddingProfile::where('user_id', $user->id)->latest()->first();
         $invitation = $this->ensureInvitation($user, $profile);
+        $this->applyPreviewOverrides($request, $invitation);
         $album = Album::with('media')->where('user_id', $user->id)->first();
         $rsvps = $invitation->rsvps()->latest()->get();
 
@@ -333,11 +334,40 @@ class InvitationController extends Controller
             'rsvps' => $rsvps,
             'guestName' => $request->query('to'),
             'isPreview' => true,
+            'embed' => $request->boolean('embed'),
             'galleryOnly' => $request->boolean('galeri'),
             'rsvpAction' => url('/u/' . $invitation->subdomain . '/rsvp'),
             'galleryUrl' => url('/undangan-saya/preview?galeri=1'),
             'homeUrl' => url('/undangan-saya/preview'),
         ]);
+    }
+
+    /**
+     * Pratinjau langsung dari studio (frame ponsel): terapkan pilihan template/warna/font dari query
+     * hanya di memori, tanpa menyimpan ke database.
+     */
+    private function applyPreviewOverrides(Request $request, Invitation $invitation): void
+    {
+        $template = $request->query('template');
+        if (is_string($template) && array_key_exists($template, InvitationTemplates::TEMPLATES)) {
+            if ($template !== $invitation->template_key) {
+                $invitation->theme_config = [];
+            }
+            $invitation->template_key = $template;
+        }
+
+        $overrides = $invitation->theme_config ?? [];
+        foreach (['primary' => 'primary_color', 'accent' => 'accent_color'] as $param => $key) {
+            $value = $request->query($param);
+            if (is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value)) {
+                $overrides[$key] = $value;
+            }
+        }
+        $font = $request->query('font');
+        if (is_string($font) && array_key_exists($font, InvitationTemplates::FONT_PAIRS)) {
+            $overrides['font_pair'] = $font;
+        }
+        $invitation->theme_config = $overrides;
     }
 
     private function ensureInvitation($user, ?WeddingProfile $profile): Invitation

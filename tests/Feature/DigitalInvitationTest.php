@@ -278,4 +278,79 @@ class DigitalInvitationTest extends TestCase
         auth()->logout();
         $this->get('/u/' . $subdomain)->assertOk();
     }
+
+    public static function layoutTemplates(): array
+    {
+        return [
+            'noir' => ['noir-cinematic', 'nx-cover'],
+            'editorial' => ['editorial-vogue', 'ed-cover'],
+            'arch' => ['garden-arch', 'ar-cover'],
+            'scrapbook' => ['boho-scrapbook', 'sb-cover'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('layoutTemplates')]
+    public function test_each_new_template_renders_its_own_layout_publicly(string $templateKey, string $coverClass): void
+    {
+        Storage::fake('public');
+        Setting::put(['invitation_billing_mode' => 'free']);
+        $user = $this->createMember();
+
+        $this->actingAs($user)->put('/undangan-saya', [
+            'subdomain' => 'layout-test',
+            'template_key' => $templateKey,
+            'primary_feature' => 'invitation',
+            'use_personal_photos' => '1',
+            'is_published' => '1',
+            'bride_nickname' => 'Aulia',
+            'groom_nickname' => 'Rizky',
+            'event_date' => now()->addMonths(2)->toDateString(),
+            'love_story' => 'Bertemu di kampus.',
+            'gift_bank_name' => 'BCA',
+            'gift_account_number' => '1234567890',
+        ])->assertRedirect('/undangan-saya');
+
+        $this->actingAs($user)->post('/undangan-saya/galeri', [
+            'photos' => [UploadedFile::fake()->image('album.jpg', 800, 600)],
+        ]);
+        auth()->logout();
+
+        $this->post('/u/layout-test/rsvp', [
+            'guest_name' => 'Hendra Wijaya',
+            'attendance' => 'hadir',
+            'guest_count' => 2,
+            'message' => 'Barakallahu lakuma!',
+        ])->assertRedirect();
+
+        $this->get('/u/layout-test?to=Tamu+VIP')
+            ->assertOk()
+            ->assertSee($coverClass, false)
+            ->assertSee('Buka Undangan')
+            ->assertSee('Tamu VIP')
+            ->assertSee('id="inv-countdown"', false)
+            ->assertSee('1234567890')
+            ->assertSee('Hendra Wijaya')
+            ->assertSee('Barakallahu lakuma!');
+
+        $this->get('/u/layout-test/galeri')->assertOk()->assertDontSee('Buka Undangan');
+    }
+
+    public function test_studio_preview_applies_template_from_query_without_saving(): void
+    {
+        $user = $this->createMember();
+        $this->actingAs($user)->get('/undangan-saya')->assertOk()->assertSee('Pratinjau undangan di ponsel');
+
+        $this->actingAs($user)->get('/undangan-saya/preview?embed=1&template=noir-cinematic&primary=%23ff0000&font=plus-jakarta')
+            ->assertOk()
+            ->assertSee('nx-cover', false)
+            ->assertSee('--inv-primary: #ff0000', false)
+            ->assertDontSee('Mode Preview Pemilik');
+
+        // Query yang tidak valid diabaikan dan tidak ada yang tersimpan
+        $this->actingAs($user)->get('/undangan-saya/preview?template=tidak-ada&primary=red')
+            ->assertOk()
+            ->assertSee('Mode Preview Pemilik');
+
+        $this->assertSame('classic-burgundy', $user->invitation()->firstOrFail()->template_key);
+    }
 }
