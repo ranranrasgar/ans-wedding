@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ ($invitation->bride_nickname ?: $invitation->bride_name) . ' & ' . ($invitation->groom_nickname ?: $invitation->groom_name) }} — Undangan Pernikahan</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}"/>
+    @if(! empty($embed))
+    {{-- Di dalam frame ponsel, tautan dibuka di tab baru agar frame tetap menampilkan undangan --}}
+    <base target="_blank">
+    @endif
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
