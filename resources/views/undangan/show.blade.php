@@ -39,6 +39,9 @@
         .inv-card { background-color: var(--inv-card); }
         @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .spin-slow { animation: spinSlow 6s linear infinite; }
+        @keyframes musicNudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0), 0 0 0 0 var(--inv-primary); } 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 0 0 10px var(--inv-primary); } }
+        #inv-music-btn.needs-tap { animation: musicNudge 1.4s ease-in-out infinite; }
+        #inv-music-hint { position: fixed; right: 76px; bottom: 30px; z-index: 30; background: rgba(0,0,0,.78); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 999px; }
         @if(! empty($embed))
         html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }
         @endif
@@ -137,17 +140,45 @@ window.onYouTubeIframeAPIReady = function () {
         width: 200, height: 200, videoId: vid,
         playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: vid, playsinline: 1, rel: 0 },
         events: {
-            onReady: () => { ytReady = true; if (playing) ytPlayer.playVideo(); },
+            onReady: () => { ytReady = true; if (playing) ytPlay(); },
         },
     });
 };
 if (window.YT && window.YT.Player) window.onYouTubeIframeAPIReady();
 
+// Putar YouTube; bila browser menahan pemutaran (mis. tamu klik sebelum pemutar siap), minta tamu ketuk tombol musik.
+function ytPlay() {
+    ytPlayer.unMute();
+    ytPlayer.playVideo();
+    setTimeout(() => {
+        const state = ytPlayer.getPlayerState();
+        if (playing && state !== 1 && state !== 3) {
+            playing = false;
+            document.getElementById('inv-music-icon')?.classList.remove('spin-slow');
+            showMusicHint(true);
+        }
+    }, 2500);
+}
+
+function showMusicHint(show) {
+    document.getElementById('inv-music-btn')?.classList.toggle('needs-tap', show);
+    let hint = document.getElementById('inv-music-hint');
+    if (show && !hint) {
+        hint = document.createElement('div');
+        hint.id = 'inv-music-hint';
+        hint.textContent = 'Ketuk untuk memutar musik';
+        document.body.appendChild(hint);
+    } else if (!show && hint) {
+        hint.remove();
+    }
+}
+
 function playSoundtrack() {
     if (!soundtrackEnabled) return;
     playing = true;
     const el = document.getElementById('inv-audio');
-    if (ytHost) { if (ytReady) ytPlayer.playVideo(); }
+    showMusicHint(false);
+    if (ytHost) { if (ytReady) ytPlay(); }
     else if (el) { el.play().catch(() => {}); } else { startPresetSynth(); }
     document.getElementById('inv-music-icon')?.classList.add('spin-slow');
 }
