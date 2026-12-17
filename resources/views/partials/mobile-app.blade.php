@@ -94,10 +94,11 @@
          x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full">
         <div class="grab"></div>
         @auth
+            @php $displayName = auth()->user()->full_name ?: auth()->user()->email ?: 'Akun'; @endphp
             <div class="ma-user">
-                <div class="ma-avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</div>
+                <div class="ma-avatar">{{ mb_strtoupper(mb_substr((string) $displayName, 0, 1)) }}</div>
                 <div style="min-width:0">
-                    <p style="font-weight:600;font-size:16px;color:#2a1c1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ auth()->user()->name }}</p>
+                    <p style="font-weight:600;font-size:16px;color:#2a1c1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $displayName }}</p>
                     <p style="font-size:13px;color:#8a7a7d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ auth()->user()->email }}</p>
                 </div>
             </div>
