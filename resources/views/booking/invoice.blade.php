@@ -3,6 +3,8 @@
 @section('content')
 @php
     $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+    $isAdmin = auth()->user()?->hasRole('admin');
+    $bookingDetailUrl = fn (string $num) => $isAdmin ? route('admin.bookings.show', $num) : url('/booking/' . $num);
     $toneMap = [
         'paid' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
         'pending' => 'bg-amber-50 text-amber-800 border-amber-200',
@@ -80,14 +82,14 @@
 
                 @if($b)
                 <div class="mt-3 pt-3 border-t border-border-subtle flex justify-end">
-                    <a href="{{ url('/booking/' . $b->booking_number) }}" class="font-label-sm text-xs text-primary hover:underline">Lihat detail booking &rarr;</a>
+                    <a href="{{ $bookingDetailUrl($b->booking_number) }}" class="font-label-sm text-xs text-primary hover:underline">Lihat detail booking &rarr;</a>
                 </div>
                 @endif
             </div>
             @empty
             <div class="bg-surface-white border border-border-subtle rounded-[16px] p-lg text-sm text-on-surface-variant">
                 @if($payment->booking)
-                Invoice ini merujuk langsung ke booking <a href="{{ url('/booking/' . $payment->booking->booking_number) }}" class="text-primary font-semibold underline">{{ $payment->booking->booking_number }}</a>.
+                Invoice ini merujuk langsung ke booking <a href="{{ $bookingDetailUrl($payment->booking->booking_number) }}" class="text-primary font-semibold underline">{{ $payment->booking->booking_number }}</a>.
                 @else
                 Belum ada rincian alokasi booking.
                 @endif

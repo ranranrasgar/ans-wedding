@@ -21,7 +21,18 @@ class BookingController extends Controller
 
     public function show(Request $request, string $number)
     {
-        $booking = $this->findOwned($request, $number);
+        $booking = Booking::with('vendor')->where('booking_number', $number)->firstOrFail();
+        $user = $request->user();
+
+        if ($booking->user_id !== $user->id) {
+            if ($user->hasRole('admin')) {
+                return redirect()->route('admin.bookings.show', $booking->booking_number);
+            }
+            if ($booking->vendor?->owner_user_id === $user->id) {
+                return redirect('/mitra/booking/' . $booking->booking_number);
+            }
+            abort(404);
+        }
 
         // Di localhost notifikasi Midtrans tidak bisa masuk; cek status langsung saat customer kembali.
         $this->payments->syncPendingForBooking($booking);

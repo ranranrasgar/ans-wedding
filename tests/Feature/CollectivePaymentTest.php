@@ -371,4 +371,47 @@ class CollectivePaymentTest extends TestCase
 
         Http::assertSent(fn ($req) => ! array_key_exists('phone', $req['customer_details'] ?? []));
     }
+
+    public function test_admin_and_vendor_visiting_booking_or_invoice_route_redirect_cleanly_instead_of_404(): void
+    {
+        Http::fake(['https://app.sandbox.midtrans.com/*' => Http::response([
+            'token' => 'snap-route-1',
+            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-route-1',
+        ])]);
+
+        $svcA = $this->service($this->vendorA, $this->catering, 'Catering Route', 10_000_000);
+        $svcB = $this->service($this->vendorB, $this->dekorasi, 'Dekor Route', 20_000_000);
+
+        $this->post('/paket/custom/catering', ['service_id' => $svcA->id]);
+        $this->post('/paket/custom/dekorasi', ['service_id' => $svcB->id]);
+
+        $this->actingAs($this->customer)->post('/checkout', [
+            'bride_name' => 'Ani',
+            'groom_name' => 'Bambang',
+            'phone' => '081234567894',
+            'wedding_date' => now()->addMonths(4)->toDateString(),
+            'guest_count' => 100,
+            'payment_mode' => 'collective',
+        ]);
+
+        $payment = Payment::whereNull('booking_id')->firstOrFail();
+        $bookingA = Booking::where('vendor_id', $this->vendorA->id)->firstOrFail();
+
+        // Admin membuka halaman invoice melihat link ke /admin/bookings/{number}
+        $this->actingAs($this->admin)->get(route('invoices.show', $payment->payment_number))
+            ->assertOk()
+            ->assertSee(route('admin.bookings.show', $bookingA->booking_number), false);
+
+        // Admin membuka langsung /booking/{number} -> diarahkan ke halaman admin, bukan 404
+        $this->actingAs($this->admin)->get('/booking/' . $bookingA->booking_number)
+            ->assertRedirect(route('admin.bookings.show', $bookingA->booking_number));
+
+        // Vendor pemilik booking membuka langsung /booking/{number} -> diarahkan ke portal mitra
+        $this->actingAs($this->vendorUserA)->get('/booking/' . $bookingA->booking_number)
+            ->assertRedirect('/mitra/booking/' . $bookingA->booking_number);
+
+        // Customer lain tetap mendapat 404
+        $this->actingAs(User::factory()->create())->get('/booking/' . $bookingA->booking_number)
+            ->assertNotFound();
+    }
 }
