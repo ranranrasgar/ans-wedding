@@ -214,4 +214,17 @@ class GoogleAuthTest extends TestCase
             ->assertSessionHasErrors('oauth');
         $this->assertGuest();
     }
+
+    public function test_new_customer_registering_via_google_without_draft_redirects_to_home(): void
+    {
+        $this->enableGoogleOAuth();
+
+        Socialite::fake('google', $this->fakeGoogleUser('google-home-1', 'bunga.rahayu@gmail.com', 'Bunga Rahayu'));
+
+        $this->withSession(['google_oauth_mode' => 'login'])
+            ->get('/auth/google/callback')
+            ->assertRedirect('/');
+
+        $this->assertAuthenticated();
+    }
 }

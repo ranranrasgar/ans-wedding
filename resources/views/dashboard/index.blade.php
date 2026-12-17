@@ -9,7 +9,7 @@
 
     <!-- Sambutan -->
     <div class="mb-xl border-b border-border-subtle pb-8">
-        <h1 class="font-display-lg text-display-lg text-primary mb-2">Selamat datang, {{ $couple }}</h1>
+        <h1 class="font-display-lg text-3xl sm:text-4xl md:text-display-lg text-primary mb-2 break-words">Selamat datang, {{ $couple }}</h1>
         <p class="font-body-lg text-body-lg text-on-surface-variant">
             {{ $bookings->isEmpty() ? 'Mari mulai merencanakan hari bahagia Anda.' : 'Perjalanan menuju hari bahagia Anda sedang berlangsung.' }}
         </p>

@@ -148,6 +148,7 @@ class GoogleAuthController extends Controller
             ! empty($request->session()->get('build_wedding')) => '/checkout',
             $user->hasRole('admin') => route('admin.dashboard', absolute: false),
             $user->hasRole('vendor') => route('mitra.dashboard', absolute: false),
+            $isNewUser || $mode === 'customer' => '/',
             default => route('dashboard', absolute: false),
         };
 
