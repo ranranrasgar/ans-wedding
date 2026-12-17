@@ -132,6 +132,7 @@ function stopPresetSynth() {
 
 let ytPlayer = null;
 let ytReady = false;
+let ytFailed = false;
 const ytHost = document.getElementById('inv-yt');
 window.onYouTubeIframeAPIReady = function () {
     if (!ytHost) return;
@@ -141,6 +142,13 @@ window.onYouTubeIframeAPIReady = function () {
         playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: vid, playsinline: 1, rel: 0 },
         events: {
             onReady: () => { ytReady = true; if (playing) ytPlay(); },
+            onError: (e) => {
+                // 2/100 = video tidak ditemukan, 101/150/153 = pemilik video melarang diputar di situs lain
+                console.warn('Soundtrack YouTube gagal diputar, kode', e.data);
+                ytFailed = true;
+                showMusicHint(true, 'Musik YouTube tidak bisa diputar (kode ' + e.data + ')');
+                if (playing) startPresetSynth();
+            },
         },
     });
 };
@@ -152,7 +160,8 @@ function ytPlay() {
     ytPlayer.playVideo();
     setTimeout(() => {
         const state = ytPlayer.getPlayerState();
-        if (playing && state !== 1 && state !== 3) {
+        if (playing && !ytFailed && state !== 1 && state !== 3) {
+            console.warn('Soundtrack YouTube tertahan browser, status pemutar', state);
             playing = false;
             document.getElementById('inv-music-icon')?.classList.remove('spin-slow');
             showMusicHint(true);
@@ -160,15 +169,18 @@ function ytPlay() {
     }, 2500);
 }
 
-function showMusicHint(show) {
-    document.getElementById('inv-music-btn')?.classList.toggle('needs-tap', show);
+function showMusicHint(show, text) {
+    document.getElementById('inv-music-btn')?.classList.toggle('needs-tap', show && !text);
     let hint = document.getElementById('inv-music-hint');
-    if (show && !hint) {
-        hint = document.createElement('div');
-        hint.id = 'inv-music-hint';
-        hint.textContent = 'Ketuk untuk memutar musik';
-        document.body.appendChild(hint);
-    } else if (!show && hint) {
+    if (show) {
+        if (!hint) {
+            hint = document.createElement('div');
+            hint.id = 'inv-music-hint';
+            document.body.appendChild(hint);
+        }
+        hint.textContent = text || 'Ketuk untuk memutar musik';
+        if (text) setTimeout(() => hint.remove(), 6000);
+    } else if (hint) {
         hint.remove();
     }
 }
@@ -178,7 +190,19 @@ function playSoundtrack() {
     playing = true;
     const el = document.getElementById('inv-audio');
     showMusicHint(false);
-    if (ytHost) { if (ytReady) ytPlay(); }
+    if (ytHost && !ytFailed) {
+        if (ytReady) { ytPlay(); }
+        else {
+            setTimeout(() => {
+                if (playing && !ytReady) {
+                    console.warn('Pemutar YouTube tidak termuat (mungkin diblokir ekstensi/jaringan).');
+                    ytFailed = true;
+                    showMusicHint(true, 'Pemutar YouTube tidak termuat');
+                    startPresetSynth();
+                }
+            }, 6000);
+        }
+    }
     else if (el) { el.play().catch(() => {}); } else { startPresetSynth(); }
     document.getElementById('inv-music-icon')?.classList.add('spin-slow');
 }
