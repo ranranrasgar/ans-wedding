@@ -1,0 +1,147 @@
+@extends('layouts.main')
+
+@section('content')
+@php
+    $ctaUrl = auth()->check() ? route('invitation.edit') : route('register');
+    $ctaLabel = auth()->check() ? 'Buat Undangan Saya' : ($offer['is_free'] ? 'Daftar Gratis & Buat Undangan' : 'Daftar & Mulai Rancang');
+    $firstTemplate = array_key_first($templates);
+    $features = [
+        ['link', 'Subdomain pribadi', 'Alamat cantik seperti nama-kalian.answedding.com, siap dibagikan lewat WhatsApp.'],
+        ['person_pin', 'Nama tamu otomatis', 'Tambahkan ?to=Nama di link, sampul undangan menyapa setiap tamu.'],
+        ['how_to_reg', 'RSVP & ucapan', 'Tamu konfirmasi kehadiran dan menulis doa; Anda pantau dari dashboard.'],
+        ['music_note', 'Musik latar', 'Pilih musik bawaan, upload MP3, atau tempel link YouTube.'],
+        ['photo_library', 'Galeri album', 'Foto & video prewedding hingga resepsi dalam satu album online.'],
+        ['redeem', 'Amplop digital', 'Nomor rekening dengan tombol salin dan alamat kirim kado.'],
+    ];
+@endphp
+@include('undangan.partials.phone-frame-style')
+<style>
+    .ud-hero { display: grid; gap: 40px; align-items: center; }
+    @media (min-width: 1024px) { .ud-hero { grid-template-columns: minmax(0, 1fr) 360px; } }
+    .ud-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    .ud-pill.is-free { background: #DCFCE7; color: #166534; }
+    .ud-pill.is-paid { background: #FDF0E1; color: #7A4B17; }
+    .ud-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 340px; }
+    .ud-chips button { padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid #E9E0E1; background: #fff; color: #544244; }
+    .ud-chips button.is-active { background: #470519; border-color: #470519; color: #fff; }
+    .ud-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .ud-card { border: 1px solid #E9E0E1; border-radius: 18px; background: #fff; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s; }
+    .ud-card:hover { box-shadow: 0 18px 40px -24px rgba(71,5,25,.45); transform: translateY(-2px); }
+    .ud-card-swatch { height: 88px; display: flex; align-items: flex-end; padding: 12px; gap: 6px; }
+    .ud-card-swatch span { width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); }
+    .ud-feature { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .ud-step { counter-increment: udstep; }
+    .ud-step::before { content: counter(udstep); display: inline-flex; width: 32px; height: 32px; border-radius: 999px; background: #470519; color: #fff; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 10px; }
+</style>
+
+<div x-data="{ tpl: @js($firstTemplate), device: 'iphone', demoBase: @js(url('/undangan-digital/demo')), show(key) { this.tpl = key; document.getElementById('demo-phone').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }">
+
+    <!-- Hero -->
+    <section class="max-w-container-max mx-auto px-gutter py-xl md:py-section-desktop">
+        <div class="ud-hero">
+            <div class="space-y-6">
+                <span class="ud-pill {{ $offer['is_free'] ? 'is-free' : 'is-paid' }}">
+                    <span class="material-symbols-outlined" style="font-size:16px">{{ $offer['is_free'] ? 'redeem' : 'workspace_premium' }}</span>
+                    {{ $offer['headline'] }}
+                </span>
+                <h1 class="font-display-lg text-4xl md:text-display-lg text-primary leading-tight">Undangan Digital yang Elegan, Siap Dibagikan dalam Hitungan Menit</h1>
+                <p class="font-body-lg text-lg text-on-surface-variant max-w-xl">{{ $offer['detail'] }}</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ $ctaUrl }}" class="bg-primary text-on-primary font-label-md text-sm px-7 py-3.5 rounded-full hover:bg-primary-container transition-colors shadow-sm">{{ $ctaLabel }}</a>
+                    <a href="#template" class="border border-primary text-primary font-label-md text-sm px-6 py-3.5 rounded-full hover:bg-primary hover:text-on-primary transition-colors">Lihat {{ count($templates) }} Template</a>
+                </div>
+                @guest
+                <p class="text-sm text-on-surface-variant">Sudah punya akun? <a href="{{ route('login') }}" class="text-primary font-semibold underline">Masuk</a></p>
+                @endguest
+            </div>
+
+            <!-- Demo langsung dalam frame ponsel -->
+            <aside id="demo-phone" class="flex flex-col items-center gap-4">
+                <div class="inv-device-toggle" role="group" aria-label="Pilih perangkat">
+                    <button type="button" @click="device = 'iphone'" :class="device === 'iphone' && 'is-active'">iPhone</button>
+                    <button type="button" @click="device = 'android'" :class="device === 'android' && 'is-active'">Android</button>
+                </div>
+                <div class="inv-device" :class="device === 'iphone' ? 'is-iphone' : 'is-android'">
+                    <div class="inv-device-btn inv-device-btn-a"></div>
+                    <div class="inv-device-btn inv-device-btn-b"></div>
+                    <div class="inv-device-screen">
+                        <div class="inv-device-status">
+                            <span>9:41</span>
+                            <span class="inv-device-cam"></span>
+                            <span class="inv-device-icons">
+                                <svg viewBox="0 0 18 12" width="15" height="10" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                                <svg viewBox="0 0 26 12" width="22" height="10" fill="none" stroke="currentColor" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5" fill="currentColor" stroke="none"/><path d="M24.5 4v4" stroke-linecap="round"/></svg>
+                            </span>
+                        </div>
+                        <div class="inv-device-viewport">
+                            <iframe :src="demoBase + '/' + tpl" src="{{ url('/undangan-digital/demo/' . $firstTemplate) }}" title="Contoh undangan digital"></iframe>
+                        </div>
+                        <div class="inv-device-home"><span></span></div>
+                    </div>
+                </div>
+                <div class="ud-chips">
+                    @foreach($templates as $key => $tpl)
+                    <button type="button" @click="tpl = @js($key)" :class="tpl === @js($key) && 'is-active'">{{ \Illuminate\Support\Str::words($tpl['name'], 2, '') }}</button>
+                    @endforeach
+                </div>
+                <p class="text-xs text-on-surface-variant">Contoh berisi data fiktif. Coba geser layar & klik "Buka Undangan".</p>
+            </aside>
+        </div>
+    </section>
+
+    <!-- Galeri Template -->
+    <section id="template" class="max-w-container-max mx-auto px-gutter py-xl md:py-section-desktop bg-surface-container-low rounded-xl">
+        <div class="text-center mb-10">
+            <h2 class="font-headline-lg text-3xl text-primary">Pilih Desain Favorit Anda</h2>
+            <p class="text-on-surface-variant mt-2">Setiap template punya tata letak sendiri, warna & huruf tetap bisa Anda ubah.</p>
+        </div>
+        <div class="ud-grid">
+            @foreach($templates as $key => $tpl)
+            <div class="ud-card">
+                <div class="ud-card-swatch" style="background: linear-gradient(135deg, {{ $tpl['surface_color'] }} 0%, {{ $tpl['surface_color'] }} 45%, {{ $tpl['primary_color'] }} 100%)">
+                    <span style="background: {{ $tpl['primary_color'] }}"></span>
+                    <span style="background: {{ $tpl['accent_color'] }}"></span>
+                    <span style="background: {{ $tpl['surface_color'] }}"></span>
+                </div>
+                <div class="p-4 flex-1 flex flex-col gap-2">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-secondary">{{ \App\Support\InvitationTemplates::LAYOUTS[$tpl['layout'] ?? 'classic'] ?? 'Klasik Kartu' }}</span>
+                    <h3 class="font-semibold text-on-surface">{{ $tpl['name'] }}</h3>
+                    <p class="text-xs text-on-surface-variant flex-1">{{ $tpl['tagline'] }}</p>
+                    <div class="flex items-center gap-3 pt-2">
+                        <button type="button" @click="show(@js($key))" class="text-xs font-semibold text-primary underline">Lihat di ponsel</button>
+                        <a href="{{ url('/undangan-digital/demo/' . $key) }}" target="_blank" rel="noopener" class="text-xs text-on-surface-variant hover:text-primary">Buka penuh &nearr;</a>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </section>
+
+    <!-- Fitur -->
+    <section class="max-w-container-max mx-auto px-gutter py-xl md:py-section-desktop">
+        <h2 class="font-headline-lg text-3xl text-primary text-center mb-10">Semua yang Dibutuhkan Undangan Modern</h2>
+        <div class="ud-feature">
+            @foreach($features as [$icon, $title, $desc])
+            <div class="p-6 rounded-2xl border border-border-subtle bg-surface-white">
+                <span class="material-symbols-outlined text-secondary text-3xl">{{ $icon }}</span>
+                <h3 class="font-semibold text-on-surface mt-2">{{ $title }}</h3>
+                <p class="text-sm text-on-surface-variant mt-1">{{ $desc }}</p>
+            </div>
+            @endforeach
+        </div>
+    </section>
+
+    <!-- Cara Kerja -->
+    <section class="max-w-container-max mx-auto px-gutter py-xl md:py-section-desktop bg-surface-container-low rounded-xl" style="counter-reset: udstep">
+        <h2 class="font-headline-lg text-3xl text-primary text-center mb-10">3 Langkah Mudah</h2>
+        <div class="ud-feature">
+            <div class="ud-step p-6"><h3 class="font-semibold">Daftar akun</h3><p class="text-sm text-on-surface-variant mt-1">Gunakan email atau akun Google Anda.</p></div>
+            <div class="ud-step p-6"><h3 class="font-semibold">Pilih template & isi data</h3><p class="text-sm text-on-surface-variant mt-1">Nama mempelai, jadwal acara, foto, musik, dan amplop digital.</p></div>
+            <div class="ud-step p-6"><h3 class="font-semibold">Bagikan ke tamu</h3><p class="text-sm text-on-surface-variant mt-1">{{ $offer['is_free'] ? 'Link publik & subdomain langsung aktif.' : 'Link publik & subdomain aktif sesuai ketentuan di atas.' }}</p></div>
+        </div>
+        <div class="text-center mt-8">
+            <a href="{{ $ctaUrl }}" class="inline-block bg-primary text-on-primary font-label-md text-sm px-8 py-3.5 rounded-full hover:bg-primary-container transition-colors shadow-sm">{{ $ctaLabel }}</a>
+        </div>
+    </section>
+</div>
+@endsection

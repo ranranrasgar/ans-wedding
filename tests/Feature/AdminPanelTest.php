@@ -138,10 +138,10 @@ class AdminPanelTest extends TestCase
         $this->assertSame('undangan', $category->slug);
         $this->get('/')->assertSee('Undangan');
 
-        $this->actingAs($this->admin)->put('/admin/categories/' . $category->id, ['name' => 'Undangan Digital', 'sort_order' => 7, 'status' => 'inactive'])
+        $this->actingAs($this->admin)->put('/admin/categories/' . $category->id, ['name' => 'Undangan Cetak', 'sort_order' => 7, 'status' => 'inactive'])
             ->assertRedirect('/admin/categories');
         $this->assertSame('inactive', $category->fresh()->status);
-        $this->get('/')->assertDontSee('Undangan Digital');
+        $this->get('/')->assertDontSee('Undangan Cetak');
 
         $this->actingAs($this->admin)->post('/admin/categories', ['name' => ''])->assertSessionHasErrors(['name', 'status']);
     }

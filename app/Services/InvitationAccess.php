@@ -58,6 +58,34 @@ class InvitationAccess
         };
     }
 
+    /** Teks penawaran publik (menu, beranda, halaman /undangan-digital) mengikuti mode di pengaturan Admin. */
+    public function publicOffer(): array
+    {
+        $price = 'Rp ' . number_format($this->price(), 0, ',', '.');
+
+        return match ($this->billingMode()) {
+            'free' => [
+                'is_free' => true,
+                'badge' => 'Gratis',
+                'headline' => 'Gratis untuk semua member',
+                'detail' => 'Daftar akun, pilih template, dan bagikan undangan lengkap dengan subdomain pribadi tanpa biaya.',
+            ],
+            'client_only' => [
+                'is_free' => false,
+                'badge' => 'Gratis untuk klien',
+                'headline' => 'Gratis untuk klien Ans Wedding',
+                'detail' => 'Rancang undangan sekarang tanpa biaya. Link publik & subdomain aktif otomatis setelah Anda memesan minimal 1 paket (bayar DP).',
+            ],
+            default => [
+                'is_free' => false,
+                'badge' => $price,
+                'headline' => 'Aktifkan cukup ' . $price,
+                'detail' => 'Rancang undangan sekarang tanpa biaya, lalu aktifkan link publik & subdomain dengan sekali bayar ' . $price
+                    . ($this->freeForBookingClient() ? ', atau gratis otomatis setelah memesan minimal 1 paket.' : '.'),
+            ],
+        };
+    }
+
     /** Ringkasan status untuk tampilan dashboard & builder undangan klien. */
     public function statusSummary(User $user, ?Invitation $invitation = null): array
     {

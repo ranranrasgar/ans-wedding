@@ -42,6 +42,10 @@
             default => url('/dashboard'),
         };
     @endphp
+    @php
+        $invitationOffer = app(\App\Services\InvitationAccess::class)->publicOffer();
+        $undanganActive = request()->is('undangan-digital', 'undangan-digital/*', 'undangan-saya', 'undangan-saya/*');
+    @endphp
     <!-- TopNavBar -->
     <header class="bg-surface border-b border-border-subtle sticky top-0 z-50" x-data="{ menu: false, layananOpen: false, layananMobile: {{ $layananActive ? 'true' : 'false' }} }">
         <div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-20 gap-4">
@@ -90,6 +94,11 @@
                         </div>
                     </div>
                 </div>
+
+                <a class="{{ $undanganActive ? 'text-primary' : 'text-on-surface-variant' }} hover:text-primary transition-colors font-label-md text-label-md inline-flex items-center gap-1.5" href="{{ route('invitation.showcase') }}">
+                    Undangan Digital
+                    @if($invitationOffer['is_free'])<span style="font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;background:#DCFCE7;color:#166534;font-weight:700">GRATIS</span>@endif
+                </a>
 
                 @foreach(['/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/inspirasi' => 'Inspirasi'] as $path => $label)
                 @php $active = request()->is(ltrim($path, '/'), ltrim($path, '/') . '/*'); @endphp
@@ -144,6 +153,10 @@
                 </div>
             </div>
 
+            <a class="font-label-md text-label-md {{ $undanganActive ? 'text-primary' : 'text-on-surface' }} hover:text-primary inline-flex items-center gap-1.5" href="{{ route('invitation.showcase') }}">
+                Undangan Digital
+                @if($invitationOffer['is_free'])<span style="font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;background:#DCFCE7;color:#166534;font-weight:700">GRATIS</span>@endif
+            </a>
             @foreach(['/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/inspirasi' => 'Inspirasi'] as $path => $label)
             <a class="font-label-md text-label-md {{ request()->is(ltrim($path, '/'), ltrim($path, '/') . '/*') ? 'text-primary' : 'text-on-surface' }} hover:text-primary" href="{{ url($path) }}">{{ $label }}</a>
             @endforeach

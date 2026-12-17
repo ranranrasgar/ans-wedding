@@ -386,4 +386,25 @@ class DigitalInvitationTest extends TestCase
             ->assertSee('youtube.com/iframe_api', false)
             ->assertDontSee('id="inv-audio"', false);
     }
+
+    public function test_public_showcase_follows_admin_billing_mode_and_is_in_main_menu(): void
+    {
+        Setting::put(['invitation_billing_mode' => 'free']);
+        $this->get('/')->assertOk()
+            ->assertSee('/undangan-digital', false)
+            ->assertSee('Gratis untuk semua member');
+        $this->get('/undangan-digital')->assertOk()
+            ->assertSee('Gratis untuk semua member')
+            ->assertSee('Midnight Noir Cinematic')
+            ->assertSee('Daftar Gratis &amp; Buat Undangan', false);
+
+        Setting::put(['invitation_billing_mode' => 'client_only']);
+        $this->get('/undangan-digital')->assertOk()
+            ->assertSee('Gratis untuk klien Ans Wedding')
+            ->assertDontSee('Gratis untuk semua member');
+
+        $this->get('/undangan-digital/demo/garden-arch')->assertOk()->assertSee('ar-cover', false)->assertSee('Nadia');
+        $this->get('/undangan-digital/demo/tidak-ada')->assertNotFound();
+        $this->assertSame(0, Invitation::count());
+    }
 }

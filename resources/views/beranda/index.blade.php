@@ -33,6 +33,25 @@
     </div>
 </section>
 
+<!-- Undangan Digital (layanan utama) -->
+@php $invitationOffer = app(\App\Services\InvitationAccess::class)->publicOffer(); @endphp
+<section class="px-gutter max-w-container-max mx-auto" style="margin-bottom:64px">
+    <div style="display:grid;gap:28px;align-items:center;border-radius:28px;padding:36px 28px;background:linear-gradient(120deg,#470519 0%,#6b1730 55%,#8A6B3F 130%);color:#fff;overflow:hidden;position:relative">
+        <div style="position:relative;z-index:1;max-width:640px">
+            <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;background:{{ $invitationOffer['is_free'] ? '#DCFCE7' : 'rgba(255,255,255,.15)' }};color:{{ $invitationOffer['is_free'] ? '#166534' : '#fff' }}">
+                <span class="material-symbols-outlined" style="font-size:16px">mail</span>{{ $invitationOffer['headline'] }}
+            </span>
+            <h2 class="font-headline-lg" style="font-size:clamp(28px,4vw,40px);line-height:1.15;margin-top:16px;color:#fff">Undangan Digital &amp; Subdomain Pribadi</h2>
+            <p style="margin-top:10px;font-size:15px;line-height:1.7;color:rgba(255,255,255,.85)">{{ $invitationOffer['detail'] }} Pilih dari {{ count(\App\Support\InvitationTemplates::TEMPLATES) }} template dengan RSVP, musik latar, galeri, dan amplop digital.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
+                <a href="{{ route('invitation.showcase') }}" style="background:#fff;color:#470519;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600">Lihat Template &amp; Demo</a>
+                <a href="{{ auth()->check() ? route('invitation.edit') : route('register') }}" style="border:1px solid rgba(255,255,255,.6);color:#fff;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600">{{ auth()->check() ? 'Buat Undangan Saya' : 'Daftar & Buat Undangan' }}</a>
+            </div>
+        </div>
+        <span class="material-symbols-outlined hidden md:block" aria-hidden="true" style="position:absolute;right:28px;bottom:-30px;font-size:220px;opacity:.12">favorite</span>
+    </div>
+</section>
+
 <!-- Pilihan Untuk Hari Spesialmu -->
 <section class="py-section-desktop px-gutter max-w-container-max mx-auto bg-surface-container-low rounded-xl">
     <div class="text-center mb-16">
