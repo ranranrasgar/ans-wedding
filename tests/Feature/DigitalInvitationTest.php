@@ -407,4 +407,68 @@ class DigitalInvitationTest extends TestCase
         $this->get('/undangan-digital/demo/tidak-ada')->assertNotFound();
         $this->assertSame(0, Invitation::count());
     }
+
+    public function test_pro_kala_templates_need_pro_or_one_package_even_in_free_mode(): void
+    {
+        Storage::fake('public');
+        Setting::put(['invitation_billing_mode' => 'free']);
+        $user = $this->createMember();
+        $payload = [
+            'subdomain' => 'kala-test',
+            'template_key' => 'kala-senja-pesisir',
+            'primary_feature' => 'invitation',
+            'is_published' => '1',
+            'use_personal_photos' => '1',
+            'bride_nickname' => 'Aulia',
+            'groom_nickname' => 'Rizky',
+            'event_date' => now()->addMonths(2)->toDateString(),
+            'akad_time' => '08.00 WIB',
+            'akad_venue' => 'Masjid Raya',
+            'akad_address' => 'Jl. Merdeka No. 5, Cirebon',
+            'gift_bank_name' => 'BCA',
+            'gift_account_number' => '1234567890',
+        ];
+
+        $this->actingAs($user)->get('/undangan-saya')->assertOk()->assertSee('Template Pro')->assertSee('PRO 🔒');
+        $this->actingAs($user)->put('/undangan-saya', $payload)->assertSessionHasErrors('template_key');
+        $this->assertNotSame('kala-senja-pesisir', Invitation::where('user_id', $user->id)->value('template_key'));
+
+        // Pratinjau tetap boleh dicoba tanpa Pro
+        $this->actingAs($user)->get('/undangan-saya/preview?template=kala-senja-pesisir&embed=1')->assertOk()->assertSee('kala.css', false);
+
+        // Setelah memesan 1 paket (bayar DP), template Pro bisa disimpan
+        $this->createPaidBooking($user);
+        $this->actingAs($user)->put('/undangan-saya', $payload)->assertSessionHasNoErrors()->assertRedirect('/undangan-saya');
+        auth()->logout();
+
+        $this->post('/u/kala-test/rsvp', ['guest_name' => 'Hendra Wijaya', 'attendance' => 'hadir', 'guest_count' => 2, 'message' => 'Barakallah!'])->assertRedirect();
+        $this->get('/u/kala-test?to=Tamu+VIP')->assertOk()
+            ->assertSee('id="inv-cover"', false)
+            ->assertSee('id="inv-countdown"', false)
+            ->assertSee('Tamu VIP')
+            ->assertSee('Rizky')
+            ->assertSee('Masjid Raya')
+            ->assertSee('CIREBON')
+            ->assertSee('1234567890')
+            ->assertSee('Hendra Wijaya')
+            ->assertDontSee('Kirana')       // nama fiktif dari desain asli
+            ->assertDontSee('Uluwatu');
+        $this->get('/u/kala-test/galeri')->assertOk()->assertDontSee('Buka Undangan');
+    }
+
+    public function test_every_kala_template_demo_renders(): void
+    {
+        $keys = collect(\App\Support\InvitationTemplates::TEMPLATES)->filter(fn ($t) => ($t['tier'] ?? null) === 'pro')->keys();
+        $this->assertCount(50, $keys);
+
+        foreach ($keys as $key) {
+            $this->get('/undangan-digital/demo/' . $key)->assertOk()
+                ->assertSee('id="inv-cover"', false)
+                ->assertSee('id="inv-countdown"', false)
+                ->assertSee('name="guest_name"', false)
+                ->assertSee('Nadia');
+        }
+
+        $this->get('/undangan-digital')->assertOk()->assertSee('Koleksi Pro');
+    }
 }

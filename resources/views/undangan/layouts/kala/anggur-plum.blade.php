@@ -1,0 +1,226 @@
+{{-- Template Kala "Anggur & Plum" (Pro). Dibuat otomatis oleh tools/kala/convert.py dari desain Stitch; ubah konverternya, bukan file ini. --}}
+@php(include resource_path('views/undangan/layouts/kala/_setup.php'))
+<link rel="stylesheet" href="{{ asset('invitation-templates/kala/kala.css') }}?v={{ @filemtime(public_path('invitation-templates/kala/kala.css')) }}">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<div class="kala bg-plum text-blush-silk font-body antialiased" style="min-height:100vh">
+<main class="min-h-screen max-w-md mx-auto bg-plum flex flex-col">
+@if($galleryOnly)
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs text-center">
+    <span class="font-mono text-label-sm text-champagne uppercase">Galeri Pernikahan</span>
+    <h1 class="font-headline text-headline-lg-mobile text-ivory-paper">{{ $album?->title ?? ($groomDisplay . ' & ' . $brideDisplay) }}</h1>
+    @if($album?->description)<p class="font-body text-body-sm text-blush-silk">{{ $album->description }}</p>@endif
+  </div>
+  @if($showPhotos && $galleryPhotos->isNotEmpty())
+  <div class="grid grid-cols-2 gap-gutter-sm">
+    @foreach($galleryPhotos as $photo)
+      @if($photo->isVideo())
+        <video src="{{ $photo->url }}" controls preload="metadata" playsinline class="w-full h-44 object-cover rounded-lg"></video>
+      @else
+        <img src="{{ $photo->url }}" alt="{{ $photo->caption ?? 'Galeri' }}" loading="lazy" class="w-full h-44 object-cover rounded-lg">
+      @endif
+    @endforeach
+  </div>
+  @elseif(! $showPhotos)
+  <p class="font-body text-body-sm text-blush-silk" style="text-align:center">Pemilik undangan menonaktifkan tampilan foto pribadi untuk menjaga privasi.</p>
+  @else
+  <p class="font-body text-body-sm text-blush-silk" style="text-align:center">Belum ada foto yang diunggah ke album ini.</p>
+  @endif
+  <div style="text-align:center"><a href="{{ $homeUrl }}" class="font-mono text-label-sm text-champagne uppercase" style="text-decoration:underline">&larr; Kembali ke Undangan</a></div>
+</section>
+@else
+
+    <!-- Halaman Pembuka -->
+    <section id="inv-cover" style="position:fixed;inset:0;z-index:40;justify-content:center;overflow-y:auto;transition:opacity .5s" class="px-gutter-lg py-gutter-xl border-b border-champagne bg-burgundy flex flex-col items-center text-center gap-gutter-md">
+      <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase tracking-widest">{{ mb_strtoupper($invitation->opening_title ?: 'Undangan Pernikahan') }}</span>
+      <h2 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-ivory-paper">{{ $groomDisplay }} &amp; {{ $brideDisplay }}</h2>
+      <div class="rounded-lg border border-champagne bg-plum px-gutter-lg py-gutter-sm flex flex-col gap-gutter-xs">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-blush-silk">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+        <span data-design-text-token="title-md" class="font-body text-title-md text-ivory-paper">{{ filled($guestName) ? $guestName : 'Tamu Undangan' }}</span>
+      </div>
+      <button type="button" onclick="openInvitation()" class="inline-flex items-center gap-gutter-sm rounded-full bg-champagne text-obsidian-ink px-gutter-lg py-gutter-sm transition-opacity duration-state-change hover:opacity-90">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">drafts</span>
+        <span data-design-text-token="label-lg" class="font-body text-label-lg">Buka Undangan</span>
+      </button>
+    </section>
+
+    <!-- Intimate Evening Salon Header -->
+    <header class="px-gutter-lg pt-gutter-xl pb-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">SALON MALAM • {{ $date?->format('d.m.y') }}</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne">{{ mb_strtoupper($cityLabel) }}</span>
+      </div>
+
+      <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-ivory-paper">
+        {{ $groomDisplay }} <em class="italic text-champagne">&amp;</em> {{ $brideDisplay }}
+      </h1>
+
+      <div class="grid grid-cols-[1fr_110px] gap-gutter-md items-end">
+        <img src="{{ ($showPhotos && $invitation->cover_photo_url && ! $kalaDemo) ? $invitation->cover_photo_url : asset('invitation-templates/kala/anggur-plum/1.webp') }}" alt="{{ $brideDisplay }} &amp; {{ $groomDisplay }}" class="w-full h-72 object-cover rounded-xl border border-champagne">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-champagne text-pretty pb-gutter-xs">
+          {{ $venueAddress }}
+        </p>
+      </div>
+    </header>
+
+    <!-- Salon Countdown -->
+    @if($on('countdown'))
+<section id="inv-countdown" data-target="{{ $countdownTarget }}" class="mx-gutter-lg rounded-xl bg-burgundy border border-champagne p-gutter-md grid grid-cols-4 text-center">
+      <div class="flex flex-col">
+        <span id="cd-days" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-ivory-paper tabular-nums">00</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-champagne">Hari</span>
+      </div>
+      <div class="flex flex-col">
+        <span id="cd-hours" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-ivory-paper tabular-nums">00</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-champagne">Jam</span>
+      </div>
+      <div class="flex flex-col">
+        <span id="cd-minutes" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-ivory-paper tabular-nums">00</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-champagne">Menit</span>
+      </div>
+      <div class="flex flex-col">
+        <span id="cd-seconds" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-champagne tabular-nums">00</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-champagne">Detik</span>
+      </div>
+    </section>
+@endif
+
+    <!-- Foto Mempelai Pria & Wanita -->
+    @if($on('quote') && filled($invitation->quote_text))
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs text-center">
+    <span class="font-mono text-label-sm text-champagne uppercase">Doa &amp; Harapan</span>
+    <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Kutipan</h2>
+  </div>
+  <p class="font-body text-body-sm text-blush-silk" style="text-align:center;font-style:italic;font-size:17px;line-height:1.75">&ldquo;{{ $invitation->quote_text }}&rdquo;</p>
+  @if($invitation->quote_source)<p class="font-mono text-label-sm text-champagne uppercase" style="text-align:center">{{ $invitation->quote_source }}</p>@endif
+</section>
+@endif
+@if($on('couple'))
+<section id="mempelai-section" class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs text-center">
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">MEMPELAI</span>
+        <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">Mempelai Pria &amp; Wanita</h2>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <article class="rounded-xl bg-burgundy border border-champagne overflow-hidden flex flex-col">
+          @php($kp = $showPhotos ? $invitation->groom_photo_url : null)@if($kp || $kalaDemo)<img src="{{ $kp ?: asset('invitation-templates/kala/anggur-plum/2.webp') }}" alt="{{ $groomDisplay }}" class="w-full h-44 object-cover">@else<div class="w-full h-44 object-cover" style="display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:56px;opacity:.85;background:rgba(0,0,0,.05)">{{ mb_strtoupper(mb_substr($groomDisplay, 0, 1)) }}</div>@endif
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">PRIA</span>
+            <h3 data-design-text-token="title-md" class="font-body text-title-md text-ivory-paper">{{ $groomDisplay }}</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-blush-silk">{{ $invitation->groom_parents ?: 'Mempelai Pria' }}</p>
+          </div>
+        </article>
+        <article class="rounded-xl bg-burgundy border border-champagne overflow-hidden flex flex-col">
+          @php($kp = $showPhotos ? $invitation->bride_photo_url : null)@if($kp || $kalaDemo)<img src="{{ $kp ?: asset('invitation-templates/kala/anggur-plum/3.webp') }}" alt="{{ $brideDisplay }}" class="w-full h-44 object-cover">@else<div class="w-full h-44 object-cover" style="display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:56px;opacity:.85;background:rgba(0,0,0,.05)">{{ mb_strtoupper(mb_substr($brideDisplay, 0, 1)) }}</div>@endif
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">WANITA</span>
+            <h3 data-design-text-token="title-md" class="font-body text-title-md text-ivory-paper">{{ $brideDisplay }}</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-blush-silk">{{ $invitation->bride_parents ?: 'Mempelai Wanita' }}</p>
+          </div>
+        </article>
+      </div>
+    </section>
+@endif
+@if($on('story') && filled($invitation->love_story))
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs text-center">
+    <span class="font-mono text-label-sm text-champagne uppercase">Perjalanan Kami</span>
+    <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Kisah Cinta</h2>
+  </div>
+  <p class="font-body text-body-sm text-blush-silk" style="white-space:pre-line;line-height:1.8">{{ $invitation->love_story }}</p>
+</section>
+@endif
+
+    <!-- Venue Details -->
+    @if($on('events'))
+<section class="px-gutter-lg py-gutter-xl flex flex-col gap-gutter-sm">
+      <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">Resepsi &amp; Makan Malam • {{ $akadTime }}</span>
+      <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">{{ $venueName }}</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-sand-linen">{{ $venueAddress }}</p>
+      <div class="pt-gutter-xs">
+        <button type="button" onclick="invCopy(this)" data-copy="{{ $venueAddressFull }}" class="inline-flex items-center gap-gutter-sm rounded-full border border-champagne text-champagne px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-champagne hover:text-obsidian-ink">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_on</span>
+          <span data-design-text-token="label-lg" class="font-body text-label-lg">Salin Alamat</span>
+        </button>
+@if($invitation->maps_url)<a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-sm rounded-full border border-champagne text-champagne px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-champagne hover:text-obsidian-ink" style="margin-left:6px"><span class="material-symbols-outlined" aria-hidden="true">map</span><span class="font-body text-label-lg">Google Maps</span></a>@endif
+      </div>
+    </section>
+@endif
+@if($hasSecondEvent)
+@if($on('events'))
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs text-center">
+    <span class="font-mono text-label-sm text-champagne uppercase">{{ $date?->translatedFormat('l, d F Y') }}</span>
+    <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Detail Lokasi Acara</h2>
+  </div>
+  @foreach($eventList as $ev)
+  <article class="rounded-xl bg-burgundy border border-champagne overflow-hidden flex flex-col" style="padding:16px">
+    <span class="font-mono text-label-sm text-champagne uppercase">{{ $ev['title'] }}@if($ev['time']) · {{ $ev['time'] }}@endif</span>
+    @if($ev['venue'])<h3 class="font-body text-title-md" style="margin-top:4px">{{ $ev['venue'] }}</h3>@endif
+    @if($ev['address'])<p class="font-body text-body-sm text-blush-silk">{{ $ev['address'] }}</p>@endif
+  </article>
+  @endforeach
+</section>
+@endif
+@endif
+
+    <!-- Salon RSVP -->
+    
+    <!-- Galeri Foto -->
+    @if($on('gallery') && count($gallerySlots))
+<section id="galeri-section" class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+      <div class="flex items-baseline justify-between">
+        <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">Galeri Momen</h2>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">{{ str_pad((string) $galleryTotal, 2, '0', STR_PAD_LEFT) }} FOTO</span>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        @isset($gallerySlots[0])<img src="{{ $gallerySlots[0] }}" alt="Galeri {{ $brideDisplay }} &amp; {{ $groomDisplay }}" loading="lazy" class="col-span-2 w-full h-44 object-cover rounded-lg border border-champagne">@endisset
+        @isset($gallerySlots[1])<img src="{{ $gallerySlots[1] }}" alt="Galeri {{ $brideDisplay }} &amp; {{ $groomDisplay }}" loading="lazy" class="w-full h-36 object-cover rounded-lg border border-champagne">@endisset
+        @isset($gallerySlots[2])<img src="{{ $gallerySlots[2] }}" alt="Galeri {{ $brideDisplay }} &amp; {{ $groomDisplay }}" loading="lazy" class="w-full h-36 object-cover rounded-lg border border-champagne">@endisset
+        @isset($gallerySlots[3])<img src="{{ $gallerySlots[3] }}" alt="Galeri {{ $brideDisplay }} &amp; {{ $groomDisplay }}" loading="lazy" class="col-span-2 w-full h-40 object-cover rounded-lg border border-champagne">@endisset
+      </div>
+    </section>
+<div style="text-align:center;padding:0 0 8px"><a href="{{ $galleryUrl }}" class="font-mono text-label-sm text-champagne uppercase" style="text-decoration:underline">Lihat Semua Foto &rarr;</a></div>
+@endif
+
+@if($on('rsvp'))
+<section class="px-gutter-lg pb-gutter-xl flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">Konfirmasi Kehadiran</h2>
+      @include('undangan.partials.rsvp-form', ['formClass' => 'flex flex-col gap-gutter-md kala-form', 'fieldClass' => 'w-full rounded-md border border-champagne bg-obsidian-ink px-gutter-md py-gutter-sm font-body text-body-md text-ivory-paper placeholder:text-sand-linen focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary', 'buttonClass' => 'w-full rounded-full bg-champagne text-obsidian-ink py-gutter-md transition-opacity duration-state-change hover:opacity-90', 'buttonLabel' => 'Kirim Konfirmasi'])
+@if($rsvps->isNotEmpty())
+<div class="flex flex-col gap-gutter-sm" style="max-height:360px;overflow-y:auto;margin-top:12px">
+    @foreach($rsvps as $rsvp)
+    <div class="rounded-xl bg-burgundy border border-champagne overflow-hidden flex flex-col" style="padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="font-body text-title-md">{{ $rsvp->guest_name }}</span><span class="font-mono text-label-sm text-champagne uppercase" style="opacity:.75">{{ $rsvp->attendanceLabel() }}</span></div>
+        @if($rsvp->message)<p class="font-body text-body-sm text-blush-silk" style="margin-top:4px">{{ $rsvp->message }}</p>@endif
+    </div>
+    @endforeach
+</div>
+@endif
+      
+    </section>
+@endif
+
+@if($on('gift') && (filled($invitation->gift_account_number) || filled($invitation->gift_address)))
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+  <div class="flex flex-col gap-gutter-xs text-center">
+    <span class="font-mono text-label-sm text-champagne uppercase">Tanda Kasih</span>
+    <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Amplop Digital</h2>
+  </div>
+  <p class="font-body text-body-sm text-blush-silk" style="text-align:center">Doa restu Anda adalah hadiah terindah. Namun bila berkenan mengirimkan tanda kasih:</p>
+  @if($invitation->gift_account_number)
+  <article class="rounded-xl bg-burgundy border border-champagne overflow-hidden flex flex-col" style="padding:18px;text-align:center">
+    <span class="font-mono text-label-sm text-champagne uppercase">{{ $invitation->gift_bank_name }}</span>
+    <p class="font-mono text-mono-metric" style="margin-top:6px">{{ $invitation->gift_account_number }}</p>
+    @if($invitation->gift_account_holder)<p class="font-body text-body-sm text-blush-silk">a.n. {{ $invitation->gift_account_holder }}</p>@endif
+    <button type="button" class="inline-flex items-center gap-gutter-sm rounded-full border border-champagne text-champagne px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-champagne hover:text-obsidian-ink" style="margin-top:12px" data-copy="{{ $invitation->gift_account_number }}" onclick="invCopy(this)">Salin Nomor</button>
+  </article>
+  @endif
+  @if($invitation->gift_address)<p class="font-body text-body-sm text-blush-silk" style="text-align:center">Alamat kirim kado: {{ $invitation->gift_address }}</p>@endif
+</section>
+@endif
+@endif
+<p class="font-mono text-label-sm text-champagne uppercase" style="text-align:center;padding:18px 0 90px;opacity:.7">Undangan Digital oleh <a href="{{ url('/') }}" style="text-decoration:underline">{{ \App\Models\Setting::value('site_name', 'Ans Wedding') }}</a></p>
+</main>
+</div>

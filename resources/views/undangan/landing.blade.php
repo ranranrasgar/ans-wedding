@@ -27,6 +27,10 @@
     .ud-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
     .ud-card { border: 1px solid #E9E0E1; border-radius: 18px; background: #fff; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s; }
     .ud-card:hover { box-shadow: 0 18px 40px -24px rgba(71,5,25,.45); transform: translateY(-2px); }
+    .ud-card-thumb { position: relative; height: 150px; overflow: hidden; }
+    .ud-card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .ud-card-thumb span, .ud-pro-pill { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .1em; padding: 3px 9px; border-radius: 999px; background: #1f1b1c; color: #f3d9a4; }
+    .ud-card-thumb span { position: absolute; top: 10px; left: 10px; }
     .ud-card-swatch { height: 88px; display: flex; align-items: flex-end; padding: 12px; gap: 6px; }
     .ud-card-swatch span { width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); }
     .ud-feature { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
@@ -80,9 +84,10 @@
                     </div>
                 </div>
                 <div class="ud-chips">
-                    @foreach($templates as $key => $tpl)
-                    <button type="button" @click="tpl = @js($key)" :class="tpl === @js($key) && 'is-active'">{{ \Illuminate\Support\Str::words($tpl['name'], 2, '') }}</button>
+                    @foreach(collect($templates)->filter(fn ($t) => ($t['tier'] ?? null) !== 'pro')->merge(collect($templates)->filter(fn ($t) => ($t['tier'] ?? null) === 'pro')->take(4)) as $key => $tpl)
+                    <button type="button" @click="tpl = @js($key)" :class="tpl === @js($key) && 'is-active'">{{ ($tpl['tier'] ?? null) === 'pro' ? 'PRO · ' . \Illuminate\Support\Str::before($tpl['name'], ' —') : \Illuminate\Support\Str::words($tpl['name'], 2, '') }}</button>
                     @endforeach
+                    <a href="#template-pro" style="padding:5px 11px;font-size:11px;font-weight:600;text-decoration:underline">+ semua template Pro</a>
                 </div>
                 <p class="text-xs text-on-surface-variant">Contoh berisi data fiktif. Coba geser layar & klik "Buka Undangan".</p>
             </aside>
@@ -96,15 +101,19 @@
             <p class="text-on-surface-variant mt-2">Setiap template punya tata letak sendiri, warna & huruf tetap bisa Anda ubah.</p>
         </div>
         <div class="ud-grid">
-            @foreach($templates as $key => $tpl)
+            @foreach(collect($templates)->filter(fn ($t) => ($t['tier'] ?? null) !== 'pro') as $key => $tpl)
             <div class="ud-card">
+                @if(! empty($tpl['thumbnail']))
+                <div class="ud-card-thumb"><img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy"><span>PRO</span></div>
+                @else
                 <div class="ud-card-swatch" style="background: linear-gradient(135deg, {{ $tpl['surface_color'] }} 0%, {{ $tpl['surface_color'] }} 45%, {{ $tpl['primary_color'] }} 100%)">
                     <span style="background: {{ $tpl['primary_color'] }}"></span>
                     <span style="background: {{ $tpl['accent_color'] }}"></span>
                     <span style="background: {{ $tpl['surface_color'] }}"></span>
                 </div>
+                @endif
                 <div class="p-4 flex-1 flex flex-col gap-2">
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-secondary">{{ \App\Support\InvitationTemplates::LAYOUTS[$tpl['layout'] ?? 'classic'] ?? 'Klasik Kartu' }}</span>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-secondary">{{ \App\Support\InvitationTemplates::layoutLabel($tpl['layout'] ?? 'classic') }}</span>
                     <h3 class="font-semibold text-on-surface">{{ $tpl['name'] }}</h3>
                     <p class="text-xs text-on-surface-variant flex-1">{{ $tpl['tagline'] }}</p>
                     <div class="flex items-center gap-3 pt-2">
@@ -114,6 +123,40 @@
                 </div>
             </div>
             @endforeach
+        </div>
+
+        @php $proTemplates = collect($templates)->filter(fn ($t) => ($t['tier'] ?? null) === 'pro'); @endphp
+        @if($proTemplates->isNotEmpty())
+        <div id="template-pro" class="text-center" style="margin:56px 0 28px">
+            <span class="ud-pro-pill">PRO</span>
+            <h2 class="font-headline-lg text-3xl text-primary" style="margin-top:10px">Koleksi Pro &middot; {{ $proTemplates->count() }} Desain Kala</h2>
+            <p class="text-on-surface-variant mt-2">Desain editorial premium dengan warna & huruf khasnya sendiri. Khusus pengguna Pro atau klien yang sudah memesan minimal 1 paket.</p>
+        </div>
+        <div class="ud-grid">
+            @foreach($proTemplates as $key => $tpl)
+            <div class="ud-card">
+                @if(! empty($tpl['thumbnail']))
+                <div class="ud-card-thumb"><img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy"><span>PRO</span></div>
+                @else
+                <div class="ud-card-swatch" style="background: linear-gradient(135deg, {{ $tpl['surface_color'] }} 0%, {{ $tpl['surface_color'] }} 45%, {{ $tpl['primary_color'] }} 100%)">
+                    <span style="background: {{ $tpl['primary_color'] }}"></span>
+                    <span style="background: {{ $tpl['accent_color'] }}"></span>
+                    <span style="background: {{ $tpl['surface_color'] }}"></span>
+                </div>
+                @endif
+                <div class="p-4 flex-1 flex flex-col gap-2">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-secondary">{{ \App\Support\InvitationTemplates::layoutLabel($tpl['layout'] ?? 'classic') }}</span>
+                    <h3 class="font-semibold text-on-surface">{{ $tpl['name'] }}</h3>
+                    <p class="text-xs text-on-surface-variant flex-1">{{ $tpl['tagline'] }}</p>
+                    <div class="flex items-center gap-3 pt-2">
+                        <button type="button" @click="show(@js($key))" class="text-xs font-semibold text-primary underline">Lihat di ponsel</button>
+                        <a href="{{ url('/undangan-digital/demo/' . $key) }}" target="_blank" rel="noopener" class="text-xs text-on-surface-variant hover:text-primary">Buka penuh &nearr;</a>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+        @endif
         </div>
     </section>
 

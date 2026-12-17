@@ -76,6 +76,7 @@ class InvitationShowcaseController extends Controller
             'rsvpAction' => '#',
             'galleryUrl' => '#',
             'homeUrl' => '#',
+            'kalaDemo' => true,
         ]);
     }
 }

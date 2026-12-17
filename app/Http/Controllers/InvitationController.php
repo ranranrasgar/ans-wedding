@@ -57,6 +57,7 @@ class InvitationController extends Controller
             'album' => $album,
             'rsvps' => $rsvps,
             'status' => $this->access->statusSummary($user, $invitation),
+            'canUsePro' => $this->access->canUseProTemplates($user, $invitation),
             'templates' => InvitationTemplates::TEMPLATES,
             'soundtracks' => InvitationTemplates::SOUNDTRACK_PRESETS,
             'fontPairs' => InvitationTemplates::FONT_PAIRS,
@@ -134,6 +135,14 @@ class InvitationController extends Controller
             'subdomain.not_in' => 'Subdomain tersebut dicadangkan oleh sistem, silakan pilih nama lain.',
             'subdomain.unique' => 'Subdomain ini sudah dipakai pasangan lain. Silakan pilih subdomain lain.',
         ]);
+
+        if (InvitationTemplates::isPro($data['template_key'])
+            && $data['template_key'] !== $invitation->template_key
+            && ! $this->access->canUseProTemplates($user, $invitation)) {
+            return back()->withInput()->withErrors([
+                'template_key' => 'Template Pro hanya untuk pengguna Pro atau klien yang sudah memesan minimal 1 paket. Anda tetap bisa mencobanya di pratinjau ponsel.',
+            ]);
+        }
 
         $payload = [
             'subdomain' => $data['subdomain'],

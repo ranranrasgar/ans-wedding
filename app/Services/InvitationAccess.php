@@ -58,6 +58,18 @@ class InvitationAccess
         };
     }
 
+    /**
+     * Template Pro (desain Kala) hanya untuk pengguna Pro (sudah membayar add-on Undangan Digital)
+     * atau klien yang sudah memesan minimal 1 paket, apa pun mode gratis di pengaturan Admin.
+     */
+    public function canUseProTemplates(User $user, ?Invitation $invitation = null): bool
+    {
+        return (bool) $invitation?->admin_complimentary
+            || $user->hasRole('admin')
+            || $this->hasPaidOrder($user)
+            || $this->hasPaidBooking($user);
+    }
+
     /** Teks penawaran publik (menu, beranda, halaman /undangan-digital) mengikuti mode di pengaturan Admin. */
     public function publicOffer(): array
     {

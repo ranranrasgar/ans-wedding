@@ -25,3 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# hasil sementara konverter template Kala
+/tools/kala/.build/
+/tools/kala/__pycache__/

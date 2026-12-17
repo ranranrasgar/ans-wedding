@@ -111,7 +111,7 @@ class InvitationTemplates
             'hero_style' => 'centered',
             'layout' => 'scrapbook',
         ],
-    ];
+    ] + KalaTemplates::TEMPLATES;
 
     /** Layout halaman undangan; setiap layout punya struktur HTML sendiri di resources/views/undangan/layouts. */
     public const LAYOUTS = [
@@ -121,6 +121,21 @@ class InvitationTemplates
         'arch' => 'Taman Lengkung',
         'scrapbook' => 'Scrapbook Polaroid',
     ];
+
+    /** Template Pro (desain Kala) hanya untuk pengguna Pro / klien yang sudah memesan minimal 1 paket. */
+    public static function isPro(?string $key): bool
+    {
+        return (self::TEMPLATES[$key]['tier'] ?? null) === 'pro';
+    }
+
+    public static function layoutLabel(?string $layout): string
+    {
+        if (str_starts_with((string) $layout, 'kala.')) {
+            return 'Kala Editorial (Pro)';
+        }
+
+        return self::LAYOUTS[$layout ?? 'classic'] ?? 'Klasik Kartu';
+    }
 
     public const DEFAULT_SECTIONS = [
         ['key' => 'hero', 'label' => 'Sampul & Judul Pembuka', 'enabled' => true],

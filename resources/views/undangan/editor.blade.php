@@ -11,6 +11,10 @@
 <style>
     .inv-studio { display: grid; gap: 28px; }
     @media (min-width: 1024px) { .inv-studio { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; } .inv-phone-panel { position: sticky; top: 96px; } }
+    .inv-pro-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: #1f1b1c; color: #f3d9a4; margin: 0 0 8px 4px; }
+    .inv-pro-head { margin: 22px 0 10px; padding-top: 16px; border-top: 1px dashed #d9cfc6; }
+    .inv-pro-grid { max-height: 620px; overflow-y: auto; padding-right: 4px; }
+    .inv-pro-lock { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fff4e5; color: #7a4a00; font-size: 12px; line-height: 1.6; }
     .inv-layout-badge { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #f4ece4; color: #6b4f3a; margin-bottom: 8px; }
     .inv-phone-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 </style>
@@ -112,6 +116,10 @@
                   clearTimeout(this.previewTimer);
                   this.previewTimer = setTimeout(() => { this.previewSrc = this.buildPreviewUrl(true); }, 500);
               },
+              canUsePro: @json($canUsePro),
+              isProTemplate() {
+                  return ((this.templates[this.templateKey] || {}).tier || "") === "pro";
+              },
               isClassicLayout() {
                   return ((this.templates[this.templateKey] || {}).layout || "classic") === "classic";
               },
@@ -202,12 +210,21 @@
             <div>
                 <p class="font-label-md text-label-md mb-1">Pilih Template Desain</p>
                 <p class="text-xs text-on-surface-variant mb-3">Setiap template memiliki struktur layout sendiri. Pratinjau ponsel di samping langsung berubah saat Anda memilih.</p>
+                @php
+                    $freeTemplates = collect($templates)->filter(fn ($t) => ($t['tier'] ?? null) !== 'pro');
+                    $proTemplates = collect($templates)->filter(fn ($t) => ($t['tier'] ?? null) === 'pro');
+                @endphp
+                @error('template_key')<p class="text-xs text-red-600 mb-3">{{ $message }}</p>@enderror
+                <p class="text-xs font-semibold text-on-surface mb-2">Template Gratis ({{ $freeTemplates->count() }})</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    @foreach($templates as $key => $tpl)
+                    @foreach($freeTemplates as $key => $tpl)
                     <label @click="applyTemplate('{{ $key }}')"
                            class="cursor-pointer rounded-xl border-2 p-4 transition-all flex flex-col justify-between"
                            :class="templateKey === '{{ $key }}' ? 'border-primary bg-surface' : 'border-border-subtle hover:border-secondary'">
                         <div>
+                            @if(! empty($tpl['thumbnail']))
+                            <img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy" style="width:100%;height:120px;object-fit:cover;border-radius:10px;margin-bottom:10px">
+                            @endif
                             <div class="flex items-center justify-between mb-3">
                                 <div class="flex gap-1.5">
                                     <span class="w-5 h-5 rounded-full border border-black/10" style="background: {{ $tpl['primary_color'] }}"></span>
@@ -216,12 +233,57 @@
                                 </div>
                                 <input type="radio" name="template_key" value="{{ $key }}" x-model="templateKey" class="text-primary">
                             </div>
-                            <span class="inv-layout-badge">Layout: {{ \App\Support\InvitationTemplates::LAYOUTS[$tpl['layout'] ?? 'classic'] ?? 'Klasik Kartu' }}</span>
+                            <span class="inv-layout-badge">Layout: {{ \App\Support\InvitationTemplates::layoutLabel($tpl['layout'] ?? 'classic') }}</span>
+                            @if(($tpl['tier'] ?? null) === 'pro')
+                            <span class="inv-pro-badge">{{ $canUsePro ? 'PRO' : 'PRO 🔒' }}</span>
+                            @endif
                             <h3 class="font-headline-sm text-base text-on-surface font-semibold">{{ $tpl['name'] }}</h3>
                             <p class="text-xs text-on-surface-variant mt-1">{{ $tpl['tagline'] }}</p>
                         </div>
                     </label>
                     @endforeach
+                </div>
+
+                @if($proTemplates->isNotEmpty())
+                <div class="inv-pro-head">
+                    <p class="text-xs font-semibold text-on-surface">Template Pro &middot; Koleksi Kala ({{ $proTemplates->count() }})</p>
+                    @if($canUsePro)
+                        <p class="text-xs text-on-surface-variant mt-1">Akun Anda sudah Pro, semua template ini bisa dipakai.</p>
+                    @else
+                        <p class="text-xs text-on-surface-variant mt-1">Khusus pengguna Pro atau klien yang sudah memesan minimal 1 paket. Anda tetap bisa mencobanya di pratinjau ponsel.</p>
+                    @endif
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 inv-pro-grid">
+                    @foreach($proTemplates as $key => $tpl)
+                    <label @click="applyTemplate('{{ $key }}')"
+                           class="cursor-pointer rounded-xl border-2 p-4 transition-all flex flex-col justify-between"
+                           :class="templateKey === '{{ $key }}' ? 'border-primary bg-surface' : 'border-border-subtle hover:border-secondary'">
+                        <div>
+                            @if(! empty($tpl['thumbnail']))
+                            <img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy" style="width:100%;height:120px;object-fit:cover;border-radius:10px;margin-bottom:10px">
+                            @endif
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex gap-1.5">
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background: {{ $tpl['primary_color'] }}"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background: {{ $tpl['accent_color'] }}"></span>
+                                    <span class="w-5 h-5 rounded-full border border-black/10" style="background: {{ $tpl['surface_color'] }}"></span>
+                                </div>
+                                <input type="radio" name="template_key" value="{{ $key }}" x-model="templateKey" class="text-primary">
+                            </div>
+                            <span class="inv-layout-badge">Layout: {{ \App\Support\InvitationTemplates::layoutLabel($tpl['layout'] ?? 'classic') }}</span>
+                            @if(($tpl['tier'] ?? null) === 'pro')
+                            <span class="inv-pro-badge">{{ $canUsePro ? 'PRO' : 'PRO 🔒' }}</span>
+                            @endif
+                            <h3 class="font-headline-sm text-base text-on-surface font-semibold">{{ $tpl['name'] }}</h3>
+                            <p class="text-xs text-on-surface-variant mt-1">{{ $tpl['tagline'] }}</p>
+                        </div>
+                    </label>
+                    @endforeach
+                </div>
+                @endif
+                <div x-show="isProTemplate() && ! canUsePro" x-cloak class="inv-pro-lock">
+                    <strong>Template Pro terkunci.</strong> Desain ini bisa Anda coba di pratinjau, tetapi baru bisa disimpan setelah akun menjadi Pro atau Anda memesan minimal 1 paket.
+                    <a href="{{ url('/paket') }}" style="text-decoration:underline;font-weight:600">Lihat paket</a>
                 </div>
             </div>
 
@@ -259,7 +321,8 @@
             </div>
 
             <!-- Kustomisasi Warna, Font, Hero -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-border-subtle">
+            <p x-show="isProTemplate()" x-cloak class="text-xs text-on-surface-variant pt-4 border-t border-border-subtle">Template Pro memakai warna, huruf, dan sampul khas desainnya, jadi pengaturan warna &amp; font tidak dipakai.</p>
+            <div x-show="! isProTemplate()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-border-subtle">
                 <div>
                     <label for="primary_color" class="font-label-sm text-xs mb-1.5 block">Warna Utama</label>
                     <div class="flex items-center gap-2">
