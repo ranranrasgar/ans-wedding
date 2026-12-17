@@ -43,7 +43,7 @@
     .ud-step::before { content: counter(udstep); display: inline-flex; width: 32px; height: 32px; border-radius: 999px; background: #470519; color: #fff; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 10px; }
 </style>
 
-<div x-data="{ tpl: @js($firstTemplate), device: 'iphone', demoBase: @js(url('/undangan-digital/demo')), names: @js(collect($templates)->map(fn ($t) => $t['name'])), show(key) { this.tpl = key; if (window.innerWidth < 1024) document.getElementById('demo-phone').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }"
+<div x-data="{ tpl: @js($firstTemplate), device: 'iphone', demoBase: @js(url('/undangan/demo')), names: @js(collect($templates)->map(fn ($t) => $t['name'])), show(key) { this.tpl = key; if (window.innerWidth < 1024) document.getElementById('demo-phone').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }"
      x-init="$nextTick(() => { $refs.demo.src = demoBase + '/' + tpl; })">
 
     <!-- Hero -->
@@ -101,7 +101,7 @@
                     <p class="text-xs text-on-surface-variant flex-1">{{ $tpl['tagline'] }}</p>
                     <div class="flex items-center gap-3 pt-2">
                         <button type="button" class="text-xs font-semibold text-primary underline">Lihat di ponsel</button>
-                        <a href="{{ url('/undangan-digital/demo/' . $key) }}" target="_blank" rel="noopener" @click.stop class="text-xs text-on-surface-variant hover:text-primary">Buka penuh &nearr;</a>
+                        <a href="{{ url('/undangan/demo/' . $key) }}" target="_blank" rel="noopener" @click.stop class="text-xs text-on-surface-variant hover:text-primary">Buka penuh &nearr;</a>
                     </div>
                 </div>
             </div>
@@ -133,7 +133,7 @@
                     <p class="text-xs text-on-surface-variant flex-1">{{ $tpl['tagline'] }}</p>
                     <div class="flex items-center gap-3 pt-2">
                         <button type="button" class="text-xs font-semibold text-primary underline">Lihat di ponsel</button>
-                        <a href="{{ url('/undangan-digital/demo/' . $key) }}" target="_blank" rel="noopener" @click.stop class="text-xs text-on-surface-variant hover:text-primary">Buka penuh &nearr;</a>
+                        <a href="{{ url('/undangan/demo/' . $key) }}" target="_blank" rel="noopener" @click.stop class="text-xs text-on-surface-variant hover:text-primary">Buka penuh &nearr;</a>
                     </div>
                 </div>
             </div>
@@ -160,7 +160,7 @@
                             </span>
                         </div>
                         <div class="inv-device-viewport">
-                            <iframe x-ref="demo" :src="demoBase + '/' + tpl" src="{{ url('/undangan-digital/demo/' . $firstTemplate) }}" title="Contoh undangan digital"></iframe>
+                            <iframe x-ref="demo" :src="demoBase + '/' + tpl" src="{{ url('/undangan/demo/' . $firstTemplate) }}" title="Contoh undangan digital"></iframe>
                         </div>
                         <div class="inv-device-home"><span></span></div>
                     </div>

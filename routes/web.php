@@ -26,8 +26,11 @@ Route::domain('{subdomain}.' . config('app.base_domain'))
 
 Route::get('/', [HomeController::class, 'index']);
 Route::get('/manifest.webmanifest', App\Http\Controllers\ManifestController::class);
-Route::get('/undangan-digital', [App\Http\Controllers\InvitationShowcaseController::class, 'index'])->name('invitation.showcase');
-Route::get('/undangan-digital/demo/{template}', [App\Http\Controllers\InvitationShowcaseController::class, 'demo'])->name('invitation.demo');
+Route::get('/undangan', [App\Http\Controllers\InvitationShowcaseController::class, 'index'])->name('invitation.showcase');
+Route::get('/undangan/demo/{template}', [App\Http\Controllers\InvitationShowcaseController::class, 'demo'])->name('invitation.demo');
+// Alamat lama tetap berfungsi
+Route::permanentRedirect('/undangan-digital', '/undangan');
+Route::get('/undangan-digital/demo/{template}', fn (string $template) => redirect('/undangan/demo/' . $template, 301));
 
 Route::get('/inspirasi', [PortfolioController::class, 'inspiration']);
 

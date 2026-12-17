@@ -44,7 +44,7 @@
     @endphp
     @php
         $invitationOffer = app(\App\Services\InvitationAccess::class)->publicOffer();
-        $undanganActive = request()->is('undangan-digital', 'undangan-digital/*', 'undangan-saya', 'undangan-saya/*');
+        $undanganActive = request()->is('undangan', 'undangan/*', 'undangan-saya', 'undangan-saya/*');
     @endphp
     <!-- TopNavBar -->
     <header class="bg-surface border-b border-border-subtle sticky top-0 z-50" x-data="{ menu: false, layananOpen: false, layananMobile: {{ $layananActive ? 'true' : 'false' }} }">

@@ -391,20 +391,22 @@ class DigitalInvitationTest extends TestCase
     {
         Setting::put(['invitation_billing_mode' => 'free']);
         $this->get('/')->assertOk()
-            ->assertSee('/undangan-digital', false)
+            ->assertSee('/undangan', false)
             ->assertSee('Gratis untuk semua member');
-        $this->get('/undangan-digital')->assertOk()
+        $this->get('/undangan')->assertOk()
             ->assertSee('Gratis untuk semua member')
             ->assertSee('Midnight Noir Cinematic')
             ->assertSee('Daftar Gratis &amp; Buat Undangan', false);
 
         Setting::put(['invitation_billing_mode' => 'client_only']);
-        $this->get('/undangan-digital')->assertOk()
+        $this->get('/undangan')->assertOk()
             ->assertSee('Gratis untuk klien Ans Wedding')
             ->assertDontSee('Gratis untuk semua member');
 
-        $this->get('/undangan-digital/demo/garden-arch')->assertOk()->assertSee('ar-cover', false)->assertSee('Nadia');
-        $this->get('/undangan-digital/demo/tidak-ada')->assertNotFound();
+        $this->get('/undangan/demo/garden-arch')->assertOk()->assertSee('ar-cover', false)->assertSee('Nadia');
+        $this->get('/undangan/demo/tidak-ada')->assertNotFound();
+        $this->get('/undangan-digital')->assertRedirect('/undangan');
+        $this->get('/undangan-digital/demo/garden-arch')->assertRedirect('/undangan/demo/garden-arch');
         $this->assertSame(0, Invitation::count());
     }
 
@@ -462,14 +464,14 @@ class DigitalInvitationTest extends TestCase
         $this->assertCount(50, $keys);
 
         foreach ($keys as $key) {
-            $this->get('/undangan-digital/demo/' . $key)->assertOk()
+            $this->get('/undangan/demo/' . $key)->assertOk()
                 ->assertSee('id="inv-cover"', false)
                 ->assertSee('id="inv-countdown"', false)
                 ->assertSee('name="guest_name"', false)
                 ->assertSee('Nadia');
         }
 
-        $this->get('/undangan-digital')->assertOk()->assertSee('Koleksi Pro');
+        $this->get('/undangan')->assertOk()->assertSee('Koleksi Pro');
     }
 
     public function test_guest_gets_qr_pass_and_owner_scans_attendance(): void

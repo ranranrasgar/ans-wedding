@@ -70,7 +70,7 @@ class InvitationAccess
             || $this->hasPaidBooking($user);
     }
 
-    /** Teks penawaran publik (menu, beranda, halaman /undangan-digital) mengikuti mode di pengaturan Admin. */
+    /** Teks penawaran publik (menu, beranda, halaman /undangan) mengikuti mode di pengaturan Admin. */
     public function publicOffer(): array
     {
         $price = 'Rp ' . number_format($this->price(), 0, ',', '.');
