@@ -376,6 +376,7 @@
                     <div>
                         <label for="soundtrack_url" class="font-label-sm text-xs mb-1.5 block">Atau Link YouTube / URL Audio (Opsional)</label>
                         <input id="soundtrack_url" name="soundtrack_url" value="{{ old('soundtrack_url', $invitation->soundtrack_url) }}" placeholder="https://youtu.be/... atau https://.../lagu.mp3" class="{{ $input }}">
+                        <p id="soundtrack_url_status" class="text-xs font-semibold mt-1.5" aria-live="polite"></p>
                         <p class="text-xs text-on-surface-variant mt-1">Bisa link YouTube (video, Shorts, YouTube Music) atau link langsung file MP3. Video YouTube yang dinonaktifkan pemutaran sematannya oleh pemiliknya tidak bisa diputar.</p>
                     </div>
                 </div>
@@ -592,4 +593,100 @@
         </table>
     </section>
 </div>
+
+<script>
+// Cek langsung apakah link soundtrack (YouTube / MP3) benar-benar bisa diputar sebelum disimpan.
+(() => {
+    const input = document.getElementById('soundtrack_url');
+    const status = document.getElementById('soundtrack_url_status');
+    const preset = document.getElementById('soundtrack_preset');
+    if (!input || !status) return;
+
+    const YT_RE = /^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/i;
+    const YT_ERRORS = {
+        2: 'Link YouTube tidak valid.',
+        5: 'Video tidak bisa diputar di pemutar web.',
+        100: 'Video tidak ditemukan atau sudah dihapus/privat.',
+        101: 'Pemilik video melarang diputar di situs lain. Pilih video lain atau upload MP3.',
+        150: 'Pemilik video melarang diputar di situs lain. Pilih video lain atau upload MP3.',
+        153: 'YouTube menolak memutar video ini di situs lain. Pilih video lain atau upload MP3.',
+    };
+    let timer = null, token = 0, player = null, apiPromise = null;
+
+    const show = (state, text) => {
+        status.textContent = text;
+        status.style.color = state === 'ok' ? '#047857' : state === 'error' ? '#b91c1c' : '#6b5a5c';
+        const block = state === 'error' && preset?.value === 'custom';
+        input.setCustomValidity(block ? text : '');
+    };
+
+    const loadApi = () => apiPromise ??= new Promise((resolve) => {
+        if (window.YT?.Player) return resolve();
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { prev?.(); resolve(); };
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+    });
+
+    const checkYoutube = async (id, my) => {
+        await loadApi();
+        if (my !== token) return;
+        let host = document.getElementById('yt-check-host');
+        if (!host) {
+            host = document.createElement('div');
+            host.style.cssText = 'position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden';
+            host.innerHTML = '<div id="yt-check"></div>';
+            document.body.appendChild(host);
+        }
+        const done = (ok, msg) => {
+            if (my !== token) return;
+            clearTimeout(guard);
+            try { player.stopVideo(); } catch (e) {}
+            show(ok ? 'ok' : 'error', msg);
+        };
+        const guard = setTimeout(() => done(false, 'Video tidak merespons. Coba link lain atau upload MP3.'), 12000);
+        const onState = (e) => { if (e.data === 1) done(true, '✓ Video bisa diputar sebagai musik latar.'); };
+        const onError = (e) => done(false, '✗ ' + (YT_ERRORS[e.data] || 'Video tidak bisa diputar (kode ' + e.data + ').'));
+        if (player) {
+            player.__onState = onState; player.__onError = onError;
+            player.mute(); player.loadVideoById(id);
+        } else {
+            player = new YT.Player('yt-check', {
+                width: 200, height: 200, videoId: id,
+                playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1 },
+                events: {
+                    onReady: (e) => { e.target.mute(); e.target.playVideo(); },
+                    onStateChange: (e) => player.__onState?.(e),
+                    onError: (e) => player.__onError?.(e),
+                },
+            });
+            player.__onState = onState; player.__onError = onError;
+        }
+    };
+
+    const checkAudio = (url, my) => {
+        const audio = new Audio();
+        audio.preload = 'metadata';
+        audio.onloadedmetadata = () => my === token && show('ok', '✓ File audio bisa diputar.');
+        audio.onerror = () => my === token && show('error', '✗ Link audio tidak bisa diputar. Pastikan link langsung ke file MP3.');
+        audio.src = url;
+    };
+
+    const run = () => {
+        const url = input.value.trim();
+        const my = ++token;
+        if (!url) { show('idle', ''); return; }
+        const m = url.match(YT_RE);
+        if (m) { show('checking', 'Memeriksa video YouTube…'); checkYoutube(m[1], my); return; }
+        if (!/^https?:\/\//i.test(url) && !url.startsWith('/')) { show('error', '✗ Bukan link yang valid.'); return; }
+        show('checking', 'Memeriksa file audio…');
+        checkAudio(url, my);
+    };
+
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 700); });
+    preset?.addEventListener('change', () => { if (preset.value !== 'custom') input.setCustomValidity(''); else run(); });
+    if (input.value.trim()) run();
+})();
+</script>
 @endsection
