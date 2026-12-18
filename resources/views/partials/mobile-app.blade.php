@@ -31,10 +31,12 @@
         .ma-iconbtn:active { background: rgba(71,5,25,.06); }
         .ma-iconbtn .material-symbols-outlined { font-size: 24px; font-variation-settings: 'wght' 300; }
         .ma-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px;
-                     background: #fff; border: 1px solid rgba(71,5,25,.14); }
-        .ma-search:focus-within { border-color: #6F1D33; }
+                     background: #fff; border: 1px solid rgba(71,5,25,.14); transition: border-color .15s, box-shadow .15s; }
+        .ma-search:focus-within { border-color: #6F1D33; box-shadow: 0 0 0 2px rgba(111,29,51,.12); }
         .ma-search .material-symbols-outlined { font-size: 18px; color: #8a7a7d; flex-shrink: 0; }
-        .ma-search input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: #2a1c1f; }
+        .ma-search input { width: 100%; min-width: 0; border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent; padding: 0; color: #2a1c1f; -webkit-appearance: none; appearance: none; }
+        .ma-search input:focus, .ma-search input:focus-visible { border: 0 !important; outline: none !important; box-shadow: none !important; }
+        .ma-search input::-webkit-search-decoration, .ma-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
         .ma-filter-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #6F1D33; }
 
         .ma-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; display: grid; grid-template-columns: repeat(5, 1fr);

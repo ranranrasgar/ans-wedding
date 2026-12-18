@@ -25,8 +25,11 @@
     .mh { padding: 18px 16px 8px; color: #2a1c1f; }
     .mh-hello { font-size: 13px; color: #8a7a7d; }
     .mh-title { font-family: 'Playfair Display', serif; font-size: 26px; line-height: 1.2; color: #470519; margin-top: 2px; }
-    .mh-search { display: flex; align-items: center; gap: 10px; margin-top: 16px; height: 48px; padding: 0 16px; border-radius: 14px; background: #fff; border: 1px solid #EDE2E3; }
-    .mh-search input { flex: 1; border: 0; outline: 0; background: transparent; padding: 0; color: #2a1c1f; }
+    .mh-search { display: flex; align-items: center; gap: 10px; margin-top: 16px; height: 48px; padding: 0 16px; border-radius: 14px; background: #fff; border: 1px solid #EDE2E3; transition: border-color .15s, box-shadow .15s; }
+    .mh-search:focus-within { border-color: #6F1D33; box-shadow: 0 0 0 3px rgba(111,29,51,.12); }
+    .mh-search input { flex: 1; min-width: 0; border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent; padding: 0; color: #2a1c1f; -webkit-appearance: none; appearance: none; }
+    .mh-search input:focus, .mh-search input:focus-visible { border: 0 !important; outline: none !important; box-shadow: none !important; }
+    .mh-search input::-webkit-search-decoration, .mh-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
     .mh-search .material-symbols-outlined { color: #8a7a7d; font-size: 22px; font-variation-settings: 'wght' 300; }
 
     .mh-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; margin-top: 22px; }
@@ -73,7 +76,7 @@
 
 <div class="m-only" style="padding-bottom:12px">
     <div class="mh">
-        <p class="mh-hello">{{ $greeting }}{{ $user ? ', ' . \Illuminate\Support\Str::of($user->name)->before(' ') : '' }}</p>
+        <p class="mh-hello">{{ $greeting }}{{ $user ? ', ' . \Illuminate\Support\Str::of((string) ($user->full_name ?: $user->email))->before(' ') : '' }}</p>
         <h1 class="mh-title">{{ \App\Support\SiteContent::text('home_hero_title') }}</h1>
 
         <form method="GET" action="{{ url('/vendor') }}" class="mh-search" role="search">
