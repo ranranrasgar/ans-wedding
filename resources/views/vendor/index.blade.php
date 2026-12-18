@@ -1,37 +1,36 @@
 @extends('layouts.main')
 
 @section('content')
-@php $input = 'w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant'; @endphp
-<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-xl md:py-section-desktop">
-    <div class="mb-8">
+<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-6 md:py-section-desktop">
+    <div class="mb-6 md:mb-8">
         <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">{{ \App\Support\SiteContent::text('vendors_page_title') }}</h1>
         <p class="font-body-md text-body-md text-on-surface-variant">{{ \App\Support\SiteContent::text('vendors_page_subtitle', [':total' => $vendors->total()]) }}</p>
     </div>
 
-    <!-- Filter -->
-    <form action="{{ url('/vendor') }}" method="GET" class="bg-surface-white border border-border-subtle rounded-xl p-4 mb-8 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-        <div>
-            <label for="q" class="font-label-md text-label-md text-on-surface block mb-2">Cari Vendor</label>
-            <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" placeholder="Nama vendor..." class="{{ $input }}"/>
-        </div>
-        <div>
-            <label for="kategori" class="font-label-md text-label-md text-on-surface block mb-2">Kategori Layanan</label>
-            <select id="kategori" name="kategori" class="{{ $input }}">
-                <option value="">Semua Kategori</option>
-                @foreach($categories as $category)
-                <option value="{{ $category->slug }}" @selected(($filters['kategori'] ?? '') === $category->slug)>{{ $category->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div>
-            <label for="kota" class="font-label-md text-label-md text-on-surface block mb-2">Kota</label>
-            <input id="kota" name="kota" type="text" value="{{ $filters['kota'] ?? '' }}" placeholder="Contoh: Jakarta" class="{{ $input }}"/>
-        </div>
-        <div class="flex gap-2">
-            <button type="submit" class="flex-1 bg-primary text-on-primary font-label-md text-label-md py-2.5 rounded-full hover:bg-primary-container transition-colors">Cari</button>
-            <a href="{{ url('/vendor') }}" class="px-4 py-2.5 text-primary font-label-md text-label-md hover:underline">Reset</a>
-        </div>
+    <!-- Filter (Desktop/Tablet) -->
+    <form action="{{ url('/vendor') }}" method="GET" class="hidden md:grid bg-surface-white border border-border-subtle rounded-xl p-4 mb-8 grid-cols-4 gap-4 items-end">
+        @include('vendor._filter-fields', ['showSearch' => true, 'idPrefix' => ''])
     </form>
+
+    @php
+        $vendorTags = [];
+        if (! empty($filters['q'])) $vendorTags['q'] = '"' . $filters['q'] . '"';
+        if (! empty($filters['kategori'])) {
+            $catLabel = $categories->firstWhere('slug', $filters['kategori'])?->name ?? $filters['kategori'];
+            $vendorTags['kategori'] = $catLabel;
+        }
+        if (! empty($filters['kota'])) $vendorTags['kota'] = $filters['kota'];
+    @endphp
+    @if($vendorTags)
+    <div class="flex flex-wrap gap-2 mb-6">
+        @foreach($vendorTags as $key => $label)
+        <span class="inline-flex items-center gap-1 px-3 py-1 bg-surface-variant text-on-surface-variant rounded-full font-label-sm text-label-sm">
+            {{ $label }}
+            <a href="{{ url('/vendor') . '?' . http_build_query(\Illuminate\Support\Arr::except(request()->query(), [$key, 'page'])) }}" class="hover:text-primary" aria-label="Hapus filter"><span class="material-symbols-outlined text-[14px]">close</span></a>
+        </span>
+        @endforeach
+    </div>
+    @endif
 
     <!-- Grid Vendor -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -80,5 +79,24 @@
         {{ $vendors->links() }}
     </div>
     @endif
+</div>
+
+<!-- Laci Filter Mobile (dibuka dari ikon corong di navbar ponsel) -->
+<div class="md:hidden" x-data="{ open: false }" @toggle-catalog-filter.window="open = !open" @keydown.escape.window="open = false">
+    <div class="ma-sheet-bg" x-show="open" x-cloak x-transition.opacity @click="open = false"></div>
+    <div class="ma-sheet" x-show="open" x-cloak role="dialog" aria-modal="true" aria-label="Filter Vendor Pernikahan"
+         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full">
+        <div class="grab"></div>
+        <div class="flex items-center justify-between mb-5 px-1">
+            <h2 class="font-headline-md text-headline-md text-primary">Filter Vendor</h2>
+            <button type="button" @click="open = false" class="p-1 text-on-surface-variant hover:text-primary" aria-label="Tutup filter">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <form action="{{ url('/vendor') }}" method="GET" class="space-y-5 pb-2">
+            @include('vendor._filter-fields', ['showSearch' => false, 'idPrefix' => 'm-'])
+        </form>
+    </div>
 </div>
 @endsection

@@ -47,4 +47,33 @@ class PwaTest extends TestCase
         $admin->roles()->attach(\App\Models\Role::firstOrCreate(['name' => 'admin']));
         $this->actingAs($admin)->get('/admin/dashboard')->assertSee('rel="manifest"', false)->assertSee('apple-touch-icon', false);
     }
+
+    public function test_mobile_app_bar_shows_search_and_funnel_filter_on_paket_and_vendor_only(): void
+    {
+        $this->get('/paket?kota=Bandung')
+            ->assertOk()
+            ->assertSee('class="ma-search"', false)
+            ->assertSee('placeholder="Cari paket..."', false)
+            ->assertSee('filter_alt', false)
+            ->assertSee('toggle-catalog-filter', false)
+            ->assertSee('name="kota" value="Bandung"', false)
+            ->assertSee('ma-filter-dot', false)
+            ->assertSee('hidden md:block', false)
+            ->assertSee('Filter Paket');
+
+        $this->get('/vendor?kota=Jakarta')
+            ->assertOk()
+            ->assertSee('class="ma-search"', false)
+            ->assertSee('placeholder="Cari vendor..."', false)
+            ->assertSee('filter_alt', false)
+            ->assertSee('toggle-catalog-filter', false)
+            ->assertSee('hidden md:grid', false)
+            ->assertSee('Filter Vendor');
+
+        // Halaman lain tetap menampilkan logo, tanpa kolom pencarian & tombol corong
+        $this->get('/undangan')
+            ->assertOk()
+            ->assertDontSee('class="ma-search"', false)
+            ->assertDontSee('toggle-catalog-filter', false);
+    }
 }

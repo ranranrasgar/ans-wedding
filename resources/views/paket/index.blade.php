@@ -1,74 +1,16 @@
 @extends('layouts.main')
 
 @section('content')
-<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-xl md:py-section-desktop flex flex-col lg:flex-row gap-8 lg:gap-12">
-    <!-- Sidebar Filters -->
-    @php $input = 'w-full bg-surface border border-border-subtle text-on-surface font-body-sm text-body-sm rounded-lg px-3 py-2.5 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors placeholder:text-outline-variant'; @endphp
-    <aside class="w-full lg:w-72 shrink-0">
+<div class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-6 md:py-section-desktop flex flex-col lg:flex-row gap-8 lg:gap-12">
+    <!-- Sidebar Filters (Desktop/Tablet) -->
+    <aside class="hidden md:block w-full lg:w-72 shrink-0">
         <div class="bg-surface-white border border-border-subtle rounded-xl p-6 lg:sticky lg:top-28">
             <div class="flex items-center justify-between mb-6">
                 <h2 class="font-headline-md text-headline-md text-on-surface">Filter</h2>
                 <a href="{{ url('/paket') }}" class="text-primary font-label-md text-label-md hover:underline">Reset</a>
             </div>
             <form action="{{ url('/paket') }}" class="space-y-8" method="GET">
-                <!-- Filter: Cari -->
-                <div class="space-y-3">
-                    <label for="q" class="font-label-md text-label-md text-on-surface block">Cari Paket</label>
-                    <input id="q" name="q" value="{{ $filters['q'] ?? '' }}" class="{{ $input }}" placeholder="Nama paket..." type="search"/>
-                </div>
-                <!-- Filter: Lokasi -->
-                <div class="space-y-3">
-                    <label for="kota" class="font-label-md text-label-md text-on-surface block">Lokasi Vendor</label>
-                    <input id="kota" name="kota" value="{{ $filters['kota'] ?? '' }}" class="{{ $input }}" placeholder="Contoh: Jakarta" type="text"/>
-                </div>
-                <!-- Filter: Rentang Harga -->
-                <div class="space-y-3">
-                    <label class="font-label-md text-label-md text-on-surface block">Rentang Harga (Rp)</label>
-                    <div class="flex items-center gap-2">
-                        <input name="harga_min" value="{{ $filters['harga_min'] ?? '' }}" class="{{ $input }}" placeholder="Min" type="number" min="0" step="1000000"/>
-                        <span class="text-outline">-</span>
-                        <input name="harga_max" value="{{ $filters['harga_max'] ?? '' }}" class="{{ $input }}" placeholder="Max" type="number" min="0" step="1000000"/>
-                    </div>
-                </div>
-                <!-- Filter: Gaya Pernikahan -->
-                @if($styles->isNotEmpty())
-                <div class="space-y-3">
-                    <label class="font-label-md text-label-md text-on-surface block">Gaya Pernikahan</label>
-                    <div class="space-y-2">
-                        @foreach($styles as $style)
-                        <label class="flex items-center gap-3 cursor-pointer group">
-                            <div class="relative flex items-center justify-center w-5 h-5">
-                                <input name="gaya[]" value="{{ $style }}" @checked(in_array($style, $filters['gaya'] ?? [])) class="peer appearance-none w-5 h-5 border border-outline rounded-[4px] checked:bg-primary checked:border-primary transition-all cursor-pointer" type="checkbox"/>
-                                <span class="material-symbols-outlined absolute text-on-primary text-[14px] opacity-0 peer-checked:opacity-100 pointer-events-none icon-fill">check</span>
-                            </div>
-                            <span class="font-body-sm text-body-sm text-text-variant group-hover:text-on-surface transition-colors">{{ $style }}</span>
-                        </label>
-                        @endforeach
-                    </div>
-                </div>
-                @endif
-                <!-- Filter: Jumlah Tamu -->
-                <div class="space-y-3">
-                    <label for="tamu" class="font-label-md text-label-md text-on-surface block">Jumlah Tamu</label>
-                    <select id="tamu" name="tamu" class="{{ $input }}">
-                        <option value="">Semua</option>
-                        @foreach($guestRanges as $key => [$label])
-                        <option value="{{ $key }}" @selected(($filters['tamu'] ?? '') === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <!-- Urutkan -->
-                <div class="space-y-3">
-                    <label for="urut" class="font-label-md text-label-md text-on-surface block">Urutkan</label>
-                    <select id="urut" name="urut" class="{{ $input }}">
-                        @foreach($sorts as $key => $label)
-                        <option value="{{ $key }}" @selected(($filters['urut'] ?? 'rekomendasi') === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded-full hover:bg-primary-container transition-colors mt-4" type="submit">
-                    Terapkan Filter
-                </button>
+                @include('paket._filter-fields', ['showSearch' => true, 'idPrefix' => ''])
             </form>
         </div>
     </aside>
@@ -161,5 +103,27 @@
         </div>
         @endif
     </section>
+</div>
+
+<!-- Laci Filter Mobile (dibuka dari ikon corong di navbar ponsel) -->
+<div class="md:hidden" x-data="{ open: false }" @toggle-catalog-filter.window="open = !open" @keydown.escape.window="open = false">
+    <div class="ma-sheet-bg" x-show="open" x-cloak x-transition.opacity @click="open = false"></div>
+    <div class="ma-sheet" x-show="open" x-cloak role="dialog" aria-modal="true" aria-label="Filter Paket Pernikahan"
+         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full">
+        <div class="grab"></div>
+        <div class="flex items-center justify-between mb-5 px-1">
+            <h2 class="font-headline-md text-headline-md text-primary">Filter Paket</h2>
+            <div class="flex items-center gap-3">
+                <a href="{{ url('/paket') }}" class="text-primary font-label-md text-xs hover:underline">Reset</a>
+                <button type="button" @click="open = false" class="p-1 text-on-surface-variant hover:text-primary" aria-label="Tutup filter">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+        <form action="{{ url('/paket') }}" class="space-y-6 pb-2" method="GET">
+            @include('paket._filter-fields', ['showSearch' => false, 'idPrefix' => 'm-'])
+        </form>
+    </div>
 </div>
 @endsection

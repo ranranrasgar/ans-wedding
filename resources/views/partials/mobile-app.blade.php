@@ -8,6 +8,11 @@
         ['url' => url('/vendor'), 'icon' => 'storefront', 'label' => 'Vendor', 'active' => request()->is('vendor', 'vendor/*')],
     ];
     $isHome = request()->is('/');
+    $isCatalogSearch = request()->is('paket', 'vendor');
+    $catalogAction = request()->is('paket') ? url('/paket') : url('/vendor');
+    $catalogPlaceholder = request()->is('paket') ? 'Cari paket...' : 'Cari vendor...';
+    $preservedQuery = \Illuminate\Support\Arr::except(request()->query(), ['q', 'page']);
+    $hasExtraFilter = collect($preservedQuery)->filter(fn ($v) => is_array($v) ? count($v) > 0 : filled($v))->isNotEmpty();
 @endphp
 <style>
     @media (max-width: 767px) {
@@ -18,13 +23,19 @@
         input, select, textarea { font-size: 16px !important; }
         .d-only { display: none !important; }
 
-        .ma-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 8px; height: 56px; padding: env(safe-area-inset-top) 12px 0;
+        .ma-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 6px; height: 56px; padding: env(safe-area-inset-top) 8px 0;
                   box-sizing: content-box; background: rgba(255,248,248,.92); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
                   border-bottom: 1px solid rgba(71,5,25,.06); }
         .ma-bar img { height: 30px; }
-        .ma-iconbtn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: #2a1c1f; background: none; border: 0; }
+        .ma-iconbtn { position: relative; width: 38px; height: 38px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: #2a1c1f; background: none; border: 0; }
         .ma-iconbtn:active { background: rgba(71,5,25,.06); }
         .ma-iconbtn .material-symbols-outlined { font-size: 24px; font-variation-settings: 'wght' 300; }
+        .ma-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px;
+                     background: #fff; border: 1px solid rgba(71,5,25,.14); }
+        .ma-search:focus-within { border-color: #6F1D33; }
+        .ma-search .material-symbols-outlined { font-size: 18px; color: #8a7a7d; flex-shrink: 0; }
+        .ma-search input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: #2a1c1f; }
+        .ma-filter-dot { position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #6F1D33; }
 
         .ma-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; display: grid; grid-template-columns: repeat(5, 1fr);
                    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96);
@@ -64,6 +75,29 @@
                 <a href="{{ route('invitation.checkin') }}" class="ma-iconbtn" aria-label="Scan kehadiran tamu"><span class="material-symbols-outlined">qr_code_scanner</span></a>
                 @endif
             @endauth
+            <button type="button" class="ma-iconbtn" @click="sheet = true" aria-label="Menu akun"><span class="material-symbols-outlined">account_circle</span></button>
+        @elseif($isCatalogSearch)
+            <button type="button" class="ma-iconbtn" aria-label="Kembali"
+                    onclick="history.length > 1 && document.referrer.indexOf(location.host) !== -1 ? history.back() : location.href='{{ url('/') }}'">
+                <span class="material-symbols-outlined">arrow_back_ios_new</span>
+            </button>
+            <form method="GET" action="{{ $catalogAction }}" class="ma-search" role="search">
+                @foreach($preservedQuery as $k => $v)
+                    @if(is_array($v))
+                        @foreach($v as $item)
+                            @if(filled($item))<input type="hidden" name="{{ $k }}[]" value="{{ $item }}">@endif
+                        @endforeach
+                    @elseif(filled($v))
+                        <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                    @endif
+                @endforeach
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ $catalogPlaceholder }}" aria-label="{{ $catalogPlaceholder }}">
+            </form>
+            <button type="button" class="ma-iconbtn" @click="$dispatch('toggle-catalog-filter')" aria-label="Buka filter">
+                <span class="material-symbols-outlined">filter_alt</span>
+                @if($hasExtraFilter)<span class="ma-filter-dot" aria-hidden="true"></span>@endif
+            </button>
             <button type="button" class="ma-iconbtn" @click="sheet = true" aria-label="Menu akun"><span class="material-symbols-outlined">account_circle</span></button>
         @else
             <button type="button" class="ma-iconbtn" aria-label="Kembali"
