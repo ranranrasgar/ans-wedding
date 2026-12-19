@@ -85,7 +85,10 @@
                         <div class="text-xs text-on-surface-variant">{{ $booking->created_at->translatedFormat('d M Y') }}</div>
                     </td>
                     <td class="py-3 pr-4">
-                        <div class="font-semibold text-on-surface">{{ $booking->weddingProfile->bride_name }} & {{ $booking->weddingProfile->groom_name }}</div>
+                        @php
+                            $pair = collect([$booking->weddingProfile?->bride_name, $booking->weddingProfile?->groom_name])->filter()->join(' & ');
+                        @endphp
+                        <div class="font-semibold text-on-surface">{{ $pair ?: ($booking->user?->full_name ?? 'Pasangan') }}</div>
                         <div class="text-xs text-on-surface-variant">Acara: {{ $booking->wedding_date->translatedFormat('d M Y') }}</div>
                     </td>
                     <td class="py-3 pr-4">

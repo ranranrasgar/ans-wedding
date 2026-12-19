@@ -45,7 +45,7 @@ class VendorController extends Controller
         $sort = $filters['sort'] ?? 'created_at';
         $dir = $filters['dir'] ?? 'desc';
 
-        $vendors = Vendor::withCount('services')
+        $vendors = Vendor::withCount(['services' => fn ($s) => $s->where('status', 'active')])
             ->with(['services.category', 'packages.category'])
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w
                 ->where('name', 'like', "%{$term}%")

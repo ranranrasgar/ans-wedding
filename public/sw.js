@@ -4,7 +4,7 @@
  *   bila offline, tampil /offline.html.
  * - Aset statis (CSS/JS hasil build, ikon, logo, font) disimpan di cache agar aplikasi cepat dibuka.
  */
-const VERSION = 'ans-v1';
+const VERSION = 'ans-v2';
 const STATIC_CACHE = `${VERSION}-static`;
 const PRECACHE = ['/offline.html', '/logo.png', '/icons/icon-192.png', '/icons/icon-512.png'];
 
@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
 });
 
 const isStaticAsset = (url) =>
-    (url.origin === self.location.origin && (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname === '/logo.png'))
+    (url.origin === self.location.origin && (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/invitation-templates/') || url.pathname === '/logo.png'))
     || url.origin === 'https://fonts.googleapis.com'
     || url.origin === 'https://fonts.gstatic.com';
 
@@ -30,7 +30,9 @@ self.addEventListener('fetch', (event) => {
     if (request.method !== 'GET') return;
 
     if (request.mode === 'navigate') {
-        event.respondWith(fetch(request).catch(() => caches.match('/offline.html')));
+        event.respondWith(
+            fetch(request).catch(() => caches.match('/offline.html').then((r) => r || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })))
+        );
         return;
     }
 
@@ -43,7 +45,7 @@ self.addEventListener('fetch', (event) => {
                     caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
                 }
                 return response;
-            }))
+            })).catch(() => new Response('Aset tidak tersedia secara offline.', { status: 504, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))
         );
     }
 });

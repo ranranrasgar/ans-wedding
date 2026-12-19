@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-body-md text-body-md antialiased relative min-h-screen flex items-center justify-center bg-black">
+<body class="font-body-md text-body-md antialiased relative min-h-screen flex items-center justify-center bg-black px-4">
 
     <!-- Background Image with Overlay -->
     <div class="absolute inset-0 z-0">
@@ -41,13 +41,13 @@
             </div>
 
             <!-- Password -->
-            <div class="flex flex-col gap-1.5">
+            <div class="flex flex-col gap-1.5" x-data="{ show: false }">
                 <label for="password" class="font-label-sm text-label-sm text-on-surface">Password</label>
                 <div class="relative">
                     <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">lock</span>
-                    <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-body-sm transition-colors shadow-sm">
-                    <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant flex items-center justify-center">
-                        <span class="material-symbols-outlined text-[18px]">visibility_off</span>
+                    <input id="password" :type="show ? 'text' : 'password'" name="password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-md border border-border-subtle bg-surface-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-body-sm transition-colors shadow-sm">
+                    <button type="button" @click="show = !show" :aria-label="show ? 'Sembunyikan password' : 'Lihat password'" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]" x-text="show ? 'visibility' : 'visibility_off'">visibility_off</span>
                     </button>
                 </div>
                 <x-input-error :messages="$errors->get('password')" class="mt-1 text-xs text-error" />

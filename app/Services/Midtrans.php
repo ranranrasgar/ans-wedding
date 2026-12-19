@@ -106,11 +106,21 @@ class Midtrans
 
     public function isValidSignature(array $data): bool
     {
+        if (! $this->isConfigured()) {
+            return false;
+        }
+
+        foreach (['order_id', 'status_code', 'gross_amount', 'signature_key'] as $field) {
+            if (! isset($data[$field]) || ! is_scalar($data[$field])) {
+                return false;
+            }
+        }
+
         $expected = hash('sha512',
-            ($data['order_id'] ?? '') . ($data['status_code'] ?? '') . ($data['gross_amount'] ?? '') . config('services.midtrans.server_key')
+            $data['order_id'] . $data['status_code'] . $data['gross_amount'] . config('services.midtrans.server_key')
         );
 
-        return hash_equals($expected, (string) ($data['signature_key'] ?? ''));
+        return hash_equals($expected, (string) $data['signature_key']);
     }
 
     /**

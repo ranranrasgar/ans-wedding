@@ -4,6 +4,8 @@
     $kalaDemo = ! empty($kalaDemo);
     $sectionsOn = collect($invitation->orderedSections())->where('enabled', true)->pluck('key')->all();
     $on = fn (string $key) => in_array($key, $sectionsOn, true);
+    $sectionOrder = collect($invitation->orderedSections())->pluck('key')->values()->flip()->map(fn ($i) => $i + 1)->all();
+    $secOrd = fn (string $key) => $sectionOrder[$key] ?? 99;
 
     $akadTime = $invitation->akad_time ?: ($invitation->resepsi_time ?: '');
     $resepsiTime = $invitation->resepsi_time ?: $akadTime;

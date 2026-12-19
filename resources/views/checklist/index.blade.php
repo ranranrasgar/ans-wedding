@@ -98,11 +98,11 @@
                     @else
                     <p class="font-body-sm text-body-sm text-on-surface-variant mb-4">Tanggal pernikahan belum diatur. Isi agar tenggat tiap tugas terhitung otomatis.</p>
                     @endif
-                    <form method="POST" action="{{ url('/checklist/tanggal') }}" class="flex gap-2">
+                    <form method="POST" action="{{ url('/checklist/tanggal') }}" class="flex flex-wrap gap-2">
                         @csrf @method('PATCH')
                         <input type="date" name="wedding_date" required min="{{ now()->addDay()->toDateString() }}" value="{{ $profile->wedding_date?->toDateString() }}" aria-label="Tanggal pernikahan"
-                               class="flex-1 bg-surface-white border border-border-subtle rounded-lg px-3 py-2 font-body-sm text-body-sm focus:outline-none focus:border-secondary">
-                        <button type="submit" class="border border-border-subtle rounded-lg px-4 font-label-md text-label-md hover:border-secondary">Simpan</button>
+                               class="min-w-0 flex-1 bg-surface-white border border-border-subtle rounded-lg px-3 py-2 font-body-sm text-body-sm focus:outline-none focus:border-secondary">
+                        <button type="submit" class="border border-border-subtle rounded-lg px-4 py-2 shrink-0 font-label-md text-label-md hover:border-secondary">Simpan</button>
                     </form>
                     @error('wedding_date')<p class="text-error font-body-sm text-body-sm mt-2">{{ $message }}</p>@enderror
                 </div>

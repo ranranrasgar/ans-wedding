@@ -46,9 +46,9 @@ class Setting extends Model
         return app('site.settings');
     }
 
-    public static function value(string $key): ?string
+    public static function value(string $key, ?string $default = null): ?string
     {
-        return static::allValues()[$key] ?? null;
+        return static::allValues()[$key] ?? $default;
     }
 
     public static function put(array $values): void

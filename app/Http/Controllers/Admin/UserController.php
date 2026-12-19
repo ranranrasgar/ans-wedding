@@ -51,8 +51,15 @@ class UserController extends Controller
             return back()->with('error', 'Anda tidak bisa mencabut akses admin atau menonaktifkan akun Anda sendiri.');
         }
 
+        $previousRoles = $user->roles()->pluck('name')->sort()->values()->all();
+        $nextRoles = collect($roles)->sort()->values()->all();
+
         $user->roles()->sync(Role::whereIn('name', $roles)->pluck('id'));
         $user->update(['status' => $data['status']]);
+
+        if ($user->isSuspendedOrBlocked() || $previousRoles !== $nextRoles) {
+            $user->revokeSessions();
+        }
 
         return back()->with('status', ($user->full_name ?: $user->email) . ' diperbarui.');
     }

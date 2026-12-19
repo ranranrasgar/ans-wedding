@@ -30,7 +30,7 @@ class ProfileController extends Controller
     {
         $vendor = $request->user()->vendor;
 
-        $data = $request->validate([
+        $data = $request->validateWithBag('vendorProfile', [
             'name' => ['required', 'string', 'max:150'],
             'city' => ['required', 'string', 'max:100'],
             'province' => ['nullable', 'string', 'max:100'],
@@ -83,7 +83,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $data = $request->validate([
+        $data = $request->validateWithBag('accountProfile', [
             'full_name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 \-]{7,}$/', Rule::unique(User::class)->ignore($user->id)],

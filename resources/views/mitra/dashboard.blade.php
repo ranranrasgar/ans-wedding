@@ -34,7 +34,10 @@
         <a href="{{ url('/mitra/booking/' . $booking->booking_number) }}" class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 border border-border-subtle rounded-xl hover:border-secondary transition-colors mb-3 last:mb-0">
             <div>
                 <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $booking->booking_number }} · {{ $booking->wedding_date->translatedFormat('d M Y') }}</p>
-                <p class="font-label-md text-label-md text-on-surface">{{ $booking->weddingProfile->bride_name }} & {{ $booking->weddingProfile->groom_name }}</p>
+                @php
+                    $pair = collect([$booking->weddingProfile?->bride_name, $booking->weddingProfile?->groom_name])->filter()->join(' & ');
+                @endphp
+                <p class="font-label-md text-label-md text-on-surface">{{ $pair ?: ($booking->user?->full_name ?? 'Pasangan') }}</p>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $booking->guest_count }} tamu · Total {{ $rp($booking->total_amount) }} · Dibayar {{ $rp($booking->paid_amount) }}</p>
             </div>
             <div class="flex gap-2 shrink-0">

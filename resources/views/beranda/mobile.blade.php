@@ -15,7 +15,7 @@
         ['url' => url('/inspirasi'), 'icon' => 'auto_stories', 'label' => 'Inspirasi'],
         $isCustomer
             ? ['url' => route('invitation.checkin'), 'icon' => 'qr_code_scanner', 'label' => 'Scan Tamu']
-            : ['url' => url('/kategori/' . ($categories->first()->slug ?? '')), 'icon' => 'category', 'label' => 'Kategori'],
+            : ['url' => $categories->isNotEmpty() ? url('/kategori/' . $categories->first()->slug) : url('/paket'), 'icon' => 'category', 'label' => 'Kategori'],
         $user
             ? ['url' => $user->hasRole('admin') ? url('/admin/dashboard') : ($user->vendor ? url('/mitra') : url('/dashboard')), 'icon' => 'event_note', 'label' => 'Booking Saya']
             : ['url' => route('login'), 'icon' => 'login', 'label' => 'Masuk'],
@@ -118,7 +118,7 @@
                 <div class="img">@include('partials.photo', ['src' => $package->cover_url, 'alt' => $package->name, 'class' => ''])</div>
                 <div class="b">
                     <p class="n">{{ $package->name }}</p>
-                    <p class="s">{{ $package->vendor->name ?? ($package->category->name ?? '') }}</p>
+                    <p class="s">{{ $package->vendor?->name ?? ($package->category?->name ?? '') }}</p>
                     @if($package->base_price)<p class="p">Rp {{ number_format($package->base_price, 0, ',', '.') }}</p>@endif
                 </div>
             </a>

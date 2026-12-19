@@ -5,6 +5,10 @@
     .inv-device-toggle button.is-active { background: #470519; color: #fff; }
     .inv-device { --s: .7; --w: 393px; --h: 852px; --bezel: 11px; --radius: 50px; --status: 46px; position: relative; padding: var(--bezel); border-radius: var(--radius); background: linear-gradient(145deg, #2c2c30, #0d0d0f); box-shadow: 0 0 0 2px #4a4a50, 0 30px 60px -25px rgba(0,0,0,.55); }
     .inv-device.is-android { --w: 412px; --h: 915px; --s: .655; --bezel: 9px; --radius: 30px; --status: 36px; background: linear-gradient(145deg, #3a3d42, #16171a); box-shadow: 0 0 0 2px #5a5d63, 0 30px 60px -25px rgba(0,0,0,.55); }
+    @media (max-width: 420px) {
+      .inv-device { --s: .56; --bezel: 9px; }
+      .inv-device.is-android { --s: .53; --bezel: 8px; }
+    }
     .inv-device-screen { position: relative; width: calc(var(--w) * var(--s)); border-radius: calc(var(--radius) - var(--bezel)); overflow: hidden; background: #000; }
     .inv-device-status { height: calc(var(--status) * var(--s)); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; color: #fff; font-size: 11px; font-weight: 600; position: relative; }
     .inv-device-icons { display: inline-flex; gap: 4px; align-items: center; }

@@ -23,9 +23,15 @@ class CheckoutController extends Controller
 {
     public function show(Request $request)
     {
-        $carts = $this->carts($request->query('package'));
+        $rawPackage = $request->query('package');
+        if ($rawPackage !== null && ! is_string($rawPackage)) {
+            abort(404);
+        }
+
+        $packageSlug = filled($rawPackage) ? $rawPackage : null;
+        $carts = $this->carts($packageSlug);
         if ($carts->isEmpty()) {
-            return $request->query('package') ? abort(404) : redirect('/paket/custom');
+            return $packageSlug ? abort(404) : redirect('/paket/custom');
         }
 
         $profile = WeddingProfile::where('user_id', $request->user()->id)->latest()->first();
@@ -35,7 +41,7 @@ class CheckoutController extends Controller
             'carts' => $carts,
             'profile' => $profile,
             'guests' => $guests,
-            'packageSlug' => $request->query('package'),
+            'packageSlug' => $packageSlug,
         ]);
     }
 

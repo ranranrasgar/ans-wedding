@@ -112,8 +112,9 @@ class Booking extends Model
             ? $this->paymentAllocations
             : $payment->allocations;
 
-        $match = $allocs->firstWhere('payment_id', $payment->id)
-            ?? $allocs->firstWhere('booking_id', $this->id);
+        $match = $allocs->first(
+            fn ($alloc) => $alloc->payment_id === $payment->id && $alloc->booking_id === $this->id
+        );
 
         return (int) ($match?->amount ?? 0);
     }
@@ -146,7 +147,8 @@ class Booking extends Model
 
     public function canBePaid(): bool
     {
-        return in_array($this->status, ['pending_payment', 'confirmed', 'in_preparation']) && $this->remaining_amount > 0;
+        return in_array($this->status, ['pending_payment', 'confirmed', 'in_preparation', 'completed'], true)
+            && $this->remaining_amount > 0;
     }
 
     public function transitionTo(string $status, ?string $userId = null, ?string $note = null): void

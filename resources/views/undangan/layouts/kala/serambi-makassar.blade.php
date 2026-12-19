@@ -44,7 +44,8 @@
       </button>
     </section>
 
-    <header class="px-gutter-lg pt-gutter-xl pb-gutter-lg text-center flex flex-col items-center gap-gutter-md border-b border-champagne">
+    @if($on('hero'))
+<header class="px-gutter-lg pt-gutter-xl pb-gutter-lg text-center flex flex-col items-center gap-gutter-md border-b border-champagne" style="order:{{ $secOrd('hero') }}">
       <div class="w-14 h-14 rounded-full border border-champagne flex items-center justify-center">
         <span data-design-text-token="headline-md" class="font-headline text-headline-md text-champagne">{{ mb_substr($groomDisplay, 0, 1) }}&amp;{{ mb_substr($brideDisplay, 0, 1) }}</span>
       </div>
@@ -52,10 +53,11 @@
       <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-ivory-paper">{{ $groomDisplay }} <em class="italic text-champagne">&amp;</em> {{ $brideDisplay }}</h1>
       <img src="{{ ($showPhotos && $invitation->cover_photo_url && ! $kalaDemo) ? $invitation->cover_photo_url : asset('invitation-templates/kala/serambi-makassar/1.webp') }}" alt="{{ $brideDisplay }} &amp; {{ $groomDisplay }}" class="w-full h-56 object-cover rounded-md border border-champagne">
     </header>
+@endif
 
     <!-- Live Countdown -->
     @if($on('countdown'))
-<section class="px-gutter-lg py-gutter-lg">
+<section class="px-gutter-lg py-gutter-lg" style="order:{{ $secOrd('countdown') }}">
       <div id="inv-countdown" data-target="{{ $countdownTarget }}" class="rounded-xl bg-obsidian-ink border border-champagne p-gutter-md grid grid-cols-4 text-center gap-gutter-xs">
         <div class="flex flex-col">
           <span id="cd-days" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-champagne tabular-nums">00</span>
@@ -79,7 +81,7 @@
 
     <!-- Foto Mempelai Pria & Wanita -->
     @if($on('quote') && filled($invitation->quote_text))
-<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md" style="order:{{ $secOrd('quote') }}">
   <div class="flex flex-col gap-gutter-xs text-center">
     <span class="font-mono text-label-sm text-champagne uppercase">Doa &amp; Harapan</span>
     <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Kutipan</h2>
@@ -89,7 +91,7 @@
 </section>
 @endif
 @if($on('couple'))
-<section id="mempelai-section" class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+<section id="mempelai-section" class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md" style="order:{{ $secOrd('couple') }}">
       <div class="flex flex-col gap-gutter-xs text-center">
         <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">MEMPELAI</span>
         <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">Mempelai Pria &amp; Wanita</h2>
@@ -115,7 +117,7 @@
     </section>
 @endif
 @if($on('story') && filled($invitation->love_story))
-<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md" style="order:{{ $secOrd('story') }}">
   <div class="flex flex-col gap-gutter-xs text-center">
     <span class="font-mono text-label-sm text-champagne uppercase">Perjalanan Kami</span>
     <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Kisah Cinta</h2>
@@ -126,7 +128,7 @@
 
     <!-- Venue & Schedule -->
     @if($on('events'))
-<section class="px-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md">
+<section class="px-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md" style="order:{{ $secOrd('events') }}">
       <article class="rounded-xl bg-obsidian-ink border border-champagne p-gutter-lg flex flex-col gap-gutter-sm">
         <div class="flex items-center justify-between">
           <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">Akad &amp; Resepsi</span>
@@ -135,18 +137,20 @@
         <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">{{ $venueName }}</h2>
         <p data-design-text-token="body-md" class="font-body text-body-md text-ivory-paper">{{ $venueAddress }}</p>
         <div class="pt-gutter-xs">
-          <button type="button" onclick="invCopy(this)" data-copy="{{ $venueAddressFull }}" class="inline-flex items-center gap-gutter-sm rounded-full bg-champagne text-obsidian-ink px-gutter-md py-gutter-sm transition-opacity duration-state-change hover:opacity-90">
+          <div class="flex flex-wrap items-center gap-2">
+<button type="button" onclick="invCopy(this)" data-copy="{{ $venueAddressFull }}" class="inline-flex items-center gap-gutter-sm rounded-full bg-champagne text-obsidian-ink px-gutter-md py-gutter-sm transition-opacity duration-state-change hover:opacity-90">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">location_on</span>
             <span data-design-text-token="label-lg" class="font-body text-label-lg">Salin Alamat</span>
           </button>
-@if($invitation->maps_url)<a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-sm rounded-full bg-champagne text-obsidian-ink px-gutter-md py-gutter-sm transition-opacity duration-state-change hover:opacity-90" style="margin-left:6px"><span class="material-symbols-outlined" aria-hidden="true">map</span><span class="font-body text-label-lg">Google Maps</span></a>@endif
+@if($invitation->maps_url)<a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-sm rounded-full bg-champagne text-obsidian-ink px-gutter-md py-gutter-sm transition-opacity duration-state-change hover:opacity-90"><span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span><span class="font-body text-label-lg">Google Maps</span></a>@endif
+</div>
         </div>
       </article>
     </section>
 @endif
 @if($hasSecondEvent)
 @if($on('events'))
-<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md" style="order:{{ $secOrd('events') }}">
   <div class="flex flex-col gap-gutter-xs text-center">
     <span class="font-mono text-label-sm text-champagne uppercase">{{ $date?->translatedFormat('l, d F Y') }}</span>
     <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Detail Lokasi Acara</h2>
@@ -166,7 +170,7 @@
     
     <!-- Galeri Foto -->
     @if($on('gallery') && count($gallerySlots))
-<section id="galeri-section" class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+<section id="galeri-section" class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md" style="order:{{ $secOrd('gallery') }}">
       <div class="flex items-baseline justify-between">
         <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">Galeri Momen</h2>
         <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">{{ str_pad((string) $galleryTotal, 2, '0', STR_PAD_LEFT) }} FOTO</span>
@@ -178,13 +182,16 @@
         @isset($gallerySlots[3])<img src="{{ $gallerySlots[3] }}" alt="Galeri {{ $brideDisplay }} &amp; {{ $groomDisplay }}" loading="lazy" class="col-span-2 w-full h-40 object-cover rounded-lg border border-champagne">@endisset
       </div>
     </section>
-<div style="text-align:center;padding:0 0 8px"><a href="{{ $galleryUrl }}" class="font-mono text-label-sm text-champagne uppercase" style="text-decoration:underline">Lihat Semua Foto &rarr;</a></div>
+<div style="text-align:center;padding:0 0 8px;order:{{ $secOrd('gallery') }}"><a href="{{ $galleryUrl }}" class="font-mono text-label-sm text-champagne uppercase" style="text-decoration:underline">Lihat Semua Foto &rarr;</a></div>
 @endif
 
 @if($on('rsvp'))
-<section class="px-gutter-lg pb-gutter-xl flex flex-col gap-gutter-md">
+<section class="px-gutter-lg pb-gutter-xl flex flex-col gap-gutter-md" style="order:{{ $secOrd('rsvp') }}">
       <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-ivory-paper">Konfirmasi Kehadiran</h2>
-      @include('undangan.partials.rsvp-form', ['formClass' => 'rounded-xl bg-obsidian-ink border border-champagne p-gutter-lg flex flex-col gap-gutter-md kala-form', 'fieldClass' => 'w-full rounded-md border border-champagne bg-obsidian-ink px-gutter-md py-gutter-sm font-body text-body-md text-ivory-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary', 'buttonClass' => 'w-full rounded-full bg-champagne text-obsidian-ink py-gutter-md transition-opacity duration-state-change hover:opacity-90', 'buttonLabel' => 'Kirim Konfirmasi'])
+      @if(session('rsvp_status'))
+<div class="rounded-lg border px-gutter-md py-gutter-sm font-body text-body-sm" style="background:#14532D;border-color:#166534;color:#FFFFFF;margin-bottom:12px">{{ session('rsvp_status') }}</div>
+@endif
+@include('undangan.partials.rsvp-form', ['formClass' => 'rounded-xl bg-obsidian-ink border border-champagne p-gutter-lg flex flex-col gap-gutter-md kala-form', 'fieldClass' => 'w-full rounded-md border border-champagne bg-obsidian-ink px-gutter-md py-gutter-sm font-body text-body-md text-ivory-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary', 'buttonClass' => 'w-full rounded-full bg-champagne text-obsidian-ink py-gutter-md transition-opacity duration-state-change hover:opacity-90', 'buttonLabel' => 'Kirim Konfirmasi'])
 @if($rsvps->isNotEmpty())
 <div class="flex flex-col gap-gutter-sm" style="max-height:360px;overflow-y:auto;margin-top:12px">
     @foreach($rsvps as $rsvp)
@@ -200,7 +207,7 @@
 @endif
 
     @if($on('gift') && (filled($invitation->gift_account_number) || filled($invitation->gift_address)))
-<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md">
+<section class="px-gutter-lg py-gutter-xl border-b border-champagne flex flex-col gap-gutter-md" style="order:{{ $secOrd('gift') }}">
   <div class="flex flex-col gap-gutter-xs text-center">
     <span class="font-mono text-label-sm text-champagne uppercase">Tanda Kasih</span>
     <h2 class="font-headline text-headline-lg-mobile text-ivory-paper">Amplop Digital</h2>
@@ -211,17 +218,17 @@
     <span class="font-mono text-label-sm text-champagne uppercase">{{ $invitation->gift_bank_name }}</span>
     <p class="font-mono text-mono-metric" style="margin-top:6px">{{ $invitation->gift_account_number }}</p>
     @if($invitation->gift_account_holder)<p class="font-body text-body-sm text-ivory-paper">a.n. {{ $invitation->gift_account_holder }}</p>@endif
-    <button type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-champagne text-obsidian-ink px-gutter-md py-gutter-sm transition-opacity duration-state-change hover:opacity-90" style="margin-top:12px" data-copy="{{ $invitation->gift_account_number }}" onclick="invCopy(this)">Salin Nomor</button>
+    <button type="button" class="inline-flex items-center gap-gutter-sm rounded-full bg-champagne text-obsidian-ink px-gutter-md py-gutter-sm transition-opacity duration-state-change hover:opacity-90 self-center" style="margin-top:12px" data-copy="{{ $invitation->gift_account_number }}" onclick="invCopy(this)">Salin Nomor</button>
   </article>
   @endif
   @if($invitation->gift_address)<p class="font-body text-body-sm text-ivory-paper" style="text-align:center">Alamat kirim kado: {{ $invitation->gift_address }}</p>@endif
 </section>
 @endif
-<footer class="px-gutter-lg py-gutter-md text-center border-t border-champagne">
+<footer class="px-gutter-lg py-gutter-md text-center border-t border-champagne" style="order:999">
       <span data-design-text-token="label-sm" class="font-mono text-label-sm text-champagne uppercase">{{ $groomDisplay }} &amp; {{ $brideDisplay }} • {{ mb_strtoupper($cityLabel) }}</span>
     </footer>
   
 @endif
-<p class="font-mono text-label-sm text-champagne uppercase" style="text-align:center;padding:18px 0 90px;opacity:.7">Undangan Digital oleh <a href="{{ url('/') }}" style="text-decoration:underline">{{ \App\Models\Setting::value('site_name', 'Ans Wedding') }}</a></p>
+<p class="font-mono text-label-sm text-champagne uppercase" style="order:999;text-align:center;padding:18px 0 90px;opacity:.7">Undangan Digital oleh <a href="{{ url('/') }}" style="text-decoration:underline">{{ \App\Models\Setting::value('site_name', 'Ans Wedding') }}</a></p>
 </main>
 </div>

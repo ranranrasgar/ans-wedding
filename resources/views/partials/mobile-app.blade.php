@@ -1,10 +1,12 @@
 {{-- Tampilan ponsel/PWA ala aplikasi native: app bar atas, tab bar bawah, lembar menu "Akun".
      Hanya aktif di layar < 768px; tampilan desktop tidak berubah. --}}
 @php
+    $mUndanganActive = request()->is('undangan', 'undangan/*');
+    $mAkunActive = ! $mUndanganActive && request()->is('dashboard', 'dashboard/*', 'profile', 'undangan-saya', 'undangan-saya/*', 'booking', 'booking/*', 'mitra', 'mitra/*', 'admin', 'admin/*');
     $tabs = [
         ['url' => url('/'), 'icon' => 'home', 'label' => 'Beranda', 'active' => request()->is('/')],
         ['url' => url('/paket'), 'icon' => 'inventory_2', 'label' => 'Paket', 'active' => request()->is('paket', 'paket/*', 'kategori/*')],
-        ['url' => route('invitation.showcase'), 'icon' => 'mail', 'label' => 'Undangan', 'active' => $undanganActive],
+        ['url' => route('invitation.showcase'), 'icon' => 'mail', 'label' => 'Undangan', 'active' => $mUndanganActive],
         ['url' => url('/vendor'), 'icon' => 'storefront', 'label' => 'Vendor', 'active' => request()->is('vendor', 'vendor/*')],
     ];
     $isHome = request()->is('/');
@@ -118,7 +120,7 @@
             <span class="material-symbols-outlined">{{ $tab['icon'] }}</span>{{ $tab['label'] }}
         </a>
         @endforeach
-        <button type="button" class="ma-tab {{ request()->is('dashboard', 'dashboard/*', 'profile', 'undangan-saya', 'undangan-saya/*') ? 'is-active' : '' }}" @click="sheet = true">
+        <button type="button" class="ma-tab {{ $mAkunActive ? 'is-active' : '' }}" @click="sheet = true">
             <span class="material-symbols-outlined">person</span>Akun
         </button>
     </nav>

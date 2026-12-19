@@ -87,7 +87,7 @@
             @foreach(collect($templates)->filter(fn ($t) => ($t['tier'] ?? null) !== 'pro') as $key => $tpl)
             <div class="ud-card" :class="tpl === @js($key) && 'is-active'" @click="show(@js($key))">
                 @if(! empty($tpl['thumbnail']))
-                <div class="ud-card-thumb"><img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy"><span>PRO</span></div>
+                <div class="ud-card-thumb"><img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy"></div>
                 @else
                 <div class="ud-card-swatch" style="background: linear-gradient(135deg, {{ $tpl['surface_color'] }} 0%, {{ $tpl['surface_color'] }} 45%, {{ $tpl['primary_color'] }} 100%)">
                     <span style="background: {{ $tpl['primary_color'] }}"></span>
@@ -119,7 +119,7 @@
             @foreach($proTemplates as $key => $tpl)
             <div class="ud-card" :class="tpl === @js($key) && 'is-active'" @click="show(@js($key))">
                 @if(! empty($tpl['thumbnail']))
-                <div class="ud-card-thumb"><img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy"><span>PRO</span></div>
+                <div class="ud-card-thumb"><img src="{{ asset($tpl['thumbnail']) }}" alt="" loading="lazy"></div>
                 @else
                 <div class="ud-card-swatch" style="background: linear-gradient(135deg, {{ $tpl['surface_color'] }} 0%, {{ $tpl['surface_color'] }} 45%, {{ $tpl['primary_color'] }} 100%)">
                     <span style="background: {{ $tpl['primary_color'] }}"></span>

@@ -14,6 +14,7 @@ class HomeController extends Controller
     {
         $featuredPackages = Package::with(['vendor', 'category'])
             ->where('status', 'active')
+            ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
             ->whereNotNull('cover_url')
             ->where('cover_url', '!=', '')
             ->where('featured', true)
@@ -24,6 +25,7 @@ class HomeController extends Controller
         if ($featuredPackages->isEmpty()) {
             $featuredPackages = Package::with(['vendor', 'category'])
                 ->where('status', 'active')
+                ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
                 ->whereNotNull('cover_url')
                 ->where('cover_url', '!=', '')
                 ->limit(3)
@@ -49,6 +51,7 @@ class HomeController extends Controller
         $featuredPortfolios = Portfolio::with('vendor')
             ->where('status', 'active')
             ->where('is_featured', true)
+            ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
             ->latest('wedding_date')
             ->limit(3)
             ->get();

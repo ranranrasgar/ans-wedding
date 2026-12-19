@@ -127,7 +127,8 @@
         </div>
 
         <!-- Countdown Strip inside Ticket -->
-        <div id="inv-countdown" data-target="{{ $countdownTarget }}" class="grid grid-cols-4 gap-gutter-xs text-center bg-sand-linen rounded-sm p-gutter-sm">
+        @if($on('countdown'))
+<div id="inv-countdown" data-target="{{ $countdownTarget }}" class="grid grid-cols-4 gap-gutter-xs text-center bg-sand-linen rounded-sm p-gutter-sm">
           <div class="flex flex-col">
             <span id="cd-days" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-espresso tabular-nums">00</span>
             <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant">HARI</span>
@@ -145,13 +146,43 @@
             <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant">DTK</span>
           </div>
         </div>
+@endif
 
-        <button type="button" onclick="invCopy(this)" data-copy="{{ $venueAddressFull }}" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-sm border border-espresso bg-sand-linen text-espresso py-gutter-sm transition-colors duration-state-change hover:bg-champagne">
+        <div class="flex flex-wrap items-center gap-2">
+<button type="button" onclick="invCopy(this)" data-copy="{{ $venueAddressFull }}" class="inline-flex items-center justify-center gap-gutter-sm rounded-sm border border-espresso bg-sand-linen text-espresso py-gutter-sm transition-colors duration-state-change hover:bg-champagne px-gutter-md">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
           <span data-design-text-token="label-lg" class="font-body text-label-lg">Salin Alamat</span>
         </button>
-@if($invitation->maps_url)<a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-sm border border-espresso bg-sand-linen text-espresso py-gutter-sm transition-colors duration-state-change hover:bg-champagne" style="margin-left:6px"><span class="material-symbols-outlined" aria-hidden="true">map</span><span class="font-body text-label-lg">Google Maps</span></a>@endif
+@if($invitation->maps_url)<a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-gutter-sm rounded-sm border border-espresso bg-sand-linen text-espresso py-gutter-sm transition-colors duration-state-change hover:bg-champagne px-gutter-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span><span class="font-body text-label-lg">Google Maps</span></a>@endif
+</div>
       </div>
+
+      <!-- Perforated Tear-Off RSVP Stub -->
+      @if($on('rsvp'))
+<div class="border-t-2 border-dashed border-espresso bg-ivory-paper p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-terracotta uppercase">POTONGAN RSVP</span>
+          <span class="material-symbols-outlined text-espresso text-title-md" aria-hidden="true">confirmation_number</span>
+        </div>
+
+        @if(session('rsvp_status'))
+<div class="rounded-lg border px-gutter-md py-gutter-sm font-body text-body-sm" style="background:#14532D;border-color:#166534;color:#FFFFFF;margin-bottom:12px">{{ session('rsvp_status') }}</div>
+@endif
+@include('undangan.partials.rsvp-form', ['formClass' => 'flex flex-col gap-gutter-sm kala-form', 'fieldClass' => 'w-full rounded-sm border border-espresso bg-alabaster px-gutter-md py-gutter-sm font-body text-body-md text-espresso focus:border-ochre focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary', 'buttonClass' => 'w-full rounded-sm bg-espresso text-sand-linen py-gutter-md transition-opacity duration-state-change hover:opacity-90', 'buttonLabel' => 'Validasi Tiket Kehadiran'])
+@if($rsvps->isNotEmpty())
+<div class="flex flex-col gap-gutter-sm" style="max-height:360px;overflow-y:auto;margin-top:12px">
+    @foreach($rsvps as $rsvp)
+    <div class="rounded-xl bg-alabaster border border-light-outline-variant overflow-hidden flex flex-col" style="padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;gap:8px"><span class="font-body text-title-md">{{ $rsvp->guest_name }}</span><span class="font-mono text-label-sm text-terracotta uppercase" style="opacity:.75">{{ $rsvp->attendanceLabel() }}</span></div>
+        @if($rsvp->message)<p class="font-body text-body-sm text-espresso" style="margin-top:4px">{{ $rsvp->message }}</p>@endif
+    </div>
+    @endforeach
+</div>
+@endif
+
+      </div>
+@endif
+    </article>
 @if($hasSecondEvent)
 @if($on('events'))
 <section class="px-gutter-lg py-gutter-xl border-b border-light-outline-variant flex flex-col gap-gutter-md">
@@ -169,28 +200,6 @@
 </section>
 @endif
 @endif
-
-      <!-- Perforated Tear-Off RSVP Stub -->
-      <div class="border-t-2 border-dashed border-espresso bg-ivory-paper p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between">
-          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-terracotta uppercase">POTONGAN RSVP</span>
-          <span class="material-symbols-outlined text-espresso text-title-md" aria-hidden="true">confirmation_number</span>
-        </div>
-
-        @include('undangan.partials.rsvp-form', ['formClass' => 'flex flex-col gap-gutter-sm kala-form', 'fieldClass' => 'w-full rounded-sm border border-espresso bg-alabaster px-gutter-md py-gutter-sm font-body text-body-md text-espresso focus:border-ochre focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary', 'buttonClass' => 'w-full rounded-sm bg-espresso text-sand-linen py-gutter-md transition-opacity duration-state-change hover:opacity-90', 'buttonLabel' => 'Validasi Tiket Kehadiran'])
-@if($rsvps->isNotEmpty())
-<div class="flex flex-col gap-gutter-sm" style="max-height:360px;overflow-y:auto;margin-top:12px">
-    @foreach($rsvps as $rsvp)
-    <div class="rounded-xl bg-alabaster border border-light-outline-variant overflow-hidden flex flex-col" style="padding:12px 14px">
-        <div style="display:flex;justify-content:space-between;gap:8px"><span class="font-body text-title-md">{{ $rsvp->guest_name }}</span><span class="font-mono text-label-sm text-terracotta uppercase" style="opacity:.75">{{ $rsvp->attendanceLabel() }}</span></div>
-        @if($rsvp->message)<p class="font-body text-body-sm text-espresso" style="margin-top:4px">{{ $rsvp->message }}</p>@endif
-    </div>
-    @endforeach
-</div>
-@endif
-
-      </div>
-    </article>
 
     <!-- Galeri Foto -->
     @if($on('gallery') && count($gallerySlots))
@@ -221,13 +230,13 @@
     <span class="font-mono text-label-sm text-terracotta uppercase">{{ $invitation->gift_bank_name }}</span>
     <p class="font-mono text-mono-metric" style="margin-top:6px">{{ $invitation->gift_account_number }}</p>
     @if($invitation->gift_account_holder)<p class="font-body text-body-sm text-espresso">a.n. {{ $invitation->gift_account_holder }}</p>@endif
-    <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-sm border border-espresso bg-sand-linen text-espresso py-gutter-sm transition-colors duration-state-change hover:bg-champagne" style="margin-top:12px" data-copy="{{ $invitation->gift_account_number }}" onclick="invCopy(this)">Salin Nomor</button>
+    <button type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-sm border border-espresso bg-sand-linen text-espresso py-gutter-sm transition-colors duration-state-change hover:bg-champagne px-gutter-md self-center" style="margin-top:12px" data-copy="{{ $invitation->gift_account_number }}" onclick="invCopy(this)">Salin Nomor</button>
   </article>
   @endif
   @if($invitation->gift_address)<p class="font-body text-body-sm text-espresso" style="text-align:center">Alamat kirim kado: {{ $invitation->gift_address }}</p>@endif
 </section>
 @endif
 @endif
-<p class="font-mono text-label-sm text-terracotta uppercase" style="text-align:center;padding:18px 0 90px;opacity:.7">Undangan Digital oleh <a href="{{ url('/') }}" style="text-decoration:underline">{{ \App\Models\Setting::value('site_name', 'Ans Wedding') }}</a></p>
+<p class="font-mono text-label-sm text-terracotta uppercase" style="order:999;text-align:center;padding:18px 0 90px;opacity:.7">Undangan Digital oleh <a href="{{ url('/') }}" style="text-decoration:underline">{{ \App\Models\Setting::value('site_name', 'Ans Wedding') }}</a></p>
 </main>
 </div>

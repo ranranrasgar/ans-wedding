@@ -70,7 +70,7 @@
                     <h3 class="font-headline-md text-headline-md text-on-surface mb-1 line-clamp-2">{{ $package->name }}</h3>
                     <div class="flex items-center gap-1 text-on-surface-variant mb-2">
                         <span class="material-symbols-outlined text-[16px]">storefront</span>
-                        <span class="font-body-sm text-body-sm">{{ $package->vendor->name ?? 'Unknown Vendor' }}</span>
+                        <span class="font-body-sm text-body-sm">{{ $package->vendor?->name ?? 'Vendor Ans Wedding' }}</span>
                     </div>
                     @if($package->total_reviews > 0)
                     <div class="mb-3">

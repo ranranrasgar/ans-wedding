@@ -9,7 +9,10 @@
     <div class="mt-2 mb-xl flex flex-col md:flex-row md:items-end justify-between gap-md">
         <div>
             <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $booking->booking_number }}</p>
-            <h2 class="font-headline-lg text-headline-lg text-on-surface">{{ $booking->weddingProfile->bride_name }} & {{ $booking->weddingProfile->groom_name }}</h2>
+            @php
+                $pair = collect([$booking->weddingProfile?->bride_name, $booking->weddingProfile?->groom_name])->filter()->join(' & ');
+            @endphp
+            <h2 class="font-headline-lg text-headline-lg text-on-surface">{{ $pair ?: ($booking->user?->full_name ?? 'Pasangan') }}</h2>
             <p class="font-body-md text-body-md text-on-surface-variant">
                 {{ $booking->wedding_date->translatedFormat('l, d F Y') }} · {{ $booking->guest_count }} tamu
                 @if($booking->venue_name) · {{ $booking->venue_name }}@endif
@@ -53,9 +56,9 @@
         <aside class="lg:col-span-4 space-y-lg">
             <div class="bg-surface-white rounded-[16px] border border-border-subtle p-lg">
                 <h3 class="font-headline-md text-headline-md text-primary mb-md">Kontak Customer</h3>
-                <p class="font-body-sm text-body-sm">{{ $booking->user->full_name }}</p>
-                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $booking->user->email }}</p>
-                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $booking->user->phone }}</p>
+                <p class="font-body-sm text-body-sm">{{ $booking->user?->full_name ?? '-' }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $booking->user?->email ?? '-' }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $booking->user?->phone ?? '-' }}</p>
             </div>
 
             <div class="bg-surface-white rounded-[16px] border border-border-subtle p-lg">

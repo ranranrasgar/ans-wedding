@@ -88,11 +88,15 @@ class PublicInvitationController extends Controller
         $album = Album::with('media')->where('user_id', $invitation->user_id)->first();
         $rsvps = $invitation->rsvps()->latest()->limit(50)->get();
 
-        $guestName = trim((string) ($request->query('to') ?: $request->session()->get('invitation_guest.' . $invitation->id, '')));
+        $rawTo = $request->query('to');
+        $explicitGuest = is_string($rawTo) ? trim($rawTo) : '';
+        $guestName = $explicitGuest !== ''
+            ? $explicitGuest
+            : trim((string) $request->session()->get('invitation_guest.' . $invitation->id, ''));
         $galleryOnly = $forceGallery || $invitation->primary_feature === 'gallery';
         // QR kehadiran hanya untuk tamu bernama (bukan pemilik yang sedang melihat)
         // Pemilik hanya mendapat QR bila membuka link bernama (?to=) untuk mencoba tampilan tamunya.
-        $guestPass = (! $galleryOnly && $guestName !== '' && mb_strlen($guestName) <= 150 && (! $isOwner || $request->filled('to')))
+        $guestPass = (! $galleryOnly && $guestName !== '' && mb_strlen($guestName) <= 150 && (! $isOwner || $explicitGuest !== ''))
             ? InvitationGuest::forName($invitation, $guestName)
             : null;
 

@@ -43,6 +43,9 @@
     .ar-form .ar-btn { justify-content: center; margin-top: 6px; }
     .ar-wish { background: var(--inv-surface); border-radius: 18px; padding: 14px 16px; text-align: left; }
     .ar-dock { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--inv-card); box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--inv-primary) 70%, transparent); }
+    @media (max-width: 440px) {
+        .ar-dock { left: 16px; transform: none; }
+    }
     .ar-dock a { padding: 9px 18px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--inv-primary); }
     .ar-dock a.is-active { background: var(--inv-primary); color: #fff; }
 </style>

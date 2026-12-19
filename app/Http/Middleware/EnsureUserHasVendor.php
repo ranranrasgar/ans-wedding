@@ -11,7 +11,13 @@ class EnsureUserHasVendor
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->vendor) {
+        $user = $request->user();
+
+        if (! $user || $user->isSuspendedOrBlocked()) {
+            abort(403);
+        }
+
+        if (! $user->vendor) {
             return redirect('/mitra/daftar');
         }
 

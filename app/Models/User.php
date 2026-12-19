@@ -16,6 +16,8 @@ use Illuminate\Notifications\Notifiable;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 #[Fillable(['email', 'google_id', 'phone', 'password', 'full_name', 'avatar_url', 'gender', 'date_of_birth', 'status', 'email_verified_at', 'phone_verified_at', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
@@ -99,5 +101,15 @@ class User extends Authenticatable
     public function isSuspendedOrBlocked(): bool
     {
         return in_array($this->status, ['suspended', 'blocked'], true);
+    }
+
+    /** Cabut remember token dan seluruh sesi login aktif user ini. */
+    public function revokeSessions(): void
+    {
+        $this->forceFill(['remember_token' => null])->saveQuietly();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $this->id)->delete();
+        }
     }
 }

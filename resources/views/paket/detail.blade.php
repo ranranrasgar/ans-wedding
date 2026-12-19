@@ -35,7 +35,7 @@
                 <div class="flex flex-wrap gap-lg text-on-surface-variant font-body-md text-body-md">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined icon-thin">location_on</span>
-                        <span>{{ $package->vendor->city ?? 'Lokasi tidak disebutkan' }}</span>
+                        <span>{{ $package->vendor?->city ?? 'Lokasi tidak disebutkan' }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined icon-thin">group</span>
@@ -65,7 +65,7 @@
                             <span class="material-symbols-outlined text-secondary mt-1">check_circle</span>
                             <div>
                                 <p class="font-label-md text-label-md text-on-surface">Vendor</p>
-                                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $package->vendor->name ?? 'Vendor Utama' }}</p>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $package->vendor?->name ?? 'Vendor Utama' }}</p>
                             </div>
                         </div>
                         @foreach($highlights as $highlight)
@@ -87,8 +87,8 @@
                     <li class="flex items-start gap-4 p-4 bg-surface-white rounded-lg border border-border-subtle">
                         <span class="material-symbols-outlined text-secondary text-[32px]">check_circle</span>
                         <div>
-                            <h4 class="font-label-md text-label-md text-on-surface mb-1">{{ $item->service->name ?? 'Layanan' }} {{ $item->quantity > 1 ? ' (x'.$item->quantity.')' : '' }}</h4>
-                            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $item->service->short_description ?? 'Deskripsi tidak tersedia.' }}</p>
+                            <h4 class="font-label-md text-label-md text-on-surface mb-1">{{ $item->service?->name ?? 'Layanan' }} {{ $item->quantity > 1 ? ' (x'.$item->quantity.')' : '' }}</h4>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $item->service?->short_description ?? 'Deskripsi tidak tersedia.' }}</p>
                         </div>
                     </li>
                     @empty
@@ -134,7 +134,7 @@
                 <div class="border-t border-border-subtle pt-md">
                     <p class="font-label-md text-label-md text-on-surface mb-2">Punya pertanyaan spesifik?</p>
                     <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="text-primary font-label-md text-label-md hover:underline decoration-primary flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[18px]">chat</span> Chat dengan {{ $package->vendor->name }} via WhatsApp
+                        <span class="material-symbols-outlined text-[18px]">chat</span> Chat dengan {{ $package->vendor?->name ?? 'Vendor' }} via WhatsApp
                     </a>
                 </div>
                 @endif

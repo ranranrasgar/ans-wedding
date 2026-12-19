@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -151,12 +150,12 @@ class ClientController extends Controller
 
             if ($profile || $hasProfileInput) {
                 $profilePayload = [
-                    'bride_name' => $data['bride_name'] ?? $profile?->bride_name,
-                    'groom_name' => $data['groom_name'] ?? $profile?->groom_name,
-                    'wedding_date' => $data['wedding_date'] ?? $profile?->wedding_date,
-                    'guest_count' => $data['guest_count'] ?? $profile?->guest_count,
-                    'venue_name' => $data['venue_name'] ?? $profile?->venue_name,
-                    'wedding_location' => $data['wedding_location'] ?? $profile?->wedding_location,
+                    'bride_name' => array_key_exists('bride_name', $data) ? $data['bride_name'] : $profile?->bride_name,
+                    'groom_name' => array_key_exists('groom_name', $data) ? $data['groom_name'] : $profile?->groom_name,
+                    'wedding_date' => array_key_exists('wedding_date', $data) ? $data['wedding_date'] : $profile?->wedding_date,
+                    'guest_count' => array_key_exists('guest_count', $data) ? $data['guest_count'] : $profile?->guest_count,
+                    'venue_name' => array_key_exists('venue_name', $data) ? $data['venue_name'] : $profile?->venue_name,
+                    'wedding_location' => array_key_exists('wedding_location', $data) ? $data['wedding_location'] : $profile?->wedding_location,
                 ];
 
                 if ($profile) {
@@ -168,7 +167,7 @@ class ClientController extends Controller
         });
 
         if (in_array($data['status'], ['suspended', 'blocked'], true)) {
-            $this->revokeSessions($client);
+            $client->revokeSessions();
         }
 
         return redirect()->route('admin.clients.show', $client->id)
@@ -189,7 +188,7 @@ class ClientController extends Controller
         $client->update(['status' => $data['status']]);
 
         if (in_array($data['status'], ['suspended', 'blocked'], true)) {
-            $this->revokeSessions($client);
+            $client->revokeSessions();
         }
 
         $label = self::STATUS[$data['status']] ?? $data['status'];
@@ -207,7 +206,7 @@ class ClientController extends Controller
 
         $name = $client->full_name ?: $client->email;
         $client->update(['status' => 'blocked']);
-        $this->revokeSessions($client);
+        $client->revokeSessions();
         $client->delete();
 
         return redirect()->route('admin.clients')
@@ -225,14 +224,5 @@ class ClientController extends Controller
         $client->invitation->update(['admin_complimentary' => $next]);
 
         return back()->with('status', $next ? 'Akses undangan & subdomain klien diaktifkan oleh Admin.' : 'Akses manual admin dicabut (mengikuti aturan normal).');
-    }
-
-    private function revokeSessions(User $user): void
-    {
-        $user->forceFill(['remember_token' => null])->saveQuietly();
-
-        if (Schema::hasTable('sessions')) {
-            DB::table('sessions')->where('user_id', $user->id)->delete();
-        }
     }
 }

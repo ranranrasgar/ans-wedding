@@ -15,7 +15,7 @@ class EnsureUserHasRole
     {
         $user = $request->user();
 
-        if (! $user || ! $user->hasRole(...$roles)) {
+        if (! $user || $user->isSuspendedOrBlocked() || ! $user->hasRole(...$roles)) {
             abort(403);
         }
 

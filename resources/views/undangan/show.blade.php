@@ -6,8 +6,23 @@
     <title>{{ ($invitation->bride_nickname ?: $invitation->bride_name) . ' & ' . ($invitation->groom_nickname ?: $invitation->groom_name) }} — Undangan Pernikahan</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}"/>
     @if(! empty($embed))
-    {{-- Di dalam frame ponsel, tautan dibuka di tab baru agar frame tetap menampilkan undangan --}}
-    <base target="_blank">
+    {{-- Di dalam frame ponsel, hanya tautan eksternal/luar pratinjau yang dibuka di tab baru --}}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('a[href]').forEach((a) => {
+            const href = a.getAttribute('href') || '';
+            if (href === '' || href.startsWith('#') || a.hasAttribute('target')) return;
+            try {
+                const u = new URL(href, location.href);
+                if (u.origin === location.origin && (u.pathname === location.pathname || u.pathname.startsWith('/undangan/demo/') || u.pathname === '/undangan-saya/preview')) {
+                    return;
+                }
+            } catch {}
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener noreferrer');
+        });
+    });
+    </script>
     @endif
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -46,6 +61,9 @@
         @keyframes musicNudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0), 0 0 0 0 var(--inv-primary); } 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 0 0 10px var(--inv-primary); } }
         #inv-music-btn.needs-tap { animation: musicNudge 1.4s ease-in-out infinite; }
         #inv-music-hint { position: fixed; right: 76px; bottom: 30px; z-index: 30; background: rgba(0,0,0,.78); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 999px; }
+        @media (max-width: 520px) {
+            #inv-music-hint { top: 14px; right: 14px; bottom: auto; }
+        }
         @if(! empty($embed))
         html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }
         @endif
@@ -301,5 +319,20 @@ function openInvitation() {
     playSoundtrack();
 }
 </script>
+@if(session('rsvp_status') || $errors->any())
+<div id="inv-rsvp-toast" role="status"
+     style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:70;max-width:min(92vw,420px);display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:{{ $errors->any() ? '#7F1D1D' : '#14532D' }};color:#fff;font-family:Inter,sans-serif;font-size:13px;line-height:1.4;box-shadow:0 16px 32px -12px rgba(0,0,0,.45)">
+    <span style="flex:1">{{ session('rsvp_status') ?: $errors->first() }}</span>
+    <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup pemberitahuan"
+            style="background:none;border:0;color:#fff;font-size:16px;line-height:1;cursor:pointer;opacity:.85">&times;</button>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('inv-cover')?.remove();
+    const rsvpTarget = document.querySelector('#rsvp, #inv-rsvp, form[action*="/rsvp"]');
+    rsvpTarget?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+</script>
+@endif
 </body>
 </html>

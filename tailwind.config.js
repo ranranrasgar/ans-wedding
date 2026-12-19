@@ -89,8 +89,10 @@ export default {
                 "label-sm": ["Inter", "sans-serif"],
                 "body-sm": ["Inter", "sans-serif"],
                 "display-lg-mobile": ["Playfair Display", "serif"],
+                "display-md": ["Playfair Display", "serif"],
                 "headline-lg": ["Playfair Display", "serif"],
                 "headline-md": ["Playfair Display", "serif"],
+                "headline-sm": ["Playfair Display", "serif"],
                 "display-lg": ["Playfair Display", "serif"],
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
             },
@@ -102,8 +104,10 @@ export default {
                 "label-sm": ["12px", { lineHeight: "14px", fontWeight: "500" }],
                 "body-sm": ["14px", { lineHeight: "20px", fontWeight: "400" }],
                 "display-lg-mobile": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                "display-md": ["40px", { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" }],
                 "headline-lg": ["32px", { lineHeight: "40px", fontWeight: "600" }],
                 "headline-md": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "600" }],
                 "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }]
             }
         },

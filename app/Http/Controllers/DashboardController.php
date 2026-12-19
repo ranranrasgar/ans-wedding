@@ -62,7 +62,7 @@ class DashboardController extends Controller
             'payableBookings' => $payableBookings,
             'collectiveInvoices' => $collectiveInvoices,
             'activeCount' => $active->count(),
-            'remainingTotal' => (int) $active->sum('remaining_amount'),
+            'remainingTotal' => (int) $payableBookings->sum('remaining_amount'),
             'paidTotal' => (int) $bookings->sum('paid_amount'),
             'recommendedVendors' => $recommendedVendors,
             'invitation' => $user->invitation,

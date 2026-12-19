@@ -337,11 +337,13 @@ class InvitationController extends Controller
         $album = Album::with('media')->where('user_id', $user->id)->first();
         $rsvps = $invitation->rsvps()->latest()->get();
 
+        $rawTo = $request->query('to');
+
         return view('undangan.show', [
             'invitation' => $invitation,
             'album' => $album,
             'rsvps' => $rsvps,
-            'guestName' => $request->query('to'),
+            'guestName' => is_string($rawTo) ? trim($rawTo) : null,
             'isPreview' => true,
             'embed' => $request->boolean('embed'),
             'galleryOnly' => $request->boolean('galeri'),

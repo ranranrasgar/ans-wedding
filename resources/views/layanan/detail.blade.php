@@ -170,7 +170,7 @@
 
     <!-- Modal Lightbox Fullscreen -->
     <div x-show="lightbox" x-cloak @click.self="lightbox = false"
-         class="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+         class="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4">
         <button type="button" @click="lightbox = false" aria-label="Tutup pratinjau"
                 class="fixed top-4 right-4 w-10 h-10 rounded-full bg-white/15 text-white hover:bg-white/30 flex items-center justify-center cursor-pointer">
             <span class="material-symbols-outlined">close</span>

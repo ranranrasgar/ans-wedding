@@ -61,6 +61,9 @@
 
     .nx-gift { border: 1px solid var(--nx-line); padding: 32px 24px; text-align: center; margin-top: 32px; background: var(--inv-card); }
     .nx-dock { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--inv-card) 85%, transparent); border: 1px solid var(--nx-line); backdrop-filter: blur(12px); }
+    @media (max-width: 440px) {
+        .nx-dock { left: 16px; transform: none; }
+    }
     .nx-dock a { padding: 9px 16px; border-radius: 999px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--inv-text); }
     .nx-dock a.is-active { background: var(--inv-primary); color: var(--inv-surface); }
     #inv-music-btn { background: var(--inv-card) !important; color: var(--inv-primary) !important; border: 1px solid var(--nx-line); }

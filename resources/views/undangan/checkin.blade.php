@@ -50,8 +50,7 @@
             <div x-show="mode === 'usb'">
                 <p style="font-size:12px;color:#6b5b5d;margin-bottom:8px">Arahkan scanner USB ke QR tamu. Kolom ini harus aktif (berkedip) agar hasil scan masuk. Bisa juga ketik kode lalu Enter.</p>
                 <form @submit.prevent="submit(code); code = ''">
-                    <input x-ref="usb" x-model="code" class="ci-input" placeholder="AW-XXXXXXXX" autocomplete="off" autofocus
-                           @blur="mode === 'usb' && setTimeout(() => $refs.usb && $refs.usb.focus(), 400)">
+                    <input x-ref="usb" x-model="code" class="ci-input" placeholder="AW-XXXXXXXX" autocomplete="off">
                 </form>
             </div>
 
@@ -79,7 +78,7 @@
             @if($guests->isEmpty())
                 <p style="font-size:13px;color:#6b5b5d">Belum ada tamu. Bagikan link undangan dengan nama, contoh: <code style="word-break:break-all">{{ $invitation->pathUrl() }}?to=Budi+Santoso</code></p>
             @else
-            <div style="max-height:520px;overflow-y:auto">
+            <div style="max-height:520px;overflow:auto">
                 <table class="ci-table">
                     <thead><tr><th>Nama</th><th>Kode</th><th>Status</th></tr></thead>
                     <tbody>
@@ -144,6 +143,8 @@ function checkin(opts) {
                 this.beep(this.result.status === 'ok' ? 880 : 220);
             } catch (e) {
                 this.result = { status: 'not_found', message: 'Gagal terhubung ke server.' };
+            } finally {
+                if (this.mode === 'usb') this.$nextTick(() => this.$refs.usb?.focus());
             }
         },
         beep(freq) {

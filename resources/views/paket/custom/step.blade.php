@@ -1,7 +1,7 @@
 @extends('layouts.main')
 
 @section('content')
-<div class="bg-surface-white pb-24 lg:pb-xl pt-6 md:pt-16">
+<div class="bg-surface-white pb-40 md:pb-24 lg:pb-xl pt-6 md:pt-16">
     <div class="max-w-container-max mx-auto px-margin-mobile md:px-gutter">
 
         @include('components.paket-stepper', ['currentStep' => $steps->search(fn ($s) => $s->id === $category->id) + 1])
@@ -122,7 +122,7 @@
     </div>
 
     <!-- Sticky Action Bar (Mobile) -->
-    <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-white/95 backdrop-blur border-t border-border-subtle px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <div class="lg:hidden fixed bottom-[calc(58px+env(safe-area-inset-bottom))] md:bottom-0 inset-x-0 z-40 bg-surface-white/95 backdrop-blur border-t border-border-subtle px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         <div class="max-w-container-max mx-auto flex items-center justify-between gap-4">
             <div>
                 <p class="font-label-sm text-[11px] text-on-surface-variant">Estimasi ({{ $selectedFlat->count() }} layanan · {{ $selection->count() }}/{{ $steps->count() }} kategori)</p>

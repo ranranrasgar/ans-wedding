@@ -45,6 +45,7 @@ class CatalogController extends Controller
 
         $query = Package::with(['vendor', 'category'])
             ->where('status', 'active')
+            ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
             ->whereNotNull('cover_url')
             ->where('cover_url', '!=', '');
 
@@ -81,7 +82,9 @@ class CatalogController extends Controller
 
         $packages = $query->paginate(12)->withQueryString();
 
-        $styles = Package::where('status', 'active')->whereNotNull('wedding_style')
+        $styles = Package::where('status', 'active')
+            ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
+            ->whereNotNull('wedding_style')
             ->distinct()->orderBy('wedding_style')->pluck('wedding_style');
 
         return view('paket.index', [
@@ -121,7 +124,10 @@ class CatalogController extends Controller
     /** Cek apakah vendor paket masih menerima booking pada tanggal tertentu. */
     public function packageAvailability(Request $request, string $slug)
     {
-        $package = Package::where('slug', $slug)->firstOrFail();
+        $package = Package::where('slug', $slug)
+            ->where('status', 'active')
+            ->whereHas('vendor', fn ($v) => $v->where('status', 'active'))
+            ->firstOrFail();
 
         return $this->availabilityResponse($request, $package->vendor_id);
     }
@@ -173,7 +179,8 @@ class CatalogController extends Controller
             'kategori' => ['nullable', 'string', 'max:120'],
         ]);
 
-        $query = Vendor::where('status', 'active')->withCount('services');
+        $query = Vendor::where('status', 'active')
+            ->withCount(['services' => fn ($s) => $s->where('status', 'active')]);
 
         if ($q = $filters['q'] ?? null) {
             $query->where('name', 'like', "%{$q}%");

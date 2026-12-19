@@ -275,13 +275,20 @@ def convert(folder):
     # --- tombol salin alamat (acara)
     cb = re.search(r'<button[^>]*onclick="(\w+)\(this\)"[^>]*>', m)
     btn_cls = attr(cb.group(0), 'class')
-    new_btn = '<button type="button" onclick="invCopy(this)" data-copy="{{ $venueAddressFull }}" class="%s">' % btn_cls
+    row_btn_cls = re.sub(r'\b(self-start|w-full|justify-between)\b', '', btn_cls).strip()
+    if 'px-' not in row_btn_cls:
+        row_btn_cls += ' px-gutter-md'
+    if 'inline-flex' not in row_btn_cls and 'flex ' not in row_btn_cls:
+        row_btn_cls += ' inline-flex items-center justify-center gap-gutter-sm'
+    gift_btn_cls = row_btn_cls + ' self-center'
+    new_btn = '<button type="button" onclick="invCopy(this)" data-copy="{{ $venueAddressFull }}" class="%s">' % row_btn_cls
     b_end = element_end(m, cb.start())
     btn_inner = m[cb.end():b_end - len('</button>')]
     btn_inner = re.sub(r'(<span[^>]*data-design-text-token[^>]*>)[^<]*(</span>)', r'\1Salin Alamat\2', btn_inner)
-    maps = ('\n@if($invitation->maps_url)<a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="%s" style="margin-left:6px">'
-            '<span class="material-symbols-outlined" aria-hidden="true">map</span><span class="font-body text-label-lg">Google Maps</span></a>@endif') % btn_cls
-    m = m[:cb.start()] + new_btn + btn_inner + '</button>' + maps + m[b_end:]
+    maps = ('\n@if($invitation->maps_url)<a href="{{ $invitation->maps_url }}" target="_blank" rel="noopener" class="%s">'
+            '<span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span><span class="font-body text-label-lg">Google Maps</span></a>@endif') % row_btn_cls
+    copy_row = '<div class="flex flex-wrap items-center gap-2">\n' + new_btn + btn_inner + '</button>' + maps + '\n</div>'
+    m = m[:cb.start()] + copy_row + m[b_end:]
 
     # --- form RSVP -> partial bersama + daftar ucapan
     fs = m.find('<form id="rsvp-form"')
@@ -304,7 +311,13 @@ def convert(folder):
     @endforeach
 </div>
 @endif''' % (card_cls, 'font-body text-title-md', label_cls, body_cls_p)
-    include = ("@include('undangan.partials.rsvp-form', ['formClass' => '%s', 'fieldClass' => '%s', 'buttonClass' => '%s', 'buttonLabel' => '%s'])"
+    rsvp_notice = (
+        "@if(session('rsvp_status'))\n"
+        "<div class=\"rounded-lg border px-gutter-md py-gutter-sm font-body text-body-sm\" "
+        "style=\"background:#14532D;border-color:#166534;color:#FFFFFF;margin-bottom:12px\">{{ session('rsvp_status') }}</div>\n"
+        "@endif\n"
+    )
+    include = rsvp_notice + ("@include('undangan.partials.rsvp-form', ['formClass' => '%s', 'fieldClass' => '%s', 'buttonClass' => '%s', 'buttonLabel' => '%s'])"
                % (esc_php(form_cls + ' kala-form'), esc_php(field_cls), esc_php(submit_cls), esc_php(submit_label))) + wishes
     m = m[:fs] + '@@RSVP_FORM@@' + m[fe:]
     for okm in list(re.finditer(r'<(div|section|article)\b[^>]*id="rsvp-(?:ok|success|done)"[^>]*>', m))[::-1]:
@@ -377,8 +390,21 @@ def convert(folder):
     m = head_part + rest_part
     gal_html = substitute_texts(gal_html, ctx, 'body')
 
-    # --- bungkus bagian yang bisa dinonaktifkan
-    def wrap_section(m, marker_pos, cond):
+    # --- bungkus bagian yang bisa dinonaktifkan & rapikan templat spesifik
+    def add_style(html_str, style_rule, pos=0):
+        m_tag = re.match(r'<(\w+)([^>]*)>', html_str[pos:])
+        if not m_tag:
+            return html_str
+        tag_full = m_tag.group(0)
+        if 'style="' in tag_full:
+            updated = re.sub(r'style="([^"]*)"', lambda sm: 'style="' + sm.group(1).rstrip(';') + ';' + style_rule + '"', tag_full, count=1)
+        else:
+            updated = tag_full[:-1] + ' style="' + style_rule + '">'
+        return html_str[:pos] + updated + html_str[pos + len(tag_full):]
+
+    def wrap_section(m, marker_pos, cond, order_key=None):
+        if marker_pos == -1:
+            return m
         sec = enclosing_tag(m, marker_pos, 'section')
         if not sec:
             return m
@@ -386,31 +412,91 @@ def convert(folder):
         anchors = ['id="mempelai-section"', 'id="inv-countdown"', '@@RSVP_FORM@@', 'invCopy(this)', '@@GALLERY@@']
         if sum(a in inner for a in anchors) > 1:
             return m  # bagian campuran (mis. tiket): biarkan selalu tampil
+        if slug != 'tiket-kenangan' and order_key:
+            inner = add_style(inner, "order:{{ $secOrd('%s') }}" % order_key)
         return m[:sec[0]] + '@if(%s)\n' % cond + inner + '\n@endif' + m[sec[1]:]
 
-    m = wrap_section(m, m.find('id="mempelai-section"'), "$on('couple')")
-    m = wrap_section(m, m.find('id="inv-countdown"'), "$on('countdown')")
-    m = wrap_section(m, m.find('invCopy(this)'), "$on('events')")
-    m = wrap_section(m, m.find('@@RSVP_FORM@@'), "$on('rsvp')")
+    if slug != 'tiket-kenangan':
+        h1_pos = m.find('<h1')
+        hero_sec = enclosing(m, h1_pos, ('header', 'section')) if h1_pos != -1 else None
+        if hero_sec:
+            hero_inner = add_style(m[hero_sec[0]:hero_sec[1]], "order:{{ $secOrd('hero') }}")
+            m = m[:hero_sec[0]] + "@if($on('hero'))\n" + hero_inner + "\n@endif" + m[hero_sec[1]:]
+
+    if slug == 'senja-pesisir':
+        m = re.sub(r'\s*<!-- Couple & Parents -->\s*<section\b[^>]*>.*?Dua Keluarga, Satu Tujuan.*?</section>', '', m, flags=re.S)
+
+    if slug == 'arsip-kertas':
+        m = m.replace('{{ $cityLabel }} Pusat 10350', '{{ $cityLabel }}')
+        sched = re.search(r'<section class="grid grid-cols-2 border-b border-obsidian-ink">.*?</section>', m, flags=re.S)
+        if sched:
+            sched_inner = add_style(sched.group(0), "order:{{ $secOrd('events') }}")
+            m = m[:sched.start()] + "@if($on('events'))\n" + sched_inner + "\n@endif" + m[sched.end():]
+        loc_bar = re.search(r'<section class="px-gutter-lg py-gutter-lg border-b border-obsidian-ink flex items-center justify-between gap-gutter-md bg-alabaster">', m)
+        if loc_bar:
+            m = m.replace(loc_bar.group(0), loc_bar.group(0).replace('flex items-center', 'flex flex-wrap items-center'))
+
+    if slug == 'galeri-monolith':
+        m = m.replace('>KARYA NO. 06<', ">{{ $date?->format('Y') ?: 'GALERI' }}<")
+        m = m.replace(' • KAPEL KACA', "@if($venueName) • {{ mb_strtoupper($venueName) }}@endif")
+        m = m.replace(' • JAMUAN KARYA', "@if($invitation->resepsi_venue ?: $venueName) • {{ mb_strtoupper($invitation->resepsi_venue ?: $venueName) }}@endif")
+        m = re.sub(
+            r'(<article id="panel-resepsi"[\s\S]*?)Kehadiran dan doa restu Anda merupakan kehormatan bagi kami\.',
+            "\\1{{ $invitation->resepsi_address ?: $venueAddress ?: 'Kehadiran dan doa restu Anda merupakan kehormatan bagi kami.' }}",
+            m,
+        )
+
+    if slug == 'studio-brutalis':
+        m = m.replace(
+            'Pemberkatan diikuti koktail malam dan musik elektronik ambient.',
+            "{{ $invitation->opening_message ?: ($venueName ? $venueName . ' · Akad & Resepsi Pernikahan' : 'Kehadiran dan doa restu Anda merupakan kehormatan bagi kami.') }}",
+        )
+
+    if slug == 'taman-tropis':
+        m = m.replace('DAGO {{ mb_strtoupper($cityLabel) }}', '{{ mb_strtoupper($cityLabel) }}')
+
+    if slug == 'pendopo-klasik':
+        m = m.replace('SUGENG RAWUH • {{ mb_strtoupper($cityLabel) }}', "{{ mb_strtoupper($invitation->opening_title ?: $cityLabel) }}")
+
+    m = wrap_section(m, m.find('id="mempelai-section"'), "$on('couple')", 'couple')
+    cd_before = m
+    m = wrap_section(m, m.find('id="inv-countdown"'), "$on('countdown')", 'countdown')
+    if m == cd_before and m.find('id="inv-countdown"') != -1:
+        cd_blk = enclosing(m, m.find('id="inv-countdown"'), ('div',))
+        if cd_blk:
+            m = m[:cd_blk[0]] + "@if($on('countdown'))\n" + m[cd_blk[0]:cd_blk[1]] + "\n@endif" + m[cd_blk[1]:]
+
+    m = wrap_section(m, m.find('invCopy(this)'), "$on('events')", 'events')
+
+    rsvp_before = m
+    m = wrap_section(m, m.find('@@RSVP_FORM@@'), "$on('rsvp')", 'rsvp')
+    if m == rsvp_before and m.find('@@RSVP_FORM@@') != -1:
+        rsvp_blk = enclosing(m, m.find('@@RSVP_FORM@@'), ('div',))
+        if rsvp_blk:
+            m = m[:rsvp_blk[0]] + "@if($on('rsvp'))\n" + m[rsvp_blk[0]:rsvp_blk[1]] + "\n@endif" + m[rsvp_blk[1]:]
 
     # --- blok tambahan bergaya sama: kutipan, kisah, acara kedua, amplop
-    def block(heading, label, inner):
-        return ('<section class="%s">\n  <div class="flex flex-col gap-gutter-xs text-center">\n    <span class="%s">%s</span>\n'
-                '    <h2 class="%s">%s</h2>\n  </div>\n%s\n</section>') % (sec_cls, label_cls, label, h2_cls, heading, inner)
+    def block(heading, label, inner, order_key=None):
+        s_attr = (' style="order:{{ $secOrd(\'%s\') }}"' % order_key) if (slug != 'tiket-kenangan' and order_key) else ''
+        return ('<section class="%s"%s>\n  <div class="flex flex-col gap-gutter-xs text-center">\n    <span class="%s">%s</span>\n'
+                '    <h2 class="%s">%s</h2>\n  </div>\n%s\n</section>') % (sec_cls, s_attr, label_cls, label, h2_cls, heading, inner)
 
     quote = ("@if($on('quote') && filled($invitation->quote_text))\n" + block(
         'Kutipan', 'Doa &amp; Harapan',
         '  <p class="%s" style="text-align:center;font-style:italic;font-size:17px;line-height:1.75">&ldquo;{{ $invitation->quote_text }}&rdquo;</p>\n'
-        '  @if($invitation->quote_source)<p class="%s" style="text-align:center">{{ $invitation->quote_source }}</p>@endif' % (body_cls_p, label_cls)) + '\n@endif')
+        '  @if($invitation->quote_source)<p class="%s" style="text-align:center">{{ $invitation->quote_source }}</p>@endif' % (body_cls_p, label_cls),
+        'quote') + '\n@endif')
     story = ("@if($on('story') && filled($invitation->love_story))\n" + block(
         'Kisah Cinta', 'Perjalanan Kami',
-        '  <p class="%s" style="white-space:pre-line;line-height:1.8">{{ $invitation->love_story }}</p>' % body_cls_p) + '\n@endif')
+        '  <p class="%s" style="white-space:pre-line;line-height:1.8">{{ $invitation->love_story }}</p>' % body_cls_p,
+        'story') + '\n@endif')
     events = ("@if($on('events'))\n" + block(
         'Detail Lokasi Acara', '{{ $date?->translatedFormat(\'l, d F Y\') }}',
         '  @foreach($eventList as $ev)\n  <article class="%s" style="padding:16px">\n'
         '    <span class="%s">{{ $ev[\'title\'] }}@if($ev[\'time\']) · {{ $ev[\'time\'] }}@endif</span>\n'
         '    @if($ev[\'venue\'])<h3 class="font-body text-title-md" style="margin-top:4px">{{ $ev[\'venue\'] }}</h3>@endif\n'
-        '    @if($ev[\'address\'])<p class="%s">{{ $ev[\'address\'] }}</p>@endif\n  </article>\n  @endforeach' % (card_cls, label_cls, body_cls_p)) + '\n@endif')
+        '    @if($ev[\'address\'])<p class="%s">{{ $ev[\'address\'] }}</p>@endif\n  </article>\n  @endforeach' % (card_cls, label_cls, body_cls_p),
+        'events') + '\n@endif')
     gift = ("@if($on('gift') && (filled($invitation->gift_account_number) || filled($invitation->gift_address)))\n" + block(
         'Amplop Digital', 'Tanda Kasih',
         '  <p class="%s" style="text-align:center">Doa restu Anda adalah hadiah terindah. Namun bila berkenan mengirimkan tanda kasih:</p>\n'
@@ -421,7 +507,8 @@ def convert(folder):
         '    <button type="button" class="%s" style="margin-top:12px" data-copy="{{ $invitation->gift_account_number }}" onclick="invCopy(this)">Salin Nomor</button>\n'
         '  </article>\n  @endif\n'
         '  @if($invitation->gift_address)<p class="%s" style="text-align:center">Alamat kirim kado: {{ $invitation->gift_address }}</p>@endif'
-        % (body_cls_p, card_cls, label_cls, body_cls_p, btn_cls, body_cls_p)) + '\n@endif')
+        % (body_cls_p, card_cls, label_cls, body_cls_p, gift_btn_cls, body_cls_p),
+        'gift') + '\n@endif')
 
     # sisipkan: kutipan sebelum mempelai; kisah sesudah mempelai; detail acara sesudah kartu lokasi; amplop di akhir
     mi = m.find('id="mempelai-section"')
@@ -439,11 +526,20 @@ def convert(folder):
         after = m.find('@endif', after) + len('@endif')
     m = m[:after] + '\n' + story + m[after:]
     ci = m.find('invCopy(this)')
-    sec = enclosing_tag(m, ci, 'section') or enclosing(m, ci, ('article', 'div'))
+    sec = enclosing_tag(m, ci, 'section') or enclosing_tag(m, ci, 'article') or enclosing(m, ci, ('div',))
     after = sec[1]
     if m[after:].lstrip().startswith('@endif'):
         after = m.find('@endif', after) + len('@endif')
     m = m[:after] + "\n@if($hasSecondEvent)\n" + events + "\n@endif\n" + m[after:]
+
+    if slug != 'tiket-kenangan':
+        gal_html = add_style(gal_html, "order:{{ $secOrd('gallery') }}")
+        gal_link_pos = gal_html.rfind('<div style="text-align:center')
+        if gal_link_pos != -1:
+            gal_html = add_style(gal_html, "order:{{ $secOrd('gallery') }}", gal_link_pos)
+        fpos_order = m.rfind('<footer')
+        if fpos_order != -1:
+            m = add_style(m, 'order:999', fpos_order)
 
     m = m.replace('@@RSVP_FORM@@', include)
     m = m.replace('@@GALLERY@@', "@if($on('gallery') && count($gallerySlots))\n" + gal_html + '\n@endif')
@@ -496,7 +592,7 @@ def convert(folder):
 @else
 %(main)s
 @endif
-<p class="%(label_cls)s" style="text-align:center;padding:18px 0 90px;opacity:.7">Undangan Digital oleh <a href="{{ url('/') }}" style="text-decoration:underline">{{ \\App\\Models\\Setting::value('site_name', 'Ans Wedding') }}</a></p>
+<p class="%(label_cls)s" style="order:999;text-align:center;padding:18px 0 90px;opacity:.7">Undangan Digital oleh <a href="{{ url('/') }}" style="text-decoration:underline">{{ \\App\\Models\\Setting::value('site_name', 'Ans Wedding') }}</a></p>
 </main>
 </div>
 %(extra_js)s''' % {

@@ -74,10 +74,13 @@ class BookingPaymentService
     public function paySingle(Booking $booking): Payment
     {
         $this->assertMidtransReady();
+        $this->syncPendingForBooking($booking);
 
         if (! $booking->canBePaid()) {
             throw new RuntimeException('Booking ini tidak memiliki tagihan yang perlu dibayar.');
         }
+
+        $this->assertDatesAvailable(collect([$booking]));
 
         $amount = $booking->nextPaymentAmount();
         $type = $booking->paid_amount == 0 && $amount < $booking->total_amount ? 'dp' : 'full_payment';
@@ -144,6 +147,8 @@ class BookingPaymentService
             return $this->paySingle($payable->first());
         }
 
+        $this->assertDatesAvailable($payable);
+
         $allocRows = $payable->map(function (Booking $booking) {
             $amount = $booking->nextPaymentAmount();
             $type = $booking->paid_amount == 0 && $amount < $booking->total_amount ? 'dp' : 'full_payment';
@@ -193,6 +198,8 @@ class BookingPaymentService
         if ($payable->count() === 1) {
             return $this->paySingle($payable->first());
         }
+
+        $this->assertDatesAvailable($payable);
 
         $allocRows = $payable->map(function (Booking $booking) {
             $amount = $booking->nextPaymentAmount();
