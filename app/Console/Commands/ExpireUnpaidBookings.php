@@ -24,56 +24,60 @@ class ExpireUnpaidBookings extends Command
     {
         $expiredPayments = 0;
 
-        Payment::where('status', 'pending')
+        /** @var \Illuminate\Support\LazyCollection<int, Payment> $pendingPayments */
+        $pendingPayments = Payment::where('status', 'pending')
             ->where(fn ($q) => $q->where('expired_at', '<', now())
                 ->orWhere(fn ($w) => $w->whereNull('expired_at')->where('created_at', '<', now()->subDay())))
-            ->lazyById(100)
-            ->each(function (Payment $payment) use ($payments, &$expiredPayments) {
-                $payments->syncPendingPayment($payment);
+            ->lazyById(100);
 
-                if ($payment->refresh()->status === 'pending') {
-                    $payment->update(['status' => 'expired', 'failure_reason' => 'Melewati batas waktu pembayaran.']);
-                    $expiredPayments++;
-                }
-            });
+        foreach ($pendingPayments as $payment) {
+            $payments->syncPendingPayment($payment);
+
+            if ($payment->refresh()->status === 'pending') {
+                $payment->update(['status' => 'expired', 'failure_reason' => 'Melewati batas waktu pembayaran.']);
+                $expiredPayments++;
+            }
+        }
 
         $hours = max(1, (int) config('booking.unpaid_expiry_hours'));
         $cancelled = 0;
 
-        Booking::where('status', 'pending_payment')
+        /** @var \Illuminate\Support\LazyCollection<int, Booking> $unpaidBookings */
+        $unpaidBookings = Booking::where('status', 'pending_payment')
             ->where('paid_amount', 0)
             ->where(fn ($q) => $q->where('created_at', '<', now()->subHours($hours))
                 ->orWhereDate('wedding_date', '<=', now()->toDateString()))
-            ->lazyById(100)
-            ->each(function (Booking $booking) use ($payments, $hours, &$cancelled) {
-                // Pastikan tidak ada pembayaran yang sebenarnya sudah masuk.
-                $payments->syncPendingForBooking($booking);
+            ->lazyById(100);
 
-                // Customer yang sedang membayar (tagihan masih berlaku) diberi kesempatan menyelesaikan.
-                if ($payments->pendingPaymentsFor(collect([$booking]))->isNotEmpty()) {
+        foreach ($unpaidBookings as $booking) {
+            // Pastikan tidak ada pembayaran yang sebenarnya sudah masuk.
+            $payments->syncPendingForBooking($booking);
+
+            // Customer yang sedang membayar (tagihan masih berlaku) diberi kesempatan menyelesaikan.
+            if ($payments->pendingPaymentsFor(collect([$booking]))->isNotEmpty()) {
+                continue;
+            }
+
+            DB::transaction(function () use ($booking, $hours, &$cancelled) {
+                $booking = Booking::whereKey($booking->id)->lockForUpdate()->first();
+                if (! $booking || $booking->status !== 'pending_payment' || (int) $booking->paid_amount > 0) {
                     return;
                 }
 
-                DB::transaction(function () use ($booking, $hours, &$cancelled) {
-                    $booking = Booking::whereKey($booking->id)->lockForUpdate()->first();
-                    if (! $booking || $booking->status !== 'pending_payment' || (int) $booking->paid_amount > 0) {
-                        return;
-                    }
+                $reason = $booking->wedding_date->lte(now()->startOfDay())
+                    ? 'Dibatalkan otomatis: tanggal pernikahan sudah lewat tanpa pembayaran DP.'
+                    : "Dibatalkan otomatis: DP tidak dibayar dalam {$hours} jam.";
 
-                    $reason = $booking->wedding_date->lte(now()->startOfDay())
-                        ? 'Dibatalkan otomatis: tanggal pernikahan sudah lewat tanpa pembayaran DP.'
-                        : "Dibatalkan otomatis: DP tidak dibayar dalam {$hours} jam.";
-
-                    $booking->update(['cancelled_at' => now(), 'cancellation_reason' => $reason]);
-                    $booking->transitionTo('cancelled', null, $reason);
-                    $cancelled++;
-                });
-
-                $fresh = $booking->fresh();
-                if ($fresh && $fresh->status === 'cancelled') {
-                    app(\App\Services\NotificationHub::class)->bookingStatusChanged($fresh, 'cancelled', $fresh->cancellation_reason);
-                }
+                $booking->update(['cancelled_at' => now(), 'cancellation_reason' => $reason]);
+                $booking->transitionTo('cancelled', null, $reason);
+                $cancelled++;
             });
+
+            $fresh = $booking->fresh();
+            if ($fresh && $fresh->status === 'cancelled') {
+                app(\App\Services\NotificationHub::class)->bookingStatusChanged($fresh, 'cancelled', $fresh->cancellation_reason);
+            }
+        }
 
         $this->info("Tagihan kedaluwarsa: {$expiredPayments}. Booking dibatalkan: {$cancelled}.");
 

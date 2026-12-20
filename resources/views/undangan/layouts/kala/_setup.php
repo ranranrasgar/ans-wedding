@@ -1,5 +1,22 @@
 <?php
-// Data bersama untuk semua template Kala (Pro); di-include dari tiap layout agar variabelnya ada di cakupan view.
+/**
+ * Data bersama untuk semua template Kala (Pro); di-include dari tiap layout agar variabelnya ada di cakupan view.
+ *
+ * Variabel berasal dari view pemanggil (resources/views/undangan/show.blade.php):
+ *
+ * @var \App\Models\Invitation $invitation
+ * @var bool $showPhotos
+ * @var \Illuminate\Support\Collection<int, \App\Models\AlbumMedia> $galleryPhotos
+ * @var string $layoutKey
+ */
+if (! isset($invitation)) {
+    return;
+}
+
+$showPhotos ??= (bool) $invitation->use_personal_photos;
+$galleryPhotos ??= collect();
+$layoutKey ??= 'classic';
+
     $date = $invitation->event_date;
     $kalaDemo = ! empty($kalaDemo);
     $sectionsOn = collect($invitation->orderedSections())->where('enabled', true)->pluck('key')->all();
