@@ -108,6 +108,7 @@
             <div class="flex items-center gap-4">
                 <div class="hidden lg:flex items-center gap-4 text-on-surface-variant">
                     @auth
+                        @include('partials.notification-bell', ['variant' => 'desktop'])
                         @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
                         <a href="{{ route('invitation.edit') }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Undangan Digital & Galeri">mail</a>
                         @endif

@@ -108,7 +108,7 @@ class BookingController extends Controller
             return back()->with('error', 'Anda sudah memberi ulasan untuk booking ini.');
         }
 
-        Review::create($data + [
+        $review = Review::create($data + [
             'user_id' => $booking->user_id,
             'booking_id' => $booking->id,
             'vendor_id' => $booking->vendor_id,
@@ -117,6 +117,7 @@ class BookingController extends Controller
             'status' => 'published',
         ]);
         Review::refreshAggregates($booking->vendor_id, $booking->package_id);
+        app(\App\Services\NotificationHub::class)->reviewPublished($review);
 
         return back()->with('status', 'Terima kasih atas ulasan Anda!');
     }

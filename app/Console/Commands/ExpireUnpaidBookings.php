@@ -68,6 +68,11 @@ class ExpireUnpaidBookings extends Command
                     $booking->transitionTo('cancelled', null, $reason);
                     $cancelled++;
                 });
+
+                $fresh = $booking->fresh();
+                if ($fresh && $fresh->status === 'cancelled') {
+                    app(\App\Services\NotificationHub::class)->bookingStatusChanged($fresh, 'cancelled', $fresh->cancellation_reason);
+                }
             });
 
         $this->info("Tagihan kedaluwarsa: {$expiredPayments}. Booking dibatalkan: {$cancelled}.");

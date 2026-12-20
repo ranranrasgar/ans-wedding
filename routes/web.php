@@ -120,6 +120,10 @@ Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/notifikasi', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/baca-semua', [App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifikasi/{id}/baca', [App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');
+
     Route::get('/checklist', [ChecklistController::class, 'index']);
     Route::post('/checklist', [ChecklistController::class, 'store']);
     Route::patch('/checklist/tanggal', [ChecklistController::class, 'updateDate']);
@@ -191,6 +195,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         Route::put('/content', [Admin\SettingController::class, 'updateContent'])->name('content.update');
         Route::get('/users', [Admin\UserController::class, 'index'])->name('users');
         Route::patch('/users/{id}', [Admin\UserController::class, 'update'])->name('users.update');
+        Route::get('/notifications', [Admin\NotificationLogController::class, 'index'])->name('notifications');
+        Route::post('/notifications/test', [Admin\NotificationLogController::class, 'test'])->name('notifications.test');
+        Route::post('/notifications/{id}/retry', [Admin\NotificationLogController::class, 'retry'])->name('notifications.retry');
     });
 });
 

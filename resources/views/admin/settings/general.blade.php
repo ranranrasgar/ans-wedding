@@ -98,8 +98,81 @@
         </div>
     </div>
 
+    <div id="wa-gateway" class="pt-4 border-t border-border-subtle space-y-4">
+        <input type="hidden" name="wa_settings_present" value="1">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h3 class="font-['Playfair_Display'] text-[18px] font-bold text-[#470519]">WhatsApp Gateway &amp; Notifikasi Otomatis</h3>
+                <p class="text-[12px] text-on-surface-variant mt-0.5">
+                    Pilih adapter gateway (WA-Blast/Baileys, Fonnte, Wablas, atau Webhook JSON). Kredensial disimpan terenkripsi.
+                </p>
+            </div>
+            <a href="{{ route('admin.settings.notifications') }}" class="text-[12px] font-semibold text-[#6F1D33] hover:underline whitespace-nowrap">
+                Lihat Log Pengiriman &rarr;
+            </a>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-[13px] text-on-surface cursor-pointer">
+            <input type="checkbox" name="wa_gateway_enabled" value="1" @checked(old('wa_gateway_enabled', $settings['wa_gateway_enabled'] ?? '0') === '1') class="rounded border-border-subtle text-primary">
+            <span>Aktifkan pengiriman notifikasi otomatis via WhatsApp Gateway</span>
+        </label>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="wa_gateway_driver" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">Driver / Penyedia Gateway</label>
+                <select id="wa_gateway_driver" name="wa_gateway_driver" class="{{ $input }}">
+                    @foreach(($waDrivers ?? \App\Services\WhatsAppGateway::DRIVERS) as $driverKey => $driverLabel)
+                        <option value="{{ $driverKey }}" @selected(old('wa_gateway_driver', $settings['wa_gateway_driver'] ?? 'wablast') === $driverKey)>{{ $driverLabel }}</option>
+                    @endforeach
+                </select>
+                @error('wa_gateway_driver')<p class="text-error text-[12px] mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="wa_gateway_sender" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">Session / Device / Nomor Pengirim (Opsional)</label>
+                <input id="wa_gateway_sender" type="text" name="wa_gateway_sender" value="{{ old('wa_gateway_sender', $settings['wa_gateway_sender'] ?? '') }}" placeholder="Contoh: ans-main atau 62812xxxx" class="{{ $input }}">
+                @error('wa_gateway_sender')<p class="text-error text-[12px] mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="wa_gateway_url" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">Endpoint URL API Gateway</label>
+                <input id="wa_gateway_url" type="url" name="wa_gateway_url" value="{{ old('wa_gateway_url', $settings['wa_gateway_url'] ?? '') }}" placeholder="https://wa.domainanda.com/send-message (Fonnte/Wablas otomatis bila dikosongkan)" class="{{ $input }}">
+                @error('wa_gateway_url')<p class="text-error text-[12px] mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="wa_gateway_api_key" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">API Key / Token Gateway</label>
+                <input id="wa_gateway_api_key" type="password" name="wa_gateway_api_key" value="" autocomplete="new-password"
+                       placeholder="{{ ($hasWaApiKey ?? false) ? 'Tersimpan terenkripsi (kosongkan bila tidak diganti)' : 'Masukkan token / API key' }}"
+                       class="{{ $input }}">
+                @error('wa_gateway_api_key')<p class="text-error text-[12px] mt-1">{{ $message }}</p>@enderror
+                @if($hasWaApiKey ?? false)
+                    <label class="inline-flex items-center gap-2 text-[12px] text-rose-700 mt-1.5 cursor-pointer">
+                        <input type="checkbox" name="clear_wa_api_key" value="1" class="rounded border-border-subtle text-rose-600">
+                        <span>Hapus API Key WA Gateway tersimpan</span>
+                    </label>
+                @endif
+            </div>
+        </div>
+    </div>
+
     <div class="flex justify-end">
         <button class="px-5 py-2.5 bg-[#470519] text-white rounded-md font-label-md text-[13px] font-semibold hover:bg-[#6F1D33] transition-colors shadow-sm">Simpan Perubahan</button>
     </div>
+</form>
+
+<form method="POST" action="{{ route('admin.settings.notifications.test') }}" class="mt-6 bg-surface-white border border-border-subtle rounded-[16px] shadow-sm p-6 md:p-8 flex flex-col md:flex-row md:items-end gap-4">
+    @csrf
+    <div class="md:w-48">
+        <label for="quick_test_channel" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">Uji Koneksi Saluran</label>
+        <select id="quick_test_channel" name="channel" class="{{ $input }}">
+            <option value="whatsapp">WhatsApp Gateway</option>
+            <option value="email">Email SMTP</option>
+        </select>
+    </div>
+    <div class="flex-1 min-w-0">
+        <label for="quick_test_recipient" class="block font-label-sm text-[12px] font-semibold text-on-surface mb-2">Nomor WA atau Email Tujuan Tes</label>
+        <input id="quick_test_recipient" name="recipient" required value="{{ old('recipient', $settings['contact_phone'] ?? $settings['contact_email'] ?? '') }}" placeholder="0812xxxx atau email@domain.com" class="{{ $input }}">
+    </div>
+    <button type="submit" class="px-5 py-2.5 border border-[#470519] text-[#470519] rounded-md font-label-md text-[13px] font-semibold hover:bg-[#470519] hover:text-white transition-colors whitespace-nowrap">
+        Kirim Tes Notifikasi
+    </button>
 </form>
 @endsection

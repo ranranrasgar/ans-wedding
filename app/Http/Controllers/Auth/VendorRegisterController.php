@@ -52,7 +52,7 @@ class VendorRegisterController extends Controller
             'phone.unique' => 'Nomor WhatsApp ini sudah terdaftar.',
         ]);
 
-        $user = DB::transaction(function () use ($data) {
+        [$user, $vendor] = DB::transaction(function () use ($data) {
             $phone = ! empty($data['phone']) ? trim($data['phone']) : null;
 
             $user = User::create([
@@ -66,7 +66,7 @@ class VendorRegisterController extends Controller
                 Role::firstOrCreate(['name' => 'vendor'], ['description' => 'Vendor'])->id,
             ]);
 
-            Vendor::create([
+            $vendor = Vendor::create([
                 'owner_user_id' => $user->id,
                 'name' => $data['vendor_name'],
                 'slug' => Vendor::uniqueSlug($data['vendor_name']),
@@ -80,12 +80,14 @@ class VendorRegisterController extends Controller
                 'status' => 'active',
             ]);
 
-            return $user;
+            return [$user, $vendor];
         });
 
         event(new Registered($user));
 
         Auth::login($user);
+
+        app(\App\Services\NotificationHub::class)->vendorRegistered($vendor);
 
         return redirect(route('mitra.dashboard', absolute: false));
     }

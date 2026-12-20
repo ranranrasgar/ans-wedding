@@ -130,8 +130,9 @@ class Midtrans
     public function apply(Payment $payment, array $data): void
     {
         $status = $this->mapStatus($data['transaction_status'] ?? '', $data['fraud_status'] ?? null);
+        $becamePaid = false;
 
-        DB::transaction(function () use ($payment, $status, $data) {
+        DB::transaction(function () use ($payment, $status, $data, &$becamePaid) {
             $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
             if ($payment->status === 'paid' || $status === $payment->status) {
@@ -149,6 +150,8 @@ class Midtrans
             if ($status !== 'paid') {
                 return;
             }
+
+            $becamePaid = true;
 
             $allocations = $payment->allocations()->get();
             if ($allocations->isNotEmpty()) {
@@ -170,6 +173,10 @@ class Midtrans
             $booking = $payment->booking()->lockForUpdate()->firstOrFail();
             $this->settleBooking($booking, (int) $payment->amount, $payment);
         });
+
+        if ($becamePaid) {
+            app(NotificationHub::class)->paymentSucceeded($payment->fresh());
+        }
     }
 
     /**
@@ -256,8 +263,9 @@ class Midtrans
     public function applyInvitationOrder(InvitationOrder $order, array $data): void
     {
         $status = $this->mapStatus($data['transaction_status'] ?? '', $data['fraud_status'] ?? null);
+        $becamePaid = false;
 
-        DB::transaction(function () use ($order, $status, $data) {
+        DB::transaction(function () use ($order, $status, $data, &$becamePaid) {
             $order = InvitationOrder::whereKey($order->id)->lockForUpdate()->firstOrFail();
 
             if ($order->status === 'paid' || $status === $order->status) {
@@ -274,8 +282,13 @@ class Midtrans
 
             if ($status === 'paid' && $order->invitation) {
                 $order->invitation->update(['is_published' => true]);
+                $becamePaid = true;
             }
         });
+
+        if ($becamePaid && $order->fresh()->invitation) {
+            app(NotificationHub::class)->invitationActivated($order->fresh()->invitation, $order->fresh());
+        }
     }
 
     private function mapStatus(string $transactionStatus, ?string $fraudStatus): string

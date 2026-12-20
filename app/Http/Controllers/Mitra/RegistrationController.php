@@ -35,9 +35,9 @@ class RegistrationController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        DB::transaction(function () use ($user, $data) {
+        $vendor = DB::transaction(function () use ($user, $data) {
             // Vendor langsung tampil di katalog; tanda "terverifikasi" diberikan admin setelah ditinjau.
-            Vendor::create($data + [
+            $vendor = Vendor::create($data + [
                 'owner_user_id' => $user->id,
                 'slug' => Str::slug($data['name']) . '-' . Str::lower(Str::random(5)),
                 'email' => $user->email,
@@ -48,7 +48,11 @@ class RegistrationController extends Controller
             $user->roles()->syncWithoutDetaching([
                 Role::firstOrCreate(['name' => 'vendor'], ['description' => 'Vendor Partner'])->id,
             ]);
+
+            return $vendor;
         });
+
+        app(\App\Services\NotificationHub::class)->vendorRegistered($vendor);
 
         return redirect('/mitra')->with('status', 'Selamat bergabung! Lengkapi layanan Anda agar tampil di katalog.');
     }

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\InvitationAccess;
+use App\Services\WhatsAppGateway;
 use App\Support\GoogleOAuth;
 use App\Support\ImageUploader;
+use App\Support\SettingSecret;
 use App\Support\SiteContent;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,13 +16,16 @@ use Illuminate\Validation\Rule;
 /** Profil aplikasi & manajemen konten seluruh halaman statis situs. */
 class SettingController extends Controller
 {
-    public function edit()
+    public function edit(WhatsAppGateway $whatsapp)
     {
         return view('admin.settings.general', [
             'settings' => Setting::allValues(),
             'billingModes' => InvitationAccess::BILLING_MODES,
             'hasGoogleSecret' => GoogleOAuth::hasStoredSecret(),
             'googleCallbackUrl' => GoogleOAuth::callbackUrl(),
+            'waDrivers' => WhatsAppGateway::DRIVERS,
+            'waDefaultUrls' => WhatsAppGateway::DEFAULT_URLS,
+            'hasWaApiKey' => $whatsapp->hasStoredApiKey(),
         ]);
     }
 
@@ -40,6 +45,12 @@ class SettingController extends Controller
             'google_client_id' => ['nullable', 'string', 'max:255'],
             'google_client_secret' => ['nullable', 'string', 'max:500'],
             'clear_google_secret' => ['nullable', 'boolean'],
+            'wa_gateway_enabled' => ['nullable', 'boolean'],
+            'wa_gateway_driver' => ['nullable', Rule::in(array_keys(WhatsAppGateway::DRIVERS))],
+            'wa_gateway_url' => ['nullable', 'url', 'max:500'],
+            'wa_gateway_api_key' => ['nullable', 'string', 'max:500'],
+            'wa_gateway_sender' => ['nullable', 'string', 'max:100'],
+            'clear_wa_api_key' => ['nullable', 'boolean'],
         ]);
 
         if (($data['platform_commission_percent'] ?? null) !== null && $data['platform_commission_percent'] !== '') {
@@ -70,6 +81,24 @@ class SettingController extends Controller
             unset($data['google_login_enabled'], $data['google_client_id'], $data['google_client_secret']);
         }
         unset($data['clear_google_secret']);
+
+        if ($request->exists('wa_settings_present')) {
+            $data['wa_gateway_enabled'] = $request->boolean('wa_gateway_enabled') ? '1' : '0';
+            $data['wa_gateway_driver'] = $data['wa_gateway_driver'] ?? 'wablast';
+            $data['wa_gateway_url'] = ! empty($data['wa_gateway_url']) ? trim((string) $data['wa_gateway_url']) : null;
+            $data['wa_gateway_sender'] = ! empty($data['wa_gateway_sender']) ? trim((string) $data['wa_gateway_sender']) : null;
+
+            if ($request->boolean('clear_wa_api_key')) {
+                $data['wa_gateway_api_key'] = null;
+            } elseif (! empty($data['wa_gateway_api_key'])) {
+                $data['wa_gateway_api_key'] = SettingSecret::encrypt((string) $data['wa_gateway_api_key']);
+            } else {
+                unset($data['wa_gateway_api_key']);
+            }
+        } else {
+            unset($data['wa_gateway_enabled'], $data['wa_gateway_driver'], $data['wa_gateway_url'], $data['wa_gateway_api_key'], $data['wa_gateway_sender']);
+        }
+        unset($data['clear_wa_api_key']);
 
         Setting::put($data);
 

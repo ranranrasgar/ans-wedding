@@ -223,6 +223,10 @@ class ClientController extends Controller
         $next = ! $client->invitation->admin_complimentary;
         $client->invitation->update(['admin_complimentary' => $next]);
 
+        if ($next) {
+            app(\App\Services\NotificationHub::class)->invitationActivated($client->invitation->fresh());
+        }
+
         return back()->with('status', $next ? 'Akses undangan & subdomain klien diaktifkan oleh Admin.' : 'Akses manual admin dicabut (mengikuti aturan normal).');
     }
 }

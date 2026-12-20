@@ -27,6 +27,8 @@ class Invitation extends Model
             'use_personal_photos' => 'boolean',
             'soundtrack_enabled' => 'boolean',
             'is_published' => 'boolean',
+            'notify_rsvp_via_gateway' => 'boolean',
+            'last_rsvp_gateway_notified_at' => 'datetime',
             'admin_complimentary' => 'boolean',
             'event_date' => 'date',
         ];

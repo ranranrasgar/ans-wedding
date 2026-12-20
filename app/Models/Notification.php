@@ -2,13 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Notifications\DatabaseNotification;
 
-
-class Notification extends Model
+class Notification extends DatabaseNotification
 {
-    use HasUuids;
-
-    //
+    // Mewarisi struktur UUID polimorfik standar Laravel notifications.
 }

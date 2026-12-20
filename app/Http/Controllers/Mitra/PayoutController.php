@@ -116,7 +116,7 @@ class PayoutController extends Controller
             'amount.min' => 'Nominal pencairan minimal Rp ' . number_format(VendorBalance::MIN_PAYOUT_AMOUNT, 0, ',', '.') . '.',
         ]);
 
-        DB::transaction(function () use ($vendor, $data, $request) {
+        $payout = DB::transaction(function () use ($vendor, $data, $request) {
             $lockedVendor = Vendor::whereKey($vendor->id)->lockForUpdate()->firstOrFail();
 
             /** @var VendorBankAccount|null $bank */
@@ -134,7 +134,7 @@ class PayoutController extends Controller
                 ]);
             }
 
-            VendorPayout::create([
+            return VendorPayout::create([
                 'payout_number' => VendorPayout::generateNumber(),
                 'vendor_id' => $lockedVendor->id,
                 'bank_account_id' => $bank->id,
@@ -146,6 +146,8 @@ class PayoutController extends Controller
                 'requested_by' => $request->user()->id,
             ]);
         });
+
+        app(\App\Services\NotificationHub::class)->payoutRequested($payout);
 
         return redirect('/mitra/pencairan')->with('status', 'Pengajuan pencairan dana berhasil dikirim ke Admin Platform.');
     }

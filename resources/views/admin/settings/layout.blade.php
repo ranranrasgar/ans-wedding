@@ -29,6 +29,11 @@
             <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
             <span class="font-label-sm text-[13px]">Manajemen User</span>
         </a>
+
+        <a href="{{ route('admin.settings.notifications') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg border {{ request()->routeIs('admin.settings.notifications*') ? 'bg-surface-white border-border-subtle shadow-sm font-semibold text-on-surface' : 'border-transparent text-on-surface-variant hover:bg-surface-variant' }} transition-colors">
+            <span class="material-symbols-outlined text-[20px]">notifications_active</span>
+            <span class="font-label-sm text-[13px]">Log Notifikasi WA &amp; Email</span>
+        </a>
     </div>
 
     <!-- Right Content -->

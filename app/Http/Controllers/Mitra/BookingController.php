@@ -35,6 +35,7 @@ class BookingController extends Controller
             $booking->update(['completed_at' => now()]);
         }
         $booking->transitionTo($data['status'], $request->user()->id, $data['note'] ?? null);
+        app(\App\Services\NotificationHub::class)->bookingStatusChanged($booking->fresh(), $data['status'], $data['note'] ?? null);
 
         return back()->with('status', 'Status booking diperbarui menjadi ' . $booking->statusLabel() . '.');
     }

@@ -75,8 +75,9 @@ class PayoutController extends Controller
         ]);
 
         $error = null;
+        $updatedPayout = null;
 
-        DB::transaction(function () use ($id, $data, $request, &$error) {
+        DB::transaction(function () use ($id, $data, $request, &$error, &$updatedPayout) {
             $payout = VendorPayout::whereKey($id)->lockForUpdate()->firstOrFail();
 
             $allowed = match ($payout->status) {
@@ -109,10 +110,16 @@ class PayoutController extends Controller
                 'processed_at' => $payout->processed_at ?? now(),
                 'paid_at' => $data['status'] === 'paid' ? now() : $payout->paid_at,
             ]);
+
+            $updatedPayout = $payout->fresh();
         });
 
         if ($error) {
             return back()->with('error', $error);
+        }
+
+        if ($updatedPayout) {
+            app(\App\Services\NotificationHub::class)->payoutStatusUpdated($updatedPayout);
         }
 
         return back()->with('status', 'Status pengajuan pencairan berhasil diperbarui.');

@@ -222,7 +222,12 @@ class VendorController extends Controller
             $payload['cover_url'] = null;
         }
 
+        $previousVerify = $vendor->verification_status;
         $vendor->update($payload);
+
+        if ($previousVerify !== $vendor->verification_status) {
+            app(\App\Services\NotificationHub::class)->vendorVerificationUpdated($vendor->fresh());
+        }
 
         return redirect()->route('admin.vendors.show', $vendor->id)
             ->with('status', 'Data vendor "' . $vendor->name . '" berhasil diperbarui.');
@@ -291,7 +296,12 @@ class VendorController extends Controller
     {
         $data = $request->validate(['verification_status' => ['required', Rule::in(['verified', 'rejected', 'pending'])]]);
         $vendor = Vendor::findOrFail($id);
+        $previous = $vendor->verification_status;
         $vendor->update($data);
+
+        if ($previous !== $vendor->verification_status) {
+            app(\App\Services\NotificationHub::class)->vendorVerificationUpdated($vendor->fresh());
+        }
 
         return back()->with('status', $vendor->name . ': ' . self::VERIFICATION[$data['verification_status']] . '.');
     }
@@ -300,7 +310,12 @@ class VendorController extends Controller
     {
         $data = $request->validate(['status' => ['required', Rule::in(array_keys(self::STATUS))]]);
         $vendor = Vendor::findOrFail($id);
+        $previous = $vendor->verification_status;
         $vendor->update($data);
+
+        if ($previous !== $vendor->verification_status) {
+            app(\App\Services\NotificationHub::class)->vendorVerificationUpdated($vendor->fresh());
+        }
 
         return back()->with('status', $vendor->name . ' kini ' . self::STATUS[$data['status']] . '.');
     }

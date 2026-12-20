@@ -58,9 +58,10 @@ class PublicInvitationController extends Controller
             'message' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $invitation->rsvps()->create($data);
+        $rsvp = $invitation->rsvps()->create($data);
         // Simpan nama tamu agar undangan menampilkan QR kehadirannya walau dibuka tanpa ?to=
         $request->session()->put('invitation_guest.' . $invitation->id, $data['guest_name']);
+        app(\App\Services\NotificationHub::class)->invitationRsvpSubmitted($invitation, $rsvp);
 
         return back()->with('rsvp_status', 'Terima kasih atas doa restu dan konfirmasi kehadiran Anda!');
     }

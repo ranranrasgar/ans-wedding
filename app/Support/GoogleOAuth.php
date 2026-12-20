@@ -3,9 +3,7 @@
 namespace App\Support;
 
 use App\Models\Setting;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Crypt;
 
 /**
  * Mengelola kredensial OAuth Google (Gmail) baik dari Pengaturan Admin maupun file .env.
@@ -26,21 +24,12 @@ class GoogleOAuth
 
     public static function clientSecret(): ?string
     {
-        $raw = trim((string) (Setting::value('google_client_secret') ?? ''));
-        if ($raw !== '') {
-            try {
-                return Crypt::decryptString($raw);
-            } catch (DecryptException) {
-                return $raw;
-            }
-        }
-
-        return filled(config('services.google.client_secret')) ? trim((string) config('services.google.client_secret')) : null;
+        return SettingSecret::get('google_client_secret', 'services.google.client_secret');
     }
 
     public static function hasStoredSecret(): bool
     {
-        return filled(Setting::value('google_client_secret')) || filled(config('services.google.client_secret'));
+        return SettingSecret::hasStored('google_client_secret', 'services.google.client_secret');
     }
 
     public static function isConfigured(): bool
@@ -50,7 +39,7 @@ class GoogleOAuth
 
     public static function encryptSecret(string $plainSecret): string
     {
-        return Crypt::encryptString(trim($plainSecret));
+        return SettingSecret::encrypt($plainSecret);
     }
 
     public static function callbackUrl(): string

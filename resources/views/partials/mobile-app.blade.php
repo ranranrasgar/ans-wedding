@@ -78,6 +78,7 @@
                 @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
                 <a href="{{ route('invitation.checkin') }}" class="ma-iconbtn" aria-label="Scan kehadiran tamu"><span class="material-symbols-outlined">qr_code_scanner</span></a>
                 @endif
+                @include('partials.notification-bell', ['variant' => 'mobile'])
             @endauth
             <button type="button" class="ma-iconbtn" @click="sheet = true" aria-label="Menu akun"><span class="material-symbols-outlined">account_circle</span></button>
         @elseif($isCatalogSearch)
@@ -102,6 +103,7 @@
                 <span class="material-symbols-outlined">filter_alt</span>
                 @if($hasExtraFilter)<span class="ma-filter-dot" aria-hidden="true"></span>@endif
             </button>
+            @include('partials.notification-bell', ['variant' => 'mobile'])
             <button type="button" class="ma-iconbtn" @click="sheet = true" aria-label="Menu akun"><span class="material-symbols-outlined">account_circle</span></button>
         @else
             <button type="button" class="ma-iconbtn" aria-label="Kembali"
@@ -109,6 +111,7 @@
                 <span class="material-symbols-outlined">arrow_back_ios_new</span>
             </button>
             <a href="{{ url('/') }}" style="flex:1;display:flex;justify-content:center"><img src="{{ $siteLogo }}" alt="{{ $site['site_name'] }}"></a>
+            @include('partials.notification-bell', ['variant' => 'mobile'])
             <button type="button" class="ma-iconbtn" @click="sheet = true" aria-label="Menu akun"><span class="material-symbols-outlined">account_circle</span></button>
         @endif
     </div>
@@ -143,6 +146,7 @@
             <h3>Akun</h3>
             <div class="ma-list">
                 <a href="{{ $homeUrl }}" class="ma-row"><span class="material-symbols-outlined">space_dashboard</span>Dashboard Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
+                <a href="{{ route('notifications.index') }}" class="ma-row"><span class="material-symbols-outlined">notifications</span>Notifikasi Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
                 <a href="{{ route('invitation.edit') }}" class="ma-row"><span class="material-symbols-outlined">edit_note</span>Undangan Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('invitation.checkin') }}" class="ma-row"><span class="material-symbols-outlined">qr_code_scanner</span>Scan Kehadiran Tamu<span class="material-symbols-outlined chev">chevron_right</span></a>

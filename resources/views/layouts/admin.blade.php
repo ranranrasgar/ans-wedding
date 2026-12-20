@@ -115,6 +115,7 @@
 
             <!-- Right Actions -->
             <div class="shrink-0 flex items-center justify-end gap-2 lg:gap-4">
+                @include('partials.notification-bell', ['variant' => 'admin'])
                 <a href="{{ url('/') }}" target="_blank" class="hidden sm:inline text-[13px] text-on-surface-variant hover:text-[#470519]">Lihat situs</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 // Butuh cron "* * * * * php artisan schedule:run" di server (atau "php artisan schedule:work" saat lokal).
 Schedule::command('bookings:expire-unpaid')->hourly()->withoutOverlapping();
+Schedule::command('notifications:send-reminders')->hourly()->withoutOverlapping();

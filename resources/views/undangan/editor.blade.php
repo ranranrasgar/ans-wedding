@@ -205,6 +205,14 @@
                         <span class="text-xs text-on-surface-variant">Hilangkan centang bila ingin menyimpan sebagai draft privat sementara.</span>
                     </span>
                 </label>
+                <label class="flex items-start gap-3 p-4 rounded-xl bg-surface border border-border-subtle cursor-pointer md:col-span-2">
+                    <input type="hidden" name="notify_rsvp_via_gateway" value="0">
+                    <input type="checkbox" name="notify_rsvp_via_gateway" value="1" @checked(old('notify_rsvp_via_gateway', $invitation->notify_rsvp_via_gateway ?? true)) class="mt-0.5 rounded border-border-subtle text-primary">
+                    <span>
+                        <span class="font-semibold text-sm text-on-surface block">Notifikasi Email &amp; WhatsApp untuk RSVP Tamu</span>
+                        <span class="text-xs text-on-surface-variant">Semua ucapan &amp; RSVP selalu muncul langsung di lonceng notifikasi In-App; aktifkan opsi ini bila ingin juga menerima pengingat Email/WA otomatis (dibatasi cooldown 15 menit agar tidak spam).</span>
+                    </span>
+                </label>
             </div>
         </section>
 

@@ -38,7 +38,14 @@ class Booking extends Model
 
     protected function casts(): array
     {
-        return ['wedding_date' => 'date', 'cancelled_at' => 'datetime', 'completed_at' => 'datetime'];
+        return [
+            'wedding_date' => 'date',
+            'cancelled_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'unpaid_reminder_sent_at' => 'datetime',
+            'h7_reminder_sent_at' => 'datetime',
+            'h1_reminder_sent_at' => 'datetime',
+        ];
     }
 
     public static function generateNumber(): string

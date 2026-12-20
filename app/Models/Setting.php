@@ -22,6 +22,11 @@ class Setting extends Model
         'google_login_enabled' => '1',
         'google_client_id' => null,
         'google_client_secret' => null,
+        'wa_gateway_enabled' => '0',
+        'wa_gateway_driver' => 'wablast',
+        'wa_gateway_url' => null,
+        'wa_gateway_api_key' => null,
+        'wa_gateway_sender' => null,
     ];
 
     protected $primaryKey = 'key';

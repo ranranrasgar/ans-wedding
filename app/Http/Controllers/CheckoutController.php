@@ -149,6 +149,9 @@ class CheckoutController extends Controller
         }
         $request->session()->put('new_bookings', $bookings->pluck('id')->all());
 
+        $hub = app(\App\Services\NotificationHub::class);
+        $bookings->each(fn (Booking $booking) => $hub->bookingCreated($booking));
+
         if ($request->input('payment_mode') === 'collective' && $bookings->count() > 1) {
             try {
                 $payment = app(BookingPaymentService::class)->payCollective($user, $bookings);
