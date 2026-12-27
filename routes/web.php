@@ -80,6 +80,10 @@ Route::middleware('auth')->prefix('mitra')->group(function () {
 
         Route::get('/transaksi', [Mitra\TransactionController::class, 'index'])->name('mitra.transactions');
 
+        Route::get('/pesan', [App\Http\Controllers\ChatController::class, 'index'])->defaults('scope', 'vendor')->name('mitra.chat.index');
+        Route::get('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'show'])->defaults('scope', 'vendor')->name('mitra.chat.show');
+        Route::post('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'send'])->defaults('scope', 'vendor')->name('mitra.chat.send');
+        Route::get('/pesan/{id}/baru', [App\Http\Controllers\ChatController::class, 'poll'])->defaults('scope', 'vendor')->name('mitra.chat.poll');
         Route::get('/pencairan', [Mitra\PayoutController::class, 'index'])->name('mitra.payouts');
         Route::post('/pencairan', [Mitra\PayoutController::class, 'requestPayout'])->name('mitra.payouts.store');
         Route::post('/rekening', [Mitra\PayoutController::class, 'storeBankAccount'])->name('mitra.banks.store');
@@ -121,6 +125,11 @@ Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/pesan', [App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
+    Route::post('/pesan/mulai', [App\Http\Controllers\ChatController::class, 'start'])->name('chat.start');
+    Route::get('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
+    Route::post('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'send'])->name('chat.send');
+    Route::get('/pesan/{id}/baru', [App\Http\Controllers\ChatController::class, 'poll'])->name('chat.poll');
     Route::get('/mulai', [App\Http\Controllers\OnboardingController::class, 'show'])->name('onboarding');
     Route::post('/mulai', [App\Http\Controllers\OnboardingController::class, 'store'])->name('onboarding.store');
     Route::get('/mulai/rencana', [App\Http\Controllers\OnboardingController::class, 'result'])->name('onboarding.result');
@@ -184,6 +193,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/bookings/{number}', [Admin\FinanceController::class, 'show'])->name('admin.bookings.show');
     Route::get('/admin/payouts', [Admin\PayoutController::class, 'index'])->name('admin.payouts');
     Route::patch('/admin/payouts/{id}', [Admin\PayoutController::class, 'update'])->name('admin.payouts.update');
+    Route::get('/admin/pesan', [App\Http\Controllers\ChatController::class, 'index'])->defaults('scope', 'admin')->name('admin.chat.index');
+    Route::get('/admin/pesan/{id}', [App\Http\Controllers\ChatController::class, 'show'])->defaults('scope', 'admin')->name('admin.chat.show');
+    Route::post('/admin/pesan/{id}', [App\Http\Controllers\ChatController::class, 'send'])->defaults('scope', 'admin')->name('admin.chat.send');
+    Route::get('/admin/pesan/{id}/baru', [App\Http\Controllers\ChatController::class, 'poll'])->defaults('scope', 'admin')->name('admin.chat.poll');
     Route::get('/admin/promos', [Admin\PromoController::class, 'index'])->name('admin.promos');
     Route::post('/admin/promos', [Admin\PromoController::class, 'store'])->name('admin.promos.store');
     Route::get('/admin/promos/{id}/edit', [Admin\PromoController::class, 'edit'])->name('admin.promos.edit');

@@ -144,6 +144,10 @@
                 <p class="text-center font-label-md text-label-md text-primary">Lunas. Terima kasih!</p>
                 @endif
             </div>
+            <div class="mt-md flex flex-wrap gap-2 justify-center">
+                @if($booking->vendor)@include('partials.chat-button', ['type' => 'vendor', 'vendorId' => $booking->vendor_id, 'bookingId' => $booking->id, 'label' => 'Chat Vendor'])@endif
+                @include('partials.chat-button', ['type' => 'support', 'bookingId' => $booking->id, 'label' => 'Bantuan / Komplain'])
+            </div>
         </aside>
     </div>
 </div>

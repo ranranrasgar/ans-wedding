@@ -4,6 +4,7 @@
         '/mitra' => 'Ringkasan',
         '/mitra/layanan' => 'Layanan',
         '/mitra/paket' => 'Paket & Pricelist',
+        '/mitra/pesan' => 'Pesan',
         '/mitra/transaksi' => 'Transaksi',
         '/mitra/pencairan' => 'Pencairan',
         '/mitra/ketersediaan' => 'Ketersediaan',
