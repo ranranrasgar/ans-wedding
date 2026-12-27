@@ -200,6 +200,11 @@
                 </p>
             </a>
 
+            <a href="{{ route('album.index') }}" class="block bg-surface-white border border-border-subtle rounded-[16px] p-6 ambient-shadow hover:border-primary transition-colors">
+                <h3 class="font-headline-md text-headline-md text-primary mb-2">Album Pengantin</h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Simpan foto per momen, atur privasi, dan bagikan ke keluarga lewat link khusus &rarr;</p>
+            </a>
+
             @if($profile)
             <div class="bg-surface-white border border-border-subtle rounded-[16px] p-6 ambient-shadow">
                 <h3 class="font-headline-md text-headline-md text-primary mb-4">Profil Pernikahan</h3>

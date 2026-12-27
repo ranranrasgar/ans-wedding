@@ -148,6 +148,7 @@
                 <a href="{{ $homeUrl }}" class="ma-row"><span class="material-symbols-outlined">space_dashboard</span>Dashboard Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('favorites.index') }}" class="ma-row"><span class="material-symbols-outlined">favorite</span>Favorit Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('chat.index') }}" class="ma-row"><span class="material-symbols-outlined">chat</span>Pesan<span class="material-symbols-outlined chev">chevron_right</span></a>
+                <a href="{{ route('album.index') }}" class="ma-row"><span class="material-symbols-outlined">photo_library</span>Album Pengantin<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('onboarding') }}" class="ma-row"><span class="material-symbols-outlined">tune</span>Rencana Pernikahan<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('notifications.index') }}" class="ma-row"><span class="material-symbols-outlined">notifications</span>Notifikasi Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)

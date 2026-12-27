@@ -59,6 +59,11 @@
                 <p class="font-body-sm text-body-sm">{{ $booking->user?->full_name ?? '-' }}</p>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $booking->user?->email ?? '-' }}</p>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $booking->user?->phone ?? '-' }}</p>
+                @php $coupleAlbum = $booking->user ? \App\Models\Album::where('user_id', $booking->user_id)->first() : null; @endphp
+                @if($coupleAlbum?->allowsPortfolio() && in_array($booking->status, ['in_preparation', 'completed'], true))
+                <p class="mt-sm font-body-sm text-body-sm" style="color:#166534">Pasangan mengizinkan foto album dipakai untuk portofolio.
+                    <a href="{{ route('album.shared', $coupleAlbum->shareToken()) }}" target="_blank" class="underline">Lihat album</a></p>
+                @endif
             </div>
 
             <div class="bg-surface-white rounded-[16px] border border-border-subtle p-lg">

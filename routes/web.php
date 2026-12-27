@@ -130,6 +130,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
     Route::post('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'send'])->name('chat.send');
     Route::get('/pesan/{id}/baru', [App\Http\Controllers\ChatController::class, 'poll'])->name('chat.poll');
+    Route::get('/album', [App\Http\Controllers\AlbumController::class, 'index'])->name('album.index');
+    Route::put('/album', [App\Http\Controllers\AlbumController::class, 'update'])->name('album.update');
     Route::get('/mulai', [App\Http\Controllers\OnboardingController::class, 'show'])->name('onboarding');
     Route::post('/mulai', [App\Http\Controllers\OnboardingController::class, 'store'])->name('onboarding.store');
     Route::get('/mulai/rencana', [App\Http\Controllers\OnboardingController::class, 'result'])->name('onboarding.result');
@@ -157,6 +159,7 @@ Route::middleware('auth')->group(function () {
 
 // Fallback tautan undangan digital & galeri di domain utama (bila DNS wildcard belum aktif / preview cepat)
 Route::get('/u/{subdomain}', [PublicInvitationController::class, 'showByPath'])->name('invitation.public');
+Route::get('/album/bagikan/{token}', [App\Http\Controllers\AlbumController::class, 'shared'])->name('album.shared');
 Route::get('/u/{subdomain}/galeri', [PublicInvitationController::class, 'galleryByPath'])->name('invitation.public.gallery');
 Route::post('/u/{subdomain}/rsvp', [PublicInvitationController::class, 'storeRsvp'])->name('invitation.public.rsvp');
 
