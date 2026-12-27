@@ -20,7 +20,8 @@
     @if(session('status'))<p style="margin-bottom:16px;padding:12px 16px;border-radius:12px;background:#ECFDF3;color:#166534;font-size:14px">{{ session('status') }}</p>@endif
     @if($errors->any())<div style="margin-bottom:16px;color:#B91C1C;font-size:13px">@foreach($errors->all() as $e)<p>{{ $e }}</p>@endforeach</div>@endif
 
-    <div style="display:grid;gap:16px" class="lg:grid-cols-3">
+    <style>.al-grid{display:grid;gap:16px}@media(min-width:1024px){.al-grid{grid-template-columns:340px minmax(0,1fr);align-items:start}}</style>
+    <div class="al-grid">
         <form method="POST" action="{{ route('album.update') }}" style="background:#fff;border:1px solid #EFE5E6;border-radius:18px;padding:20px;display:grid;gap:12px;align-content:start" x-data="{ privacy: @js($album->privacy ?: 'family') }">
             @csrf @method('PUT')
             <h2 style="font-weight:700;color:#470519">Privasi &amp; Info</h2>
@@ -28,7 +29,7 @@
             <label style="display:grid;gap:4px;font-size:13px">Keterangan<textarea name="description" rows="2" maxlength="1000" style="{{ $in }}">{{ old('description', $album->description) }}</textarea></label>
             <div style="display:grid;gap:8px">
                 @foreach(\App\Models\Album::PRIVACY as $key => $opt)
-                <label style="display:flex;gap:10px;padding:12px;border-radius:12px;border:1px solid #EDE2E3;cursor:pointer" :style="privacy === @js($key) && 'border-color:#470519;box-shadow:inset 0 0 0 1px #470519'">
+                <label style="display:flex;gap:10px;padding:12px;border-radius:12px;border:1px solid #EDE2E3;cursor:pointer" :style="privacy === @js($key) ? { borderColor: '#470519', boxShadow: 'inset 0 0 0 1px #470519' } : {}">
                     <input type="radio" name="privacy" value="{{ $key }}" x-model="privacy" style="accent-color:#470519;margin-top:3px">
                     <span><strong style="font-size:14px">{{ $opt['label'] }}</strong><span style="display:block;font-size:12px;color:#8a7a7d">{{ $opt['hint'] }}</span></span>
                 </label>
@@ -47,7 +48,7 @@
             <button style="padding:12px;border-radius:999px;background:#470519;color:#fff;font-weight:600;font-size:14px">Simpan</button>
         </form>
 
-        <div class="lg:col-span-2" style="display:grid;gap:16px;align-content:start">
+        <div style="display:grid;gap:16px;align-content:start">
             <form method="POST" action="{{ route('invitation.gallery.store') }}" enctype="multipart/form-data" style="background:#fff;border:1px solid #EFE5E6;border-radius:18px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:end">
                 @csrf <input type="hidden" name="return" value="album">
                 <label style="flex:1 1 220px;display:grid;gap:4px;font-size:13px">Tambah foto / video (maks 10 file, video ≤ 40MB)
