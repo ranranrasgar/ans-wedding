@@ -2,7 +2,11 @@
      Hanya aktif di layar < 768px; tampilan desktop tidak berubah. --}}
 @php
     $mUndanganActive = request()->is('undangan', 'undangan/*');
-    $mAkunActive = ! $mUndanganActive && request()->is('dashboard', 'dashboard/*', 'profile', 'undangan-saya', 'undangan-saya/*', 'booking', 'booking/*', 'mitra', 'mitra/*', 'admin', 'admin/*');
+    $mAkunActive = ! $mUndanganActive && request()->is(
+        'dashboard', 'dashboard/*', 'profile', 'notifikasi',
+        'favorit', 'pesan', 'pesan/*', 'album', 'mulai', 'mulai/*',
+        'undangan-saya', 'undangan-saya/*', 'booking', 'booking/*', 'mitra', 'mitra/*', 'admin', 'admin/*'
+    );
     $tabs = [
         ['url' => url('/'), 'icon' => 'home', 'label' => 'Beranda', 'active' => request()->is('/')],
         ['url' => url('/paket'), 'icon' => 'inventory_2', 'label' => 'Paket', 'active' => request()->is('paket', 'paket/*', 'kategori/*')],
@@ -146,10 +150,16 @@
             <h3>Akun</h3>
             <div class="ma-list">
                 <a href="{{ $homeUrl }}" class="ma-row"><span class="material-symbols-outlined">space_dashboard</span>Dashboard Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
+                @if(auth()->user()->hasRole('admin'))
+                <a href="{{ route('admin.chat.index') }}" class="ma-row"><span class="material-symbols-outlined">forum</span>Pesan Support<span class="material-symbols-outlined chev">chevron_right</span></a>
+                @elseif(auth()->user()->vendor)
+                <a href="{{ route('mitra.chat.index') }}" class="ma-row"><span class="material-symbols-outlined">chat</span>Pesan Customer<span class="material-symbols-outlined chev">chevron_right</span></a>
+                @else
                 <a href="{{ route('favorites.index') }}" class="ma-row"><span class="material-symbols-outlined">favorite</span>Favorit Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('chat.index') }}" class="ma-row"><span class="material-symbols-outlined">chat</span>Pesan<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('album.index') }}" class="ma-row"><span class="material-symbols-outlined">photo_library</span>Album Pengantin<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('onboarding') }}" class="ma-row"><span class="material-symbols-outlined">tune</span>Rencana Pernikahan<span class="material-symbols-outlined chev">chevron_right</span></a>
+                @endif
                 <a href="{{ route('notifications.index') }}" class="ma-row"><span class="material-symbols-outlined">notifications</span>Notifikasi Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
                 <a href="{{ route('invitation.edit') }}" class="ma-row"><span class="material-symbols-outlined">edit_note</span>Undangan Saya<span class="material-symbols-outlined chev">chevron_right</span></a>

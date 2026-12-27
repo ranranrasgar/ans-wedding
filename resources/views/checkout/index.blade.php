@@ -104,12 +104,18 @@
                 <div class="mb-md" x-data="{ code: @js(old('promo_code', '')), promo: null, error: '', busy: false,
                         fmt(n) { return 'Rp ' + Number(n).toLocaleString('id-ID') },
                         async check() {
-                            this.error = ''; this.promo = null; if (!this.code.trim()) return; this.busy = true;
-                            const body = new FormData(); body.append('promo_code', this.code); body.append('package', @js($packageSlug ?? ''));
-                            body.append('guest_count', document.getElementById('guest_count')?.value || {{ $guests }});
-                            const r = await fetch(@js(route('checkout.promo')), { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body });
-                            const d = await r.json(); this.busy = false;
-                            if (r.ok) { this.promo = d } else { this.error = (d.errors && d.errors.promo_code && d.errors.promo_code[0]) || d.message || 'Kode promo tidak valid.' }
+                            this.error = ''; this.promo = null; if (!this.code.trim() || this.busy) return; this.busy = true;
+                            try {
+                                const body = new FormData(); body.append('promo_code', this.code); body.append('package', @js($packageSlug ?? ''));
+                                body.append('guest_count', document.getElementById('guest_count')?.value || {{ $guests }});
+                                const r = await fetch(@js(route('checkout.promo')), { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body });
+                                const d = await r.json();
+                                if (r.ok) { this.promo = d } else { this.error = (d.errors && d.errors.promo_code && d.errors.promo_code[0]) || d.message || 'Kode promo tidak valid.' }
+                            } catch (e) {
+                                this.error = 'Gagal memeriksa kode promo. Silakan coba lagi.';
+                            } finally {
+                                this.busy = false;
+                            }
                         } }">
                     <label for="promo_code" class="font-label-md text-label-md text-on-surface mb-xs block">Kode Promo</label>
                     <div class="flex gap-2">

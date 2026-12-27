@@ -70,6 +70,23 @@ class PromoTest extends TestCase
         $this->assertSame(18_000_000, app(VendorBalance::class)->summary($booking->vendor)['available_balance']);
     }
 
+    public function test_admin_can_create_promo_with_blank_min_order(): void
+    {
+        $admin = User::factory()->create();
+        $admin->roles()->attach(Role::firstOrCreate(['name' => 'admin'], ['display_name' => 'Admin'])->id);
+
+        $this->actingAs($admin)->post('/admin/promos', [
+            'code' => 'TANPAMINIMAL',
+            'name' => 'Promo Tanpa Minimal',
+            'discount_type' => 'fixed',
+            'discount_value' => 250_000,
+            'min_order' => '',
+            'per_user_limit' => 1,
+        ])->assertRedirect('/admin/promos');
+
+        $this->assertDatabaseHas('promos', ['code' => 'TANPAMINIMAL', 'min_order' => 0]);
+    }
+
     public function test_invalid_expired_and_vendor_specific_promos_are_rejected(): void
     {
         $package = $this->package();

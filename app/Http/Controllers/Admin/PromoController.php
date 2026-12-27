@@ -81,6 +81,9 @@ class PromoController extends Controller
             'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
         ], ['code.regex' => 'Kode hanya huruf, angka, - atau _.']);
 
-        return $data + ['min_order' => 0, 'is_active' => $promo?->is_active ?? true];
+        $data['min_order'] = (int) ($data['min_order'] ?? 0);
+        $data['is_active'] = $promo?->is_active ?? true;
+
+        return $data;
     }
 }

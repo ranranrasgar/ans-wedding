@@ -37,7 +37,7 @@
             <p class="font-label-sm text-label-sm text-on-surface-variant">Sedang Diproses</p>
             <p class="font-headline-lg text-[18px] sm:text-headline-lg text-secondary mt-1 break-words">{{ $rp($summary['pending_payouts']) }}</p>
         </div>
-        <div class="bg-surface-white border border-primary/40 rounded-[16px] p-lg">
+        <div class="col-span-2 lg:col-span-1 bg-surface-white border border-primary/40 rounded-[16px] p-md sm:p-lg min-w-0">
             <p class="font-label-sm text-label-sm text-primary">Saldo Siap Dicairkan</p>
             <p class="font-headline-lg text-[18px] sm:text-headline-lg text-primary mt-1 break-words">{{ $rp($summary['available_balance']) }}</p>
         </div>

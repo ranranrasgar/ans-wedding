@@ -96,28 +96,37 @@
 <script>
 function chatRoom(o) {
     return {
-        me: o.me, messages: o.initial, timer: null,
+        me: o.me, messages: o.initial, timer: null, sending: false,
         last() { return this.messages.length ? this.messages[this.messages.length - 1].ts : 0 },
-        scroll() { this.$nextTick(() => { this.$refs.box.scrollTop = this.$refs.box.scrollHeight }) },
+        scroll() { this.$nextTick(() => { if (this.$refs.box) this.$refs.box.scrollTop = this.$refs.box.scrollHeight }) },
         start() {
             this.scroll();
             window.addEventListener('chat-send', (e) => this.send(e.detail.el));
             this.timer = setInterval(() => this.fetchNew(), 5000);
         },
         async fetchNew() {
-            const r = await fetch(o.poll + '?after=' + this.last(), { headers: { 'Accept': 'application/json' } });
-            if (!r.ok) return;
-            const d = await r.json();
-            const known = new Set(this.messages.map(m => m.id));
-            const fresh = d.messages.filter(m => !known.has(m.id));
-            if (fresh.length) { this.messages.push(...fresh); this.scroll(); }
+            try {
+                const r = await fetch(o.poll + '?after=' + this.last(), { headers: { 'Accept': 'application/json' } });
+                if (!r.ok) return;
+                const d = await r.json();
+                const known = new Set(this.messages.map(m => m.id));
+                const fresh = d.messages.filter(m => !known.has(m.id));
+                if (fresh.length) { this.messages.push(...fresh); this.scroll(); }
+            } catch (e) {}
         },
         async send(form) {
+            if (this.sending) return;
             const ta = form.querySelector('textarea'); const body = ta.value.trim(); if (!body) return;
-            ta.value = '';
-            const f = new FormData(); f.append('body', body);
-            const r = await fetch(o.send, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: f });
-            if (r.ok) { const d = await r.json(); this.messages.push(d.message); this.scroll(); } else { ta.value = body; alert('Pesan gagal dikirim.'); }
+            this.sending = true; ta.value = '';
+            try {
+                const f = new FormData(); f.append('body', body);
+                const r = await fetch(o.send, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: f });
+                if (r.ok) { const d = await r.json(); this.messages.push(d.message); this.scroll(); } else { ta.value = body; alert('Pesan gagal dikirim.'); }
+            } catch (e) {
+                ta.value = body; alert('Koneksi bermasalah. Pesan gagal dikirim.');
+            } finally {
+                this.sending = false; ta.focus();
+            }
         },
     };
 }
