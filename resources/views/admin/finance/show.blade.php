@@ -18,6 +18,8 @@
     </div>
 </div>
 
+@include('admin._flash')
+
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
     <div class="xl:col-span-2 space-y-6">
         <section class="bg-surface-white border border-border-subtle rounded-2xl p-6">
@@ -28,6 +30,13 @@
             <div class="mt-3 pt-3 border-t border-border-subtle space-y-1 text-[13px]">
                 <div class="flex justify-between"><span>Total</span><span>{{ $rp($booking->total_amount) }}</span></div>
                 <div class="flex justify-between"><span>Dibayar</span><span>{{ $rp($booking->paid_amount) }}</span></div>
+                @if($booking->refunded_amount > 0)
+                <div class="flex justify-between text-red-700"><span>Dikembalikan ke customer</span><span>- {{ $rp($booking->refunded_amount) }}</span></div>
+                @endif
+                @if($booking->commission_rate !== null)
+                <div class="flex justify-between text-on-surface-variant"><span>Komisi platform (dikunci)</span><span>{{ rtrim(rtrim(number_format((float) $booking->commission_rate, 2, ',', '.'), '0'), ',') }}%</span></div>
+                <div class="flex justify-between text-on-surface-variant"><span>Hak bersih vendor</span><span>{{ $rp(app(\App\Services\VendorBalance::class)->netShare($booking)) }}{{ in_array($booking->status, \App\Services\VendorBalance::RELEASED_STATUSES, true) ? '' : ' (ditahan)' }}</span></div>
+                @endif
                 <div class="flex justify-between font-semibold text-[#6F1D33]"><span>Sisa</span><span>{{ $rp($booking->remaining_amount) }}</span></div>
             </div>
         </section>
@@ -67,6 +76,53 @@
                 </tbody>
             </table>
         </section>
+
+        @if($booking->refunds->isNotEmpty())
+        <section class="bg-surface-white border border-border-subtle rounded-2xl p-6 text-[13px]">
+            <h3 class="font-['Playfair_Display'] text-[18px] font-bold text-[#470519] mb-3">Refund ke Customer</h3>
+            @foreach($booking->refunds as $refund)
+            <div class="flex flex-wrap justify-between gap-3 py-2 border-b border-border-subtle last:border-0">
+                <div>
+                    <p class="font-semibold">{{ $rp($refund->amount) }} · ref {{ $refund->transfer_reference }}</p>
+                    <p class="text-on-surface-variant">{{ $refund->reason }}</p>
+                    <p class="text-[12px] text-on-surface-variant">{{ $refund->created_at->translatedFormat('d M Y H:i') }} oleh {{ $refund->processor?->full_name ?? 'Admin' }}</p>
+                </div>
+                @if($refund->proof_url)<a href="{{ $refund->proof_url }}" target="_blank" rel="noopener" class="text-[#6F1D33] font-semibold hover:underline">Bukti transfer</a>@endif
+            </div>
+            @endforeach
+        </section>
+        @endif
+
+        @if($booking->canBeCancelledByAdmin())
+        <section class="bg-surface-white border border-red-200 rounded-2xl p-6 text-[13px]" x-data="{ open: false, amount: {{ $booking->refundableAmount() }} }">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h3 class="font-['Playfair_Display'] text-[18px] font-bold text-[#470519]">Batalkan &amp; Refund</h3>
+                    <p class="text-on-surface-variant">Transfer refund dari rekening platform ke customer, lalu catat di sini. Dana yang tidak dikembalikan menjadi hak vendor.</p>
+                </div>
+                <button type="button" @click="open = !open" class="px-4 py-2 rounded-full border border-red-300 text-red-700 font-semibold" x-text="open ? 'Tutup' : 'Batalkan Booking'">Batalkan Booking</button>
+            </div>
+            <form x-show="open" x-cloak method="POST" action="{{ route('admin.bookings.cancel', $booking->booking_number) }}" enctype="multipart/form-data" class="mt-4 grid gap-3 sm:grid-cols-2"
+                  onsubmit="return confirm('Batalkan booking ini? Tindakan ini tidak bisa dibatalkan.')">
+                @csrf
+                <label class="grid gap-1">Nominal refund (maks {{ $rp($booking->refundableAmount()) }})
+                    <input type="number" name="refund_amount" x-model.number="amount" min="0" max="{{ $booking->refundableAmount() }}" required class="px-3 py-2 rounded-xl border border-border-subtle">
+                </label>
+                <label class="grid gap-1">No. referensi transfer refund
+                    <input name="transfer_reference" value="{{ old('transfer_reference') }}" :required="amount > 0" class="px-3 py-2 rounded-xl border border-border-subtle">
+                </label>
+                <label class="grid gap-1 sm:col-span-2">Alasan pembatalan
+                    <textarea name="reason" rows="2" required class="px-3 py-2 rounded-xl border border-border-subtle">{{ old('reason') }}</textarea>
+                </label>
+                <label class="grid gap-1">Bukti transfer (opsional)
+                    <input type="file" name="proof" accept="image/*,application/pdf">
+                </label>
+                <p class="text-on-surface-variant self-end">Untuk vendor: <strong x-text="'Rp ' + Math.max(0, {{ $booking->refundableAmount() }} - (amount || 0)).toLocaleString('id-ID')"></strong> (sebelum komisi)</p>
+                @if($errors->any())<p class="sm:col-span-2 text-red-700">{{ $errors->first() }}</p>@endif
+                <div class="sm:col-span-2"><button class="px-5 py-2 rounded-full bg-red-700 text-white font-semibold">Batalkan & Catat Refund</button></div>
+            </form>
+        </section>
+        @endif
     </div>
 
     <aside class="space-y-6">

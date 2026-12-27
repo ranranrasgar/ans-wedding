@@ -27,6 +27,10 @@
                         </div>
                         <div class="text-center sm:text-left">
                             <h1 class="font-display-lg text-display-lg text-on-surface mb-1">{{ $vendor->name }}</h1>
+                            <div class="my-2 flex flex-wrap gap-2 justify-center sm:justify-start">
+                                @include('partials.favorite-button', ['type' => 'vendor', 'id' => $vendor->id])
+                                @if(auth()->user()?->vendor?->id !== $vendor->id)@include('partials.chat-button', ['type' => 'vendor', 'vendorId' => $vendor->id, 'label' => 'Chat Vendor'])@endif
+                            </div>
                             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 font-body-sm text-body-sm text-on-surface-variant">
                                 @if($vendor->city)<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">location_on</span> {{ $vendor->city }}{{ $vendor->province ? ', ' . $vendor->province : '' }}</span>@endif
                                 @if($vendor->verification_status === 'verified')

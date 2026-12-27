@@ -249,6 +249,12 @@ class BookingTest extends TestCase
         $this->assertSame('partially_paid', $booking->payment_status);
         $this->assertSame('confirmed', $booking->status);
         $this->assertSame(1, $booking->histories()->where('to_status', 'confirmed')->count());
+
+        // Komisi dikunci saat dana pertama masuk; perubahan pengaturan sesudahnya tidak berpengaruh.
+        $lockedRate = (float) $booking->commission_rate;
+        $this->assertSame((float) app(\App\Services\VendorBalance::class)->commissionRate(), $lockedRate);
+        \App\Models\Setting::put(['platform_commission_percent' => '25']);
+        $this->assertSame($lockedRate, (float) $booking->fresh()->commission_rate);
     }
 
     public function test_notification_with_bad_signature_is_rejected(): void

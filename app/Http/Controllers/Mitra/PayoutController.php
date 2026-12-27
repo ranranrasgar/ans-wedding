@@ -52,7 +52,7 @@ class PayoutController extends Controller
             'account_number.regex' => 'Nomor rekening hanya boleh berisi angka, spasi, atau tanda hubung.',
         ]);
 
-        DB::transaction(function () use ($vendor, $data, $request) {
+        $account = DB::transaction(function () use ($vendor, $data, $request) {
             $hasAny = $vendor->bankAccounts()->exists();
             $makePrimary = ! $hasAny || $request->boolean('is_primary');
 
@@ -60,17 +60,26 @@ class PayoutController extends Controller
                 $vendor->bankAccounts()->update(['is_primary' => false]);
             }
 
-            $vendor->bankAccounts()->create([
+            return $vendor->bankAccounts()->create([
                 'bank_name' => trim($data['bank_name']),
                 'account_number' => trim($data['account_number']),
                 'account_holder_name' => trim($data['account_holder_name']),
                 'branch_name' => ! empty($data['branch_name']) ? trim($data['branch_name']) : null,
                 'is_primary' => $makePrimary,
-                'verification_status' => 'verified',
+                // Rekening baru dicek admin dulu agar dana tidak terkirim ke rekening yang salah/disusupkan.
+                'verification_status' => 'pending',
             ]);
         });
 
-        return back()->with('status', 'Rekening bank berhasil ditambahkan.');
+        app(\App\Services\NotificationHub::class)->notifyAdmins(
+            eventKey: 'bank_account.submitted.admin',
+            title: 'Rekening Vendor Perlu Diverifikasi',
+            message: "Vendor {$vendor->name} menambahkan rekening {$account->bank_name} {$account->account_number} a.n. {$account->account_holder_name}.",
+            actionUrl: url('/admin/payouts#rekening'),
+            options: ['icon' => 'account_balance', 'action_label' => 'Verifikasi Rekening'],
+        );
+
+        return back()->with('status', 'Rekening bank ditambahkan dan menunggu verifikasi Admin sebelum bisa dipakai untuk pencairan.');
     }
 
     public function setPrimaryBankAccount(Request $request, string $id): RedirectResponse
@@ -127,10 +136,17 @@ class PayoutController extends Controller
                 ]);
             }
 
+            if (! $bank->isVerified()) {
+                throw ValidationException::withMessages([
+                    'bank_account_id' => 'Rekening ini belum diverifikasi Admin. Pilih rekening yang sudah terverifikasi.',
+                ]);
+            }
+
             $summary = $this->balance->summary($lockedVendor);
             if ($data['amount'] > $summary['available_balance']) {
                 throw ValidationException::withMessages([
-                    'amount' => 'Nominal pencairan melebihi saldo siap tarik (Rp ' . number_format($summary['available_balance'], 0, ',', '.') . ').',
+                    'amount' => 'Nominal pencairan melebihi saldo siap tarik (Rp ' . number_format($summary['available_balance'], 0, ',', '.') . '). '
+                        . 'Dana booking baru bisa dicairkan setelah acaranya selesai.',
                 ]);
             }
 

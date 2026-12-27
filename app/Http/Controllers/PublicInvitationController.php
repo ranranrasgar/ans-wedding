@@ -87,6 +87,9 @@ class PublicInvitationController extends Controller
         }
 
         $album = Album::with('media')->where('user_id', $invitation->user_id)->first();
+        if ($album && ! $album->isShared() && ! $isOwner) {
+            $album = null;
+        }
         $rsvps = $invitation->rsvps()->latest()->limit(50)->get();
 
         $rawTo = $request->query('to');

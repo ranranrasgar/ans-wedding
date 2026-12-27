@@ -32,6 +32,7 @@
                     </div>
                 </div>
                 <h1 class="font-headline-lg text-headline-lg md:font-display-lg md:text-display-lg text-primary mb-md">{{ $package->name }}</h1>
+                <div class="mb-md">@include('partials.favorite-button', ['type' => 'package', 'id' => $package->id])</div>
                 <div class="flex flex-wrap gap-lg text-on-surface-variant font-body-md text-body-md">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined icon-thin">location_on</span>

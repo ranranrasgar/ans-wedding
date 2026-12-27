@@ -255,7 +255,7 @@ class InvitationController extends Controller
             }
         }
 
-        return redirect('/undangan-saya#galeri')->with('status', 'Media galeri berhasil ditambahkan ke album.');
+        return redirect($request->input('return') === 'album' ? '/album' : '/undangan-saya#galeri')->with('status', 'Media galeri berhasil ditambahkan ke album.');
     }
 
     public function destroyGalleryPhoto(Request $request, string $id): RedirectResponse
@@ -271,7 +271,7 @@ class InvitationController extends Controller
             $album->update(['cover_url' => $nextCover]);
         }
 
-        return redirect('/undangan-saya#galeri')->with('status', 'Media dihapus dari album.');
+        return redirect($request->input('return') === 'album' ? '/album' : '/undangan-saya#galeri')->with('status', 'Media dihapus dari album.');
     }
 
     public function pay(Request $request): RedirectResponse

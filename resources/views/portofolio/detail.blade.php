@@ -19,6 +19,7 @@
     <div class="relative z-10 px-margin-mobile md:px-gutter max-w-4xl mx-auto">
         <span class="font-title-caps text-title-caps text-secondary font-semibold tracking-[0.1em] mb-4 uppercase inline-block">Kisah Nyata</span>
         <h1 class="font-display-lg text-[44px] md:text-[72px] text-primary mb-4 leading-none">{{ $title }}</h1>
+        <div class="mb-3">@include('partials.favorite-button', ['type' => 'portfolio', 'id' => $portfolio->id])</div>
         @if($portfolio->couple_name && $portfolio->title !== $portfolio->couple_name)
         <p class="font-body-lg text-body-lg text-on-surface-variant">{{ $portfolio->title }}</p>
         @endif

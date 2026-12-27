@@ -112,8 +112,15 @@
             <div class="bg-surface-white rounded-[16px] shadow-[0_4px_20px_rgba(31,27,28,0.06)] p-lg sticky top-lg">
                 <h3 class="font-headline-md text-headline-md text-primary mb-md">Tagihan</h3>
                 <div class="space-y-sm mb-lg font-body-sm text-body-sm">
+                    @if($booking->discount_amount > 0)
+                    <div class="flex justify-between text-on-surface-variant"><span>Subtotal</span><span>{{ $rp($booking->subtotal) }}</span></div>
+                    <div class="flex justify-between" style="color:#15803D"><span>Potongan promo</span><span>- {{ $rp($booking->discount_amount) }}</span></div>
+                    @endif
                     <div class="flex justify-between"><span>Total</span><span>{{ $rp($booking->total_amount) }}</span></div>
                     <div class="flex justify-between"><span>Sudah dibayar</span><span>{{ $rp($booking->paid_amount) }}</span></div>
+                    @if($booking->refunded_amount > 0)
+                    <div class="flex justify-between" style="color:#B91C1C"><span>Dikembalikan ke customer</span><span>- {{ $rp($booking->refunded_amount) }}</span></div>
+                    @endif
                     <div class="flex justify-between font-label-md text-label-md text-primary"><span>Sisa</span><span>{{ $rp($booking->remaining_amount) }}</span></div>
                 </div>
 
@@ -136,6 +143,10 @@
                 @elseif($booking->payment_status === 'paid')
                 <p class="text-center font-label-md text-label-md text-primary">Lunas. Terima kasih!</p>
                 @endif
+            </div>
+            <div class="mt-md flex flex-wrap gap-2 justify-center">
+                @if($booking->vendor)@include('partials.chat-button', ['type' => 'vendor', 'vendorId' => $booking->vendor_id, 'bookingId' => $booking->id, 'label' => 'Chat Vendor'])@endif
+                @include('partials.chat-button', ['type' => 'support', 'bookingId' => $booking->id, 'label' => 'Bantuan / Komplain'])
             </div>
         </aside>
     </div>

@@ -111,6 +111,8 @@
                         @include('partials.notification-bell', ['variant' => 'desktop'])
                         @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
                         <a href="{{ route('invitation.edit') }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Undangan Digital & Galeri">mail</a>
+                        <a href="{{ route('favorites.index') }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Favorit Saya">favorite</a>
+                        <a href="{{ route('chat.index') }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Pesan">chat</a>
                         @endif
                         <a href="{{ $homeUrl }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Dashboard Saya">person</a>
                         <form method="POST" action="{{ route('logout') }}">
@@ -161,10 +163,13 @@
             @foreach(['/vendor' => 'Vendor', '/portofolio' => 'Portofolio', '/inspirasi' => 'Inspirasi'] as $path => $label)
             <a class="font-label-md text-label-md {{ request()->is(ltrim($path, '/'), ltrim($path, '/') . '/*') ? 'text-primary' : 'text-on-surface' }} hover:text-primary" href="{{ url($path) }}">{{ $label }}</a>
             @endforeach
-            <div class="border-t border-border-subtle pt-3 flex gap-4">
+            <div class="border-t border-border-subtle pt-3 flex flex-wrap gap-4">
                 @auth
                     <a href="{{ $homeUrl }}" class="font-label-md text-label-md text-primary">Dashboard Saya</a>
                     @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
+                    <a href="{{ route('favorites.index') }}" class="font-label-md text-label-md text-on-surface">Favorit</a>
+                    <a href="{{ route('chat.index') }}" class="font-label-md text-label-md text-on-surface">Pesan</a>
+                    <a href="{{ route('album.index') }}" class="font-label-md text-label-md text-on-surface">Album</a>
                     <a href="{{ route('invitation.edit') }}" class="font-label-md text-label-md text-secondary">Undangan Digital</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">

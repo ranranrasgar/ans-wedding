@@ -333,15 +333,31 @@ class VendorCompletePortalTest extends TestCase
         $admin = $this->createAdminUser();
 
         Setting::put(['platform_commission_percent' => '10']);
-        $this->createPaidBooking($vendor, 10_000_000, 10_000_000, 'BK-PAYOUT-01');
+        $booking = $this->createPaidBooking($vendor, 10_000_000, 10_000_000, 'BK-PAYOUT-01');
+        $booking->update(['commission_rate' => 10]);
 
-        // Gross 10jt, Komisi 10% (1jt), Hak bersih = 9jt
+        // Gross 10jt, Komisi 10% (1jt), Hak bersih = 9jt, masih ditahan karena acara belum selesai
         $balanceService = app(VendorBalance::class);
         $summary = $balanceService->summary($vendor);
         $this->assertSame(10_000_000, $summary['gross_paid']);
         $this->assertSame(1_000_000, $summary['platform_fee']);
         $this->assertSame(9_000_000, $summary['net_earned']);
-        $this->assertSame(9_000_000, $summary['available_balance']);
+        $this->assertSame(9_000_000, $summary['held_balance']);
+        $this->assertSame(0, $summary['available_balance']);
+
+        // Vendor tidak bisa menandai selesai sebelum hari acara
+        $booking->update(['status' => 'in_preparation']);
+        $this->actingAs($vendorUser)->post('/mitra/booking/BK-PAYOUT-01/status', ['status' => 'completed'])->assertSessionHas('error');
+        $this->assertSame('in_preparation', $booking->fresh()->status);
+
+        // Hari acara tiba -> vendor tandai selesai -> dana dilepas
+        $booking->update(['wedding_date' => today()->toDateString()]);
+        $this->actingAs($vendorUser)->post('/mitra/booking/BK-PAYOUT-01/status', ['status' => 'completed'])->assertSessionHas('status');
+        $this->assertSame('completed', $booking->fresh()->status);
+
+        // Persen komisi di pengaturan berubah, transaksi lama tetap memakai 10%
+        Setting::put(['platform_commission_percent' => '20']);
+        $this->assertSame(9_000_000, $balanceService->summary($vendor)['available_balance']);
 
         // Tambah 2 rekening bank
         $this->actingAs($vendorUser)->post('/mitra/rekening', [
@@ -358,6 +374,21 @@ class VendorCompletePortalTest extends TestCase
 
         $bca = VendorBankAccount::where('vendor_id', $vendor->id)->where('bank_name', 'BCA')->firstOrFail();
         $mandiri = VendorBankAccount::where('vendor_id', $vendor->id)->where('bank_name', 'Mandiri')->firstOrFail();
+        $this->assertSame('pending', $bca->verification_status);
+
+        // Rekening yang belum diverifikasi admin tidak bisa dipakai
+        $this->actingAs($vendorUser)->post('/mitra/pencairan', ['bank_account_id' => $bca->id, 'amount' => 1_000_000])
+            ->assertSessionHasErrors('bank_account_id');
+
+        // Admin menolak tanpa alasan -> ditolak validasi; dengan alasan -> rejected; lalu verifikasi keduanya
+        $this->actingAs($admin)->get('/admin/payouts')->assertOk()->assertSee('Menunggu Verifikasi')->assertSee('9876543210');
+        $this->actingAs($admin)->patch('/admin/bank-accounts/' . $bca->id, ['verification_status' => 'rejected'])->assertSessionHasErrors('verification_note');
+        $this->actingAs($admin)->patch('/admin/bank-accounts/' . $bca->id, ['verification_status' => 'rejected', 'verification_note' => 'Nama tidak cocok'])->assertRedirect();
+        $this->assertSame('rejected', $bca->fresh()->verification_status);
+        $this->actingAs($admin)->patch('/admin/bank-accounts/' . $bca->id, ['verification_status' => 'verified'])->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/bank-accounts/' . $mandiri->id, ['verification_status' => 'verified'])->assertRedirect();
+        $this->assertTrue($bca->fresh()->isVerified());
+        $this->actingAs($otherUser)->patch('/admin/bank-accounts/' . $bca->id, ['verification_status' => 'rejected', 'verification_note' => 'x'])->assertForbidden();
         $this->assertTrue($bca->is_primary);
         $this->assertFalse($mandiri->is_primary);
 
@@ -376,6 +407,7 @@ class VendorCompletePortalTest extends TestCase
             'bank_name' => 'BRI',
             'account_number' => '555666777',
             'account_holder_name' => 'Orang Lain',
+            'verification_status' => 'verified',
         ]);
         $this->actingAs($vendorUser)->post('/mitra/pencairan', [
             'bank_account_id' => $otherBank->id,
@@ -438,6 +470,48 @@ class VendorCompletePortalTest extends TestCase
             'status' => 'rejected',
         ])->assertSessionHas('error');
         $this->assertSame('paid', $payout2->fresh()->status);
+    }
+
+    public function test_admin_cancels_booking_with_partial_refund_and_rest_goes_to_vendor(): void
+    {
+        [$vendorUser, $vendor] = $this->createVendorUser('Vendor Refund', 'vrefund@test.com');
+        $admin = $this->createAdminUser();
+        $booking = $this->createPaidBooking($vendor, 10_000_000, 3_000_000, 'BK-REFUND-01');
+        $booking->update(['commission_rate' => 10]);
+        $balance = app(VendorBalance::class);
+        $this->assertSame(0, $balance->summary($vendor)['available_balance']);
+
+        // Validasi: refund melebihi dana masuk dan refund tanpa referensi ditolak
+        $this->actingAs($admin)->post('/admin/bookings/BK-REFUND-01/batal', ['refund_amount' => 3_000_001, 'reason' => 'x'])
+            ->assertSessionHasErrors('refund_amount');
+        $this->actingAs($admin)->post('/admin/bookings/BK-REFUND-01/batal', ['refund_amount' => 2_000_000, 'reason' => 'x'])
+            ->assertSessionHasErrors('transfer_reference');
+        $this->actingAs($vendorUser)->post('/admin/bookings/BK-REFUND-01/batal', ['refund_amount' => 0, 'reason' => 'x'])->assertForbidden();
+
+        // Refund 2jt, 1jt ditahan sebagai biaya pembatalan untuk vendor
+        $this->actingAs($admin)->get('/admin/bookings/BK-REFUND-01')->assertOk()->assertSee('Batalkan &amp; Refund', false);
+        $this->actingAs($admin)->post('/admin/bookings/BK-REFUND-01/batal', [
+            'refund_amount' => 2_000_000, 'reason' => 'Customer membatalkan acara', 'transfer_reference' => 'TRF-RF-01',
+        ])->assertSessionHas('status');
+
+        $booking->refresh();
+        $this->assertSame('cancelled', $booking->status);
+        $this->assertSame(2_000_000, (int) $booking->refunded_amount);
+        $this->assertSame(0, (int) $booking->remaining_amount);
+        $this->assertSame(1, $booking->refunds()->count());
+        $this->assertSame(900_000, $balance->summary($vendor)['available_balance']);
+        $this->actingAs($admin)->get('/admin/bookings/BK-REFUND-01')->assertOk()->assertSee('TRF-RF-01')->assertDontSee('Batalkan Booking');
+
+        // Booking yang sudah dibatalkan tidak bisa dibatalkan lagi
+        $this->actingAs($admin)->post('/admin/bookings/BK-REFUND-01/batal', ['refund_amount' => 0, 'reason' => 'lagi'])->assertSessionHas('error');
+
+        // Refund penuh -> status Dikembalikan, tidak ada hak vendor
+        $full = $this->createPaidBooking($vendor, 5_000_000, 1_500_000, 'BK-REFUND-02');
+        $this->actingAs($admin)->post('/admin/bookings/BK-REFUND-02/batal', [
+            'refund_amount' => 1_500_000, 'reason' => 'Vendor berhalangan', 'transfer_reference' => 'TRF-RF-02',
+        ])->assertSessionHas('status');
+        $this->assertSame('refunded', $full->fresh()->status);
+        $this->assertSame(900_000, $balance->summary($vendor)['available_balance']);
     }
 
     public function test_admin_can_configure_platform_commission_percentage(): void

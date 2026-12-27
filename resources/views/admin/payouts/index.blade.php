@@ -26,7 +26,7 @@
         <p class="text-[17px] sm:text-[22px] font-bold text-[#470519] mt-1 break-words">{{ $rp($stats['gross_paid']) }}</p>
     </div>
     <div class="bg-surface-white border border-border-subtle rounded-2xl p-4 sm:p-5 min-w-0">
-        <p class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Estimasi Komisi ({{ $stats['commission_rate'] }}%)</p>
+        <p class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">Komisi Platform</p>
         <p class="text-[17px] sm:text-[22px] font-bold text-on-surface mt-1 break-words">{{ $rp($stats['platform_fee']) }}</p>
     </div>
     <div class="bg-surface-white border border-border-subtle rounded-2xl p-4 sm:p-5 min-w-0">
@@ -38,6 +38,36 @@
         <p class="text-[17px] sm:text-[22px] font-bold text-emerald-700 mt-1 break-words">{{ $rp($stats['paid_total']) }}</p>
     </div>
 </div>
+
+@if($pendingBanks->isNotEmpty())
+<!-- Rekening menunggu verifikasi -->
+<div id="rekening" class="bg-surface-white border border-amber-300 rounded-2xl p-6 overflow-x-auto mb-8">
+    <h3 class="font-['Playfair_Display'] text-[20px] font-bold text-[#470519]">Rekening Vendor Menunggu Verifikasi ({{ $pendingBanks->count() }})</h3>
+    <p class="text-[13px] text-on-surface-variant mb-4">Cocokkan nama pemilik rekening dengan data legal vendor sebelum menyetujui. Rekening yang belum terverifikasi tidak bisa dipakai untuk pencairan.</p>
+    <table class="w-full text-left text-[13px] min-w-[760px]">
+        <thead><tr class="text-[11px] uppercase tracking-wider text-on-surface-variant border-b border-border-subtle">
+            <th class="py-2 pr-4">Vendor</th><th class="py-2 pr-4">Rekening</th><th class="py-2 pr-4">Diajukan</th><th class="py-2">Keputusan</th>
+        </tr></thead>
+        <tbody>
+        @foreach($pendingBanks as $bank)
+            <tr class="border-b border-border-subtle last:border-0 align-top">
+                <td class="py-3 pr-4 font-semibold"><a href="{{ route('admin.vendors.show', $bank->vendor_id) }}" class="text-[#6F1D33] hover:underline">{{ $bank->vendor?->name }}</a></td>
+                <td class="py-3 pr-4">{{ $bank->bank_name }} — <span class="font-mono">{{ $bank->account_number }}</span><div class="text-on-surface-variant">a.n. {{ $bank->account_holder_name }}{{ $bank->branch_name ? ' · ' . $bank->branch_name : '' }}</div></td>
+                <td class="py-3 pr-4 whitespace-nowrap">{{ $bank->created_at->translatedFormat('d M Y H:i') }}</td>
+                <td class="py-3">
+                    <form method="POST" action="{{ route('admin.banks.verify', $bank->id) }}" class="flex flex-wrap gap-2 items-center">
+                        @csrf @method('PATCH')
+                        <input name="verification_note" placeholder="Alasan bila ditolak" class="{{ $field }} w-52">
+                        <button name="verification_status" value="verified" class="px-4 py-2 rounded-full bg-emerald-700 text-white text-[12px] font-semibold">Verifikasi</button>
+                        <button name="verification_status" value="rejected" class="px-4 py-2 rounded-full border border-red-300 text-red-700 text-[12px] font-semibold">Tolak</button>
+                    </form>
+                </td>
+            </tr>
+        @endforeach
+        </tbody>
+    </table>
+</div>
+@endif
 
 <!-- Filter -->
 <form method="GET" class="flex flex-wrap gap-3 mb-6">
@@ -140,6 +170,7 @@
                 <th class="py-3 pr-4 font-semibold text-right">Uang Masuk</th>
                 <th class="py-3 pr-4 font-semibold text-right">Komisi Platform</th>
                 <th class="py-3 pr-4 font-semibold text-right">Hak Bersih</th>
+                <th class="py-3 pr-4 font-semibold text-right">Ditahan</th>
                 <th class="py-3 pr-4 font-semibold text-right">Sudah Dicairkan</th>
                 <th class="py-3 pr-4 font-semibold text-right">Diproses</th>
                 <th class="py-3 font-semibold text-right">Saldo Siap Tarik</th>
@@ -154,6 +185,7 @@
                 <td class="py-3 pr-4 text-right whitespace-nowrap">{{ $rp($b['gross_paid']) }}</td>
                 <td class="py-3 pr-4 text-right whitespace-nowrap">{{ $rp($b['platform_fee']) }}</td>
                 <td class="py-3 pr-4 text-right whitespace-nowrap">{{ $rp($b['net_earned']) }}</td>
+                <td class="py-3 pr-4 text-right whitespace-nowrap">{{ $rp($b['held_balance']) }}</td>
                 <td class="py-3 pr-4 text-right whitespace-nowrap">{{ $rp($b['paid_payouts']) }}</td>
                 <td class="py-3 pr-4 text-right whitespace-nowrap">{{ $rp($b['pending_payouts']) }}</td>
                 <td class="py-3 text-right whitespace-nowrap font-bold text-[#470519]">{{ $rp($b['available_balance']) }}</td>
@@ -161,7 +193,7 @@
             @endif
             @empty
             <tr>
-                <td colspan="7" class="py-6 text-center text-on-surface-variant">Belum ada data vendor.</td>
+                <td colspan="8" class="py-6 text-center text-on-surface-variant">Belum ada data vendor.</td>
             </tr>
             @endforelse
         </tbody>

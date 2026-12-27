@@ -50,6 +50,7 @@ Route::get('/paket/{slug}/ketersediaan', [CatalogController::class, 'packageAvai
 Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'show']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
+    Route::post('/checkout/promo', [CheckoutController::class, 'previewPromo'])->name('checkout.promo');
     Route::get('/checkout/selesai', [CheckoutController::class, 'success']);
     Route::get('/booking/{number}', [BookingController::class, 'show']);
     Route::post('/booking/{number}/bayar', [BookingController::class, 'pay']);
@@ -79,6 +80,10 @@ Route::middleware('auth')->prefix('mitra')->group(function () {
 
         Route::get('/transaksi', [Mitra\TransactionController::class, 'index'])->name('mitra.transactions');
 
+        Route::get('/pesan', [App\Http\Controllers\ChatController::class, 'index'])->defaults('scope', 'vendor')->name('mitra.chat.index');
+        Route::get('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'show'])->defaults('scope', 'vendor')->name('mitra.chat.show');
+        Route::post('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'send'])->defaults('scope', 'vendor')->name('mitra.chat.send');
+        Route::get('/pesan/{id}/baru', [App\Http\Controllers\ChatController::class, 'poll'])->defaults('scope', 'vendor')->name('mitra.chat.poll');
         Route::get('/pencairan', [Mitra\PayoutController::class, 'index'])->name('mitra.payouts');
         Route::post('/pencairan', [Mitra\PayoutController::class, 'requestPayout'])->name('mitra.payouts.store');
         Route::post('/rekening', [Mitra\PayoutController::class, 'storeBankAccount'])->name('mitra.banks.store');
@@ -120,6 +125,18 @@ Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/pesan', [App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
+    Route::post('/pesan/mulai', [App\Http\Controllers\ChatController::class, 'start'])->name('chat.start');
+    Route::get('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
+    Route::post('/pesan/{id}', [App\Http\Controllers\ChatController::class, 'send'])->name('chat.send');
+    Route::get('/pesan/{id}/baru', [App\Http\Controllers\ChatController::class, 'poll'])->name('chat.poll');
+    Route::get('/album', [App\Http\Controllers\AlbumController::class, 'index'])->name('album.index');
+    Route::put('/album', [App\Http\Controllers\AlbumController::class, 'update'])->name('album.update');
+    Route::get('/mulai', [App\Http\Controllers\OnboardingController::class, 'show'])->name('onboarding');
+    Route::post('/mulai', [App\Http\Controllers\OnboardingController::class, 'store'])->name('onboarding.store');
+    Route::get('/mulai/rencana', [App\Http\Controllers\OnboardingController::class, 'result'])->name('onboarding.result');
+    Route::get('/favorit', [App\Http\Controllers\FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/favorit', [App\Http\Controllers\FavoriteController::class, 'toggle'])->name('favorites.toggle');
     Route::get('/notifikasi', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/notifikasi/{id}/baca', [App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');
@@ -142,6 +159,7 @@ Route::middleware('auth')->group(function () {
 
 // Fallback tautan undangan digital & galeri di domain utama (bila DNS wildcard belum aktif / preview cepat)
 Route::get('/u/{subdomain}', [PublicInvitationController::class, 'showByPath'])->name('invitation.public');
+Route::get('/album/bagikan/{token}', [App\Http\Controllers\AlbumController::class, 'shared'])->name('album.shared');
 Route::get('/u/{subdomain}/galeri', [PublicInvitationController::class, 'galleryByPath'])->name('invitation.public.gallery');
 Route::post('/u/{subdomain}/rsvp', [PublicInvitationController::class, 'storeRsvp'])->name('invitation.public.rsvp');
 
@@ -178,6 +196,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/bookings/{number}', [Admin\FinanceController::class, 'show'])->name('admin.bookings.show');
     Route::get('/admin/payouts', [Admin\PayoutController::class, 'index'])->name('admin.payouts');
     Route::patch('/admin/payouts/{id}', [Admin\PayoutController::class, 'update'])->name('admin.payouts.update');
+    Route::get('/admin/pesan', [App\Http\Controllers\ChatController::class, 'index'])->defaults('scope', 'admin')->name('admin.chat.index');
+    Route::get('/admin/pesan/{id}', [App\Http\Controllers\ChatController::class, 'show'])->defaults('scope', 'admin')->name('admin.chat.show');
+    Route::post('/admin/pesan/{id}', [App\Http\Controllers\ChatController::class, 'send'])->defaults('scope', 'admin')->name('admin.chat.send');
+    Route::get('/admin/pesan/{id}/baru', [App\Http\Controllers\ChatController::class, 'poll'])->defaults('scope', 'admin')->name('admin.chat.poll');
+    Route::get('/admin/promos', [Admin\PromoController::class, 'index'])->name('admin.promos');
+    Route::post('/admin/promos', [Admin\PromoController::class, 'store'])->name('admin.promos.store');
+    Route::get('/admin/promos/{id}/edit', [Admin\PromoController::class, 'edit'])->name('admin.promos.edit');
+    Route::put('/admin/promos/{id}', [Admin\PromoController::class, 'update'])->name('admin.promos.update');
+    Route::patch('/admin/promos/{id}/status', [Admin\PromoController::class, 'toggle'])->name('admin.promos.toggle');
+    Route::delete('/admin/promos/{id}', [Admin\PromoController::class, 'destroy'])->name('admin.promos.destroy');
+    Route::patch('/admin/bank-accounts/{id}', [Admin\PayoutController::class, 'verifyBankAccount'])->name('admin.banks.verify');
+    Route::post('/admin/bookings/{number}/batal', [Admin\FinanceController::class, 'cancel'])->name('admin.bookings.cancel');
 
     Route::get('/admin/categories', [Admin\CategoryController::class, 'index'])->name('admin.categories');
     Route::get('/admin/categories/create', [Admin\CategoryController::class, 'create'])->name('admin.categories.create');

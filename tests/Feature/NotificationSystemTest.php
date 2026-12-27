@@ -202,7 +202,7 @@ class NotificationSystemTest extends TestCase
             'user_id' => $customer->id,
             'wedding_profile_id' => $profile->id,
             'vendor_id' => $vendor->id,
-            'wedding_date' => now()->addMonths(2)->toDateString(),
+            'wedding_date' => today()->toDateString(), // selesai baru boleh pada/sesudah hari acara
             'subtotal' => 10_000_000,
             'total_amount' => 10_000_000,
             'dp_amount' => 3_000_000,

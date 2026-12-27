@@ -67,6 +67,8 @@ class DashboardController extends Controller
             'recommendedVendors' => $recommendedVendors,
             'invitation' => $user->invitation,
             'invitationStatus' => $invitationAccess->statusSummary($user, $user->invitation),
+            'needsOnboarding' => \App\Support\WeddingPlan::needsOnboarding($profile),
+            'timeline' => \App\Support\WeddingPlan::timeline($profile, $bookings),
         ]);
     }
 }
