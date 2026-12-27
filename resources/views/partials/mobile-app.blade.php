@@ -146,6 +146,7 @@
             <h3>Akun</h3>
             <div class="ma-list">
                 <a href="{{ $homeUrl }}" class="ma-row"><span class="material-symbols-outlined">space_dashboard</span>Dashboard Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
+                <a href="{{ route('favorites.index') }}" class="ma-row"><span class="material-symbols-outlined">favorite</span>Favorit Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 <a href="{{ route('notifications.index') }}" class="ma-row"><span class="material-symbols-outlined">notifications</span>Notifikasi Saya<span class="material-symbols-outlined chev">chevron_right</span></a>
                 @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
                 <a href="{{ route('invitation.edit') }}" class="ma-row"><span class="material-symbols-outlined">edit_note</span>Undangan Saya<span class="material-symbols-outlined chev">chevron_right</span></a>

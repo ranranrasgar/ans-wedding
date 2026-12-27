@@ -120,6 +120,8 @@ Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/favorit', [App\Http\Controllers\FavoriteController::class, 'index'])->name('favorites.index');
+    Route::post('/favorit', [App\Http\Controllers\FavoriteController::class, 'toggle'])->name('favorites.toggle');
     Route::get('/notifikasi', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/baca-semua', [App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/notifikasi/{id}/baca', [App\Http\Controllers\NotificationController::class, 'read'])->name('notifications.read');

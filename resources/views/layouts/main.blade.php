@@ -111,6 +111,7 @@
                         @include('partials.notification-bell', ['variant' => 'desktop'])
                         @if(! auth()->user()->hasRole('admin') && ! auth()->user()->vendor)
                         <a href="{{ route('invitation.edit') }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Undangan Digital & Galeri">mail</a>
+                        <a href="{{ route('favorites.index') }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Favorit Saya">favorite</a>
                         @endif
                         <a href="{{ $homeUrl }}" class="material-symbols-outlined hover:text-primary transition-colors" title="Dashboard Saya">person</a>
                         <form method="POST" action="{{ route('logout') }}">
