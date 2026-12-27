@@ -114,6 +114,9 @@
                 <div class="space-y-sm mb-lg font-body-sm text-body-sm">
                     <div class="flex justify-between"><span>Total</span><span>{{ $rp($booking->total_amount) }}</span></div>
                     <div class="flex justify-between"><span>Sudah dibayar</span><span>{{ $rp($booking->paid_amount) }}</span></div>
+                    @if($booking->refunded_amount > 0)
+                    <div class="flex justify-between" style="color:#B91C1C"><span>Dikembalikan ke customer</span><span>- {{ $rp($booking->refunded_amount) }}</span></div>
+                    @endif
                     <div class="flex justify-between font-label-md text-label-md text-primary"><span>Sisa</span><span>{{ $rp($booking->remaining_amount) }}</span></div>
                 </div>
 

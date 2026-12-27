@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Vendor;
+use App\Models\VendorBankAccount;
 use App\Models\VendorPayout;
 use App\Services\VendorBalance;
 use App\Support\MediaStorage;
@@ -40,8 +41,8 @@ class PayoutController extends Controller
             ->withQueryString();
 
         $rate = $this->balance->commissionRate();
-        $grossPaid = (int) Booking::sum('paid_amount');
-        $estimatedFee = (int) round($grossPaid * $rate / 100);
+        $grossPaid = (int) Booking::sum('paid_amount') - (int) Booking::sum('refunded_amount');
+        $estimatedFee = $this->balance->platformFeeTotal();
 
         $stats = [
             'gross_paid' => $grossPaid,
@@ -62,7 +63,38 @@ class PayoutController extends Controller
             'statuses' => VendorPayout::STATUS_LABELS,
             'vendors' => $vendors,
             'vendorBalances' => $vendorBalances,
+            'pendingBanks' => VendorBankAccount::with('vendor')->where('verification_status', 'pending')->oldest()->get(),
         ]);
+    }
+
+    /** Verifikasi rekening bank vendor sebelum boleh dipakai sebagai tujuan pencairan. */
+    public function verifyBankAccount(Request $request, string $id): RedirectResponse
+    {
+        $data = $request->validate([
+            'verification_status' => ['required', Rule::in(['verified', 'rejected'])],
+            'verification_note' => ['nullable', 'string', 'max:500', 'required_if:verification_status,rejected'],
+        ], ['verification_note.required_if' => 'Tulis alasan penolakan rekening.']);
+
+        $account = VendorBankAccount::with('vendor.user')->findOrFail($id);
+        $account->update([
+            'verification_status' => $data['verification_status'],
+            'verification_note' => $data['verification_note'] ?? null,
+            'verified_by' => $request->user()->id,
+            'verified_at' => now(),
+        ]);
+
+        $verified = $data['verification_status'] === 'verified';
+        app(\App\Services\NotificationHub::class)->sendToUser(
+            user: $account->vendor?->user,
+            eventKey: 'bank_account.verification.vendor',
+            title: $verified ? 'Rekening Bank Terverifikasi' : 'Rekening Bank Ditolak',
+            message: "Rekening {$account->bank_name} {$account->account_number} "
+                . ($verified ? 'sudah diverifikasi dan bisa dipakai untuk pencairan.' : 'ditolak. Alasan: ' . $account->verification_note),
+            actionUrl: url('/mitra/pencairan'),
+            options: ['icon' => 'account_balance', 'action_label' => 'Lihat Rekening', 'email' => $account->vendor?->email, 'phone' => $account->vendor?->phone],
+        );
+
+        return back()->with('status', 'Rekening ' . $account->bank_name . ' ' . ($verified ? 'diverifikasi.' : 'ditolak.'));
     }
 
     public function update(Request $request, string $id): RedirectResponse

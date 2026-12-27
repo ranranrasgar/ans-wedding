@@ -131,6 +131,12 @@ class VendorPortalTest extends TestCase
         $this->actingAs($user)->post($url, ['status' => 'in_preparation'])->assertRedirect();
         $this->assertSame('in_preparation', $booking->fresh()->status);
 
+        // Belum hari acara: belum boleh selesai
+        $booking->update(['wedding_date' => today()->addDay()->toDateString()]);
+        $this->actingAs($user)->post($url, ['status' => 'completed'])->assertSessionHas('error');
+        $this->assertSame('in_preparation', $booking->fresh()->status);
+
+        $booking->update(['wedding_date' => today()->toDateString()]);
         $this->actingAs($user)->post($url, ['status' => 'completed'])->assertRedirect();
         $booking->refresh();
         $this->assertSame('completed', $booking->status);

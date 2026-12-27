@@ -31,6 +31,11 @@ class BookingController extends Controller
             return back()->with('error', 'Status booking tidak dapat diubah ke tahap tersebut.');
         }
 
+        if ($data['status'] === 'completed' && $booking->wedding_date->isAfter(today())) {
+            return back()->with('error', 'Booking baru bisa ditandai selesai pada atau setelah hari acara ('
+                . $booking->wedding_date->translatedFormat('d M Y') . ').');
+        }
+
         if ($data['status'] === 'completed') {
             $booking->update(['completed_at' => now()]);
         }

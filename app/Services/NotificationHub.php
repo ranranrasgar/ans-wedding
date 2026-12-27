@@ -190,8 +190,9 @@ class NotificationHub
             return;
         }
 
-        if ($toStatus === 'cancelled') {
-            $reasonLine = $note ? "\nAlasan: {$note}" : '';
+        if (in_array($toStatus, ['cancelled', 'refunded'], true)) {
+            $reasonLine = ($note ? "\nAlasan: {$note}" : '')
+                . ($booking->refunded_amount > 0 ? "\nDana dikembalikan: Rp " . number_format($booking->refunded_amount, 0, ',', '.') : '');
             $this->sendToUser(
                 user: $booking->user,
                 eventKey: 'booking.cancelled.customer',

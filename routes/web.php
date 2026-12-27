@@ -178,6 +178,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/bookings/{number}', [Admin\FinanceController::class, 'show'])->name('admin.bookings.show');
     Route::get('/admin/payouts', [Admin\PayoutController::class, 'index'])->name('admin.payouts');
     Route::patch('/admin/payouts/{id}', [Admin\PayoutController::class, 'update'])->name('admin.payouts.update');
+    Route::patch('/admin/bank-accounts/{id}', [Admin\PayoutController::class, 'verifyBankAccount'])->name('admin.banks.verify');
+    Route::post('/admin/bookings/{number}/batal', [Admin\FinanceController::class, 'cancel'])->name('admin.bookings.cancel');
 
     Route::get('/admin/categories', [Admin\CategoryController::class, 'index'])->name('admin.categories');
     Route::get('/admin/categories/create', [Admin\CategoryController::class, 'create'])->name('admin.categories.create');

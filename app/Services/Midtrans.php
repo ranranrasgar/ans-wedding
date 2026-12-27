@@ -196,6 +196,8 @@ class Midtrans
         $booking->update([
             'paid_amount' => $paid,
             'remaining_amount' => $remaining,
+            // Persen komisi dikunci saat dana pertama masuk agar perubahan pengaturan tidak mengubah transaksi lama.
+            'commission_rate' => $booking->commission_rate ?? ($applied > 0 ? app(VendorBalance::class)->commissionRate() : null),
             'payment_status' => $remaining <= 0 ? 'paid' : ($paid > 0 ? 'partially_paid' : $booking->payment_status),
         ]);
 

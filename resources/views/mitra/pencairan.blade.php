@@ -4,7 +4,9 @@
 @php
     $rp = fn ($n) => 'Rp ' . number_format((int) $n, 0, ',', '.');
     $input = 'bg-surface-white border border-border-subtle rounded px-md py-sm focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary font-body-md text-body-md w-full';
-    $primaryBank = $bankAccounts->firstWhere('is_primary', true) ?? $bankAccounts->first();
+    $verifiedBanks = $bankAccounts->where('verification_status', 'verified');
+    $primaryBank = $verifiedBanks->firstWhere('is_primary', true) ?? $verifiedBanks->first();
+    $bankTone = ['verified' => 'background:#DCFCE7;color:#14532D', 'pending' => 'background:#FEF3C7;color:#78350F', 'rejected' => 'background:#FEE2E2;color:#7F1D1D'];
 @endphp
 <div class="max-w-container-max mx-auto px-margin-mobile md:px-gutter py-xl md:py-section-desktop">
     @include('mitra._nav')
@@ -12,16 +14,20 @@
     <div class="mb-lg">
         <h2 class="font-headline-lg text-headline-lg text-on-surface">Pencairan Dana & Rekening Bank</h2>
         <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
-            Setiap pembayaran pelanggan melalui Midtrans diterima langsung oleh rekening platform Ans Wedding. Ajukan pencairan hak bersih Anda ke rekening bank terdaftar di bawah ini.
+            Setiap pembayaran pelanggan melalui Midtrans diterima rekening platform Ans Wedding dan <strong>ditahan sampai acaranya selesai</strong>. Setelah booking Anda tandai "Selesai" (pada/sesudah hari acara), hak bersihnya pindah ke Saldo Siap Dicairkan.
         </p>
     </div>
 
     <!-- Ringkasan Saldo -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-md mb-xl">
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-md mb-xl">
         <div class="bg-surface-white border border-border-subtle rounded-[16px] p-md sm:p-lg min-w-0">
             <p class="font-label-sm text-label-sm text-on-surface-variant">Hak Bersih Total</p>
             <p class="font-headline-lg text-[18px] sm:text-headline-lg text-on-surface mt-1 break-words">{{ $rp($summary['net_earned']) }}</p>
-            <p class="text-xs text-on-surface-variant mt-1">Dari bruto {{ $rp($summary['gross_paid']) }} (potongan {{ $summary['commission_rate'] }}%)</p>
+            <p class="text-xs text-on-surface-variant mt-1">Dari bruto {{ $rp($summary['gross_paid'] - $summary['refunded']) }} dikurangi komisi {{ $rp($summary['platform_fee']) }}</p>
+        </div>
+        <div class="bg-surface-white border border-border-subtle rounded-[16px] p-md sm:p-lg min-w-0">
+            <p class="font-label-sm text-label-sm text-on-surface-variant">Ditahan (Acara Belum Selesai)</p>
+            <p class="font-headline-lg text-[18px] sm:text-headline-lg text-on-surface mt-1 break-words">{{ $rp($summary['held_balance']) }}</p>
         </div>
         <div class="bg-surface-white border border-border-subtle rounded-[16px] p-md sm:p-lg min-w-0">
             <p class="font-label-sm text-label-sm text-on-surface-variant">Sudah Ditransfer</p>
@@ -42,9 +48,9 @@
         <section class="lg:col-span-5 bg-surface-white border border-border-subtle rounded-[16px] p-lg space-y-md">
             <h3 class="font-headline-md text-headline-md text-primary">Ajukan Pencairan Dana</h3>
 
-            @if($bankAccounts->isEmpty())
+            @if($verifiedBanks->isEmpty())
                 <p class="font-body-sm text-body-sm text-on-surface-variant bg-surface p-4 rounded-lg border border-border-subtle">
-                    Tambahkan minimal satu rekening bank terlebih dahulu di panel sebelah kanan sebelum mengajukan pencairan.
+                    {{ $bankAccounts->isEmpty() ? 'Tambahkan minimal satu rekening bank terlebih dahulu di panel sebelah kanan sebelum mengajukan pencairan.' : 'Rekening Anda sedang diverifikasi Admin. Pencairan bisa diajukan setelah rekening terverifikasi.' }}
                 </p>
             @else
                 <form method="POST" action="{{ route('mitra.payouts.store') }}" class="space-y-md">
@@ -52,7 +58,7 @@
                     <div>
                         <label for="bank_account_id" class="font-label-md text-label-md mb-xs block">Rekening Tujuan *</label>
                         <select id="bank_account_id" name="bank_account_id" required class="{{ $input }}">
-                            @foreach($bankAccounts as $bank)
+                            @foreach($verifiedBanks as $bank)
                             <option value="{{ $bank->id }}" @selected(old('bank_account_id', $primaryBank?->id) == $bank->id)>
                                 {{ $bank->bank_name }} - {{ $bank->account_number }} ({{ $bank->account_holder_name }}){{ $bank->is_primary ? ' [Utama]' : '' }}
                             </option>
@@ -98,7 +104,11 @@
                             @if($bank->is_primary)
                             <span class="ml-1 px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-xs">Utama</span>
                             @endif
+                            <span class="ml-1 px-2 py-0.5 rounded-full text-xs" style="{{ $bankTone[$bank->verification_status] ?? '' }}">{{ $bank->verificationLabel() }}</span>
                         </p>
+                        @if($bank->verification_status === 'rejected' && $bank->verification_note)
+                        <p class="text-xs text-error mt-1">Alasan: {{ $bank->verification_note }}</p>
+                        @endif
                         <p class="font-body-sm text-body-sm text-on-surface-variant">
                             a.n. {{ $bank->account_holder_name }}{{ $bank->branch_name ? ' · Cabang ' . $bank->branch_name : '' }}
                         </p>

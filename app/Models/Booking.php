@@ -158,6 +158,23 @@ class Booking extends Model
             && $this->remaining_amount > 0;
     }
 
+    public function refunds()
+    {
+        return $this->hasMany(BookingRefund::class)->latest();
+    }
+
+    /** Dana customer yang masih bisa dikembalikan. */
+    public function refundableAmount(): int
+    {
+        return max(0, (int) $this->paid_amount - (int) $this->refunded_amount);
+    }
+
+    /** Booking yang acaranya belum selesai masih bisa dibatalkan admin (dengan atau tanpa refund). */
+    public function canBeCancelledByAdmin(): bool
+    {
+        return in_array($this->status, ['pending_payment', 'confirmed', 'in_preparation'], true);
+    }
+
     public function transitionTo(string $status, ?string $userId = null, ?string $note = null): void
     {
         if ($this->status === $status) {

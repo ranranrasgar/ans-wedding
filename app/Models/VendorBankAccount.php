@@ -15,7 +15,24 @@ class VendorBankAccount extends Model
     {
         return [
             'is_primary' => 'boolean',
+            'verified_at' => 'datetime',
         ];
+    }
+
+    public const VERIFICATION_LABELS = [
+        'pending' => 'Menunggu Verifikasi',
+        'verified' => 'Terverifikasi',
+        'rejected' => 'Ditolak',
+    ];
+
+    public function isVerified(): bool
+    {
+        return $this->verification_status === 'verified';
+    }
+
+    public function verificationLabel(): string
+    {
+        return self::VERIFICATION_LABELS[$this->verification_status] ?? $this->verification_status;
     }
 
     public function vendor()

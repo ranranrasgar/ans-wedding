@@ -66,6 +66,9 @@
                 <div class="space-y-2 font-body-sm text-body-sm">
                     <div class="flex justify-between"><span>Total</span><span>{{ $rp($booking->total_amount) }}</span></div>
                     <div class="flex justify-between"><span>Dibayar</span><span>{{ $rp($booking->paid_amount) }}</span></div>
+                    @if($booking->refunded_amount > 0)
+                    <div class="flex justify-between" style="color:#B91C1C"><span>Dikembalikan ke customer</span><span>- {{ $rp($booking->refunded_amount) }}</span></div>
+                    @endif
                     <div class="flex justify-between font-label-md text-label-md text-primary"><span>Sisa</span><span>{{ $rp($booking->remaining_amount) }}</span></div>
                 </div>
             </div>
@@ -78,7 +81,11 @@
                     @csrf
                     <input type="hidden" name="status" value="{{ $next }}">
                     <textarea name="note" rows="2" placeholder="Catatan (opsional)" class="w-full bg-surface-white border border-border-subtle rounded px-md py-sm font-body-sm text-body-sm"></textarea>
-                    <button type="submit" class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded hover:opacity-90">Tandai: {{ \App\Models\Booking::STATUS_LABELS[$next] }}</button>
+                    @php $tooEarly = $next === 'completed' && $booking->wedding_date->isAfter(today()); @endphp
+                    <button type="submit" @disabled($tooEarly) class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded hover:opacity-90 disabled:opacity-40">Tandai: {{ \App\Models\Booking::STATUS_LABELS[$next] }}</button>
+                    @if($next === 'completed')
+                    <p class="text-xs text-on-surface-variant">{{ $tooEarly ? 'Bisa ditandai selesai mulai ' . $booking->wedding_date->translatedFormat('d M Y') . '.' : '' }} Setelah selesai, hak bersih booking ini masuk ke Saldo Siap Dicairkan.</p>
+                    @endif
                 </form>
                 @endforeach
             </div>

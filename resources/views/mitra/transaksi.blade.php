@@ -77,7 +77,7 @@
             <tbody>
                 @forelse($bookings as $booking)
                 @php
-                    $netShare = max(0, (int) $booking->paid_amount - (int) round($booking->paid_amount * $summary['commission_rate'] / 100));
+                    $netShare = app(\App\Services\VendorBalance::class)->netShare($booking);
                 @endphp
                 <tr class="border-b border-border-subtle last:border-0">
                     <td class="py-3 pr-4">
