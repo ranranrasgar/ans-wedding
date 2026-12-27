@@ -72,6 +72,12 @@
                 <span class="font-label-md text-[13px] {{ request()->routeIs('admin.packages') ? 'font-semibold' : 'font-medium' }}">Paket Pernikahan</span>
             </a>
             
+            <!-- Promo -->
+            <a href="{{ route('admin.promos') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.promos*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
+                <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.promos*') ? 'text-white' : '' }}">sell</span>
+                <span class="font-label-md text-[13px] {{ request()->routeIs('admin.promos*') ? 'font-semibold' : 'font-medium' }}">Promo</span>
+            </a>
+
             <!-- Kategori -->
             <a href="{{ route('admin.categories') }}" class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors {{ request()->routeIs('admin.categories*') ? 'bg-[#6F1D33] text-white shadow-sm' : 'text-on-surface-variant hover:bg-surface-variant' }}">
                 <span class="material-symbols-outlined text-[20px] {{ request()->routeIs('admin.categories*') ? 'text-white' : '' }}">category</span>

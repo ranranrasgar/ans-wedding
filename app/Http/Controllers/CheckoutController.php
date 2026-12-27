@@ -6,6 +6,9 @@ use App\Models\Booking;
 use App\Services\BookingPaymentService;
 use App\Services\Midtrans;
 use App\Models\Package;
+use App\Models\Promo;
+use App\Models\PromoUsage;
+use App\Services\PromoService;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\VendorAvailability;
@@ -57,6 +60,7 @@ class CheckoutController extends Controller
             'venue_address' => ['nullable', 'string', 'max:1000'],
             'phone' => ['required', 'string', 'max:30'],
             'customer_notes' => ['nullable', 'string', 'max:1000'],
+            'promo_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         $carts = $this->carts($data['package'] ?? null);
@@ -67,8 +71,11 @@ class CheckoutController extends Controller
         $this->ensureVendorsAvailable($carts, $data['wedding_date']);
 
         $user = $request->user();
+        $promo = filled($data['promo_code'] ?? null)
+            ? app(PromoService::class)->apply($data['promo_code'], $user, $this->vendorTotals($carts, (int) $data['guest_count']))
+            : null;
 
-        $bookings = DB::transaction(function () use ($carts, $data, $user) {
+        $bookings = DB::transaction(function () use ($carts, $data, $user, $promo) {
             $profile = WeddingProfile::updateOrCreate(['user_id' => $user->id], [
                 'bride_name' => $data['bride_name'],
                 'groom_name' => $data['groom_name'],
@@ -98,13 +105,15 @@ class CheckoutController extends Controller
                 $customerNotes = $customerNotes ? $contactNote . "\n" . $customerNotes : $contactNote;
             }
 
-            return $carts->map(function ($cart) use ($data, $user, $profile, $customerNotes) {
+            $created = $carts->map(function ($cart) use ($data, $user, $profile, $customerNotes, $promo) {
                 $lines = collect($cart['items'])->map(function ($item) use ($data) {
                     $quantity = $item['per_pax'] ? (int) $data['guest_count'] : 1;
 
                     return $item + ['quantity' => $quantity, 'total' => $item['unit_price'] * $quantity];
                 });
-                $total = (int) $lines->sum('total');
+                $subtotal = (int) $lines->sum('total');
+                $discount = (int) ($promo['discounts'][$cart['vendor']->id] ?? 0);
+                $total = $subtotal - $discount;
 
                 $booking = Booking::create([
                     'booking_number' => Booking::generateNumber(),
@@ -116,7 +125,11 @@ class CheckoutController extends Controller
                     'venue_name' => $data['venue_name'] ?? null,
                     'venue_address' => $data['venue_address'] ?? null,
                     'guest_count' => $data['guest_count'],
-                    'subtotal' => $total,
+                    'subtotal' => $subtotal,
+                    'discount_amount' => $discount,
+                    'promo_id' => $discount > 0 ? $promo['promo']->id : null,
+                    // Promo platform: potongan ditanggung platform, vendor tetap menerima harga penuh saat acara selesai.
+                    'promo_subsidy' => $discount > 0 && $promo['promo']->fundedByPlatform() ? $discount : 0,
                     'total_amount' => $total,
                     'dp_amount' => Booking::dpFor($total),
                     'paid_amount' => 0,
@@ -137,11 +150,26 @@ class CheckoutController extends Controller
                 }
 
                 $booking->histories()->create([
-                    'to_status' => 'pending_payment', 'changed_by' => $user->id, 'note' => 'Booking dibuat.',
+                    'to_status' => 'pending_payment', 'changed_by' => $user->id,
+                    'note' => 'Booking dibuat.' . ($discount > 0 ? ' Promo ' . $promo['promo']->code . ' -Rp ' . number_format($discount, 0, ',', '.') . '.' : ''),
                 ]);
 
                 return $booking;
             });
+
+            if ($promo && $promo['total_discount'] > 0) {
+                // Kunci baris promo agar kuota tidak terlewati oleh checkout bersamaan.
+                $locked = Promo::whereKey($promo['promo']->id)->lockForUpdate()->first();
+                if ($locked->quota !== null && $locked->activeUsages()->count() >= $locked->quota) {
+                    throw ValidationException::withMessages(['promo_code' => 'Kuota promo ' . $locked->code . ' baru saja habis.']);
+                }
+                PromoUsage::create([
+                    'promo_id' => $locked->id, 'user_id' => $user->id,
+                    'booking_ids' => $created->pluck('id')->all(), 'discount_amount' => $promo['total_discount'],
+                ]);
+            }
+
+            return $created;
         });
 
         if (empty($data['package'])) {
@@ -223,6 +251,39 @@ class CheckoutController extends Controller
                 ])->all(),
             ])
             ->values();
+    }
+
+    /** Cek kode promo dari halaman checkout (tanpa menyimpan apa pun). */
+    public function previewPromo(Request $request)
+    {
+        $data = $request->validate([
+            'promo_code' => ['required', 'string', 'max:40'],
+            'package' => ['nullable', 'string'],
+            'guest_count' => ['nullable', 'integer', 'min:1', 'max:10000'],
+        ]);
+
+        $carts = $this->carts($data['package'] ?? null);
+        abort_if($carts->isEmpty(), 404);
+
+        $totals = $this->vendorTotals($carts, (int) ($data['guest_count'] ?? 100));
+        $result = app(PromoService::class)->apply($data['promo_code'], $request->user(), $totals);
+        $grand = array_sum($totals) - $result['total_discount'];
+
+        return response()->json([
+            'code' => $result['promo']->code,
+            'name' => $result['promo']->name,
+            'discount' => $result['total_discount'],
+            'total' => $grand,
+            'dp' => $carts->sum(fn ($cart) => Booking::dpFor($totals[$cart['vendor']->id] - ($result['discounts'][$cart['vendor']->id] ?? 0))),
+        ]);
+    }
+
+    /** @return array<string, int> vendor_id => total belanja */
+    private function vendorTotals(Collection $carts, int $guests): array
+    {
+        return $carts->mapWithKeys(fn ($cart) => [
+            $cart['vendor']->id => (int) collect($cart['items'])->sum(fn ($item) => $item['unit_price'] * ($item['per_pax'] ? $guests : 1)),
+        ])->all();
     }
 
     private function ensureVendorsAvailable(Collection $carts, string $date): void

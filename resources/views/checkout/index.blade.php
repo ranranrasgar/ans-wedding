@@ -101,6 +101,29 @@
                 </div>
                 @endforeach
 
+                <div class="mb-md" x-data="{ code: @js(old('promo_code', '')), promo: null, error: '', busy: false,
+                        fmt(n) { return 'Rp ' + Number(n).toLocaleString('id-ID') },
+                        async check() {
+                            this.error = ''; this.promo = null; if (!this.code.trim()) return; this.busy = true;
+                            const body = new FormData(); body.append('promo_code', this.code); body.append('package', @js($packageSlug ?? ''));
+                            body.append('guest_count', document.getElementById('guest_count')?.value || {{ $guests }});
+                            const r = await fetch(@js(route('checkout.promo')), { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body });
+                            const d = await r.json(); this.busy = false;
+                            if (r.ok) { this.promo = d } else { this.error = (d.errors && d.errors.promo_code && d.errors.promo_code[0]) || d.message || 'Kode promo tidak valid.' }
+                        } }">
+                    <label for="promo_code" class="font-label-md text-label-md text-on-surface mb-xs block">Kode Promo</label>
+                    <div class="flex gap-2">
+                        <input id="promo_code" name="promo_code" x-model="code" @keydown.enter.prevent="check()" placeholder="Masukkan kode" autocomplete="off"
+                               class="{{ $input }} flex-1 min-w-0 uppercase" style="letter-spacing:.06em">
+                        <button type="button" @click="check()" :disabled="busy" class="px-4 rounded border border-primary text-primary font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-colors">Pakai</button>
+                    </div>
+                    <p x-show="error" x-cloak x-text="error" class="mt-1 text-[12px] text-error"></p>
+                    <div x-show="promo" x-cloak class="mt-2 rounded-[10px] px-3 py-2 text-[12px]" style="background:#DCFCE7;color:#14532D">
+                        <p><strong x-text="promo && promo.code"></strong> · <span x-text="promo && promo.name"></span></p>
+                        <p>Potongan <strong x-text="promo && fmt(promo.discount)"></strong> · Total jadi <strong x-text="promo && fmt(promo.total)"></strong> · DP <strong x-text="promo && fmt(promo.dp)"></strong></p>
+                    </div>
+                </div>
+
                 <div class="space-y-sm mb-lg font-body-sm text-body-sm">
                     <div class="flex justify-between text-on-surface">
                         <span>Total</span>

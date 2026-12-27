@@ -48,7 +48,7 @@ class VendorBalance
 
         $bookingsByVendor = Booking::whereIn('vendor_id', $ids)
             ->where('paid_amount', '>', 0)
-            ->get(['vendor_id', 'status', 'paid_amount', 'refunded_amount', 'commission_rate'])
+            ->get(['vendor_id', 'status', 'paid_amount', 'refunded_amount', 'commission_rate', 'promo_subsidy'])
             ->groupBy('vendor_id');
 
         $payoutRows = VendorPayout::whereIn('vendor_id', $ids)
@@ -73,7 +73,7 @@ class VendorBalance
     /** Bagian bersih vendor dari satu booking setelah refund dan komisi yang dikunci saat dibayar. */
     public function netShare(Booking $booking): int
     {
-        $kept = max(0, (int) $booking->paid_amount - (int) $booking->refunded_amount);
+        $kept = $this->vendorBase($booking);
         $rate = $booking->commission_rate !== null ? (float) $booking->commission_rate : $this->commissionRate();
 
         return $kept - (int) round($kept * $rate / 100);
@@ -85,19 +85,31 @@ class VendorBalance
         $rate = $this->commissionRate();
 
         return (int) Booking::where('paid_amount', '>', 0)
-            ->get(['paid_amount', 'refunded_amount', 'commission_rate'])
+            ->get(['status', 'paid_amount', 'refunded_amount', 'commission_rate', 'promo_subsidy'])
             ->sum(function (Booking $b) use ($rate) {
-                $kept = max(0, (int) $b->paid_amount - (int) $b->refunded_amount);
+                $kept = $this->vendorBase($b);
 
                 return (int) round($kept * ($b->commission_rate !== null ? (float) $b->commission_rate : $rate) / 100);
             });
+    }
+
+    /**
+     * Nilai yang menjadi dasar hak vendor: dana customer yang tidak direfund, ditambah subsidi promo platform
+     * (potongan promo platform tidak mengurangi pendapatan vendor). Booking batal tidak mendapat subsidi.
+     */
+    private function vendorBase(Booking $booking): int
+    {
+        $kept = max(0, (int) $booking->paid_amount - (int) $booking->refunded_amount);
+        $subsidy = in_array($booking->status, ['cancelled', 'refunded'], true) || $kept === 0 ? 0 : (int) $booking->promo_subsidy;
+
+        return $kept + $subsidy;
     }
 
     private function computeNumbers(Collection $bookings, int $pending, int $paid, float $rate): array
     {
         $gross = $refunded = $fee = $held = $released = 0;
         foreach ($bookings as $booking) {
-            $kept = max(0, (int) $booking->paid_amount - (int) $booking->refunded_amount);
+            $kept = $this->vendorBase($booking);
             $bookingFee = (int) round($kept * ($booking->commission_rate !== null ? (float) $booking->commission_rate : $rate) / 100);
             $net = $kept - $bookingFee;
 

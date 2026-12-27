@@ -50,6 +50,7 @@ Route::get('/paket/{slug}/ketersediaan', [CatalogController::class, 'packageAvai
 Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'show']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
+    Route::post('/checkout/promo', [CheckoutController::class, 'previewPromo'])->name('checkout.promo');
     Route::get('/checkout/selesai', [CheckoutController::class, 'success']);
     Route::get('/booking/{number}', [BookingController::class, 'show']);
     Route::post('/booking/{number}/bayar', [BookingController::class, 'pay']);
@@ -180,6 +181,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/bookings/{number}', [Admin\FinanceController::class, 'show'])->name('admin.bookings.show');
     Route::get('/admin/payouts', [Admin\PayoutController::class, 'index'])->name('admin.payouts');
     Route::patch('/admin/payouts/{id}', [Admin\PayoutController::class, 'update'])->name('admin.payouts.update');
+    Route::get('/admin/promos', [Admin\PromoController::class, 'index'])->name('admin.promos');
+    Route::post('/admin/promos', [Admin\PromoController::class, 'store'])->name('admin.promos.store');
+    Route::get('/admin/promos/{id}/edit', [Admin\PromoController::class, 'edit'])->name('admin.promos.edit');
+    Route::put('/admin/promos/{id}', [Admin\PromoController::class, 'update'])->name('admin.promos.update');
+    Route::patch('/admin/promos/{id}/status', [Admin\PromoController::class, 'toggle'])->name('admin.promos.toggle');
+    Route::delete('/admin/promos/{id}', [Admin\PromoController::class, 'destroy'])->name('admin.promos.destroy');
     Route::patch('/admin/bank-accounts/{id}', [Admin\PayoutController::class, 'verifyBankAccount'])->name('admin.banks.verify');
     Route::post('/admin/bookings/{number}/batal', [Admin\FinanceController::class, 'cancel'])->name('admin.bookings.cancel');
 
