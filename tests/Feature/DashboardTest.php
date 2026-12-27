@@ -93,8 +93,10 @@ class DashboardTest extends TestCase
 
         $response = $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Vendor Rekomendasi')->assertDontSee('Vendor Tutup');
 
-        // Vendor yang sudah dipesan hanya muncul di daftar booking, bukan di rekomendasi.
-        $this->assertSame(1, substr_count($response->getContent(), 'Vendor Sudah Dipesan'));
+        // Vendor yang sudah dipesan muncul di daftar booking/timeline, bukan di bagian rekomendasi.
+        $recommendations = \Illuminate\Support\Str::after($response->getContent(), '<!-- Rekomendasi Vendor -->');
+        $this->assertStringNotContainsString('Vendor Sudah Dipesan', $recommendations);
+        $this->assertStringContainsString('Vendor Rekomendasi', $recommendations);
     }
 
     public function test_dashboard_and_booking_page_handle_soft_deleted_vendor_gracefully(): void

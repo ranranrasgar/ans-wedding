@@ -15,6 +15,17 @@
         </p>
     </div>
 
+    @if($needsOnboarding)
+    <a href="{{ route('onboarding') }}" class="flex items-center gap-4 mb-8 p-5 rounded-[16px]" style="background:#470519;color:#fff">
+        <span class="material-symbols-outlined" style="font-size:32px;font-variation-settings:'wght' 300">tune</span>
+        <span class="flex-1">
+            <span class="block font-label-md text-label-md">Personalisasi rencana pernikahan Anda</span>
+            <span class="block text-[13px]" style="color:rgba(255,255,255,.75)">4 pertanyaan singkat (tanggal, anggaran, tamu, gaya) untuk rekomendasi paket yang pas.</span>
+        </span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+    </a>
+    @endif
+
     <div class="flex flex-col lg:flex-row gap-8 lg:gap-12 mb-section-desktop">
 
         <!-- Kolom Kiri -->
@@ -201,6 +212,30 @@
             @endif
         </div>
     </div>
+
+    <!-- Timeline Pernikahan -->
+    @if($timeline->isNotEmpty())
+    <div class="border-t border-border-subtle pt-xl mb-section-desktop">
+        <div class="flex justify-between items-end mb-6">
+            <h2 class="font-headline-lg text-headline-lg text-primary">Timeline Pernikahan</h2>
+            <a href="{{ url('/checklist') }}" class="font-label-md text-label-md text-on-surface-variant hover:text-primary">Atur Checklist</a>
+        </div>
+        <ol style="position:relative;margin-left:8px;border-left:1px solid #E3D4D6">
+            @foreach($timeline as $item)
+            <li style="position:relative;padding:0 0 22px 26px">
+                <span style="position:absolute;left:-13px;top:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+                    background:{{ $item['highlight'] ? '#470519' : ($item['done'] ? '#F3E9EA' : '#fff') }};border:1px solid {{ $item['highlight'] ? '#470519' : '#E3D4D6' }};
+                    color:{{ $item['highlight'] ? '#fff' : '#470519' }}">
+                    <span class="material-symbols-outlined" style="font-size:15px">{{ $item['done'] && ! $item['highlight'] ? 'check' : $item['icon'] }}</span>
+                </span>
+                <p style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8A6B3F;font-weight:600">{{ $item['date']->translatedFormat('d M Y') }}</p>
+                <p style="font-weight:{{ $item['highlight'] ? '700' : '600' }};color:{{ $item['done'] && ! $item['highlight'] ? '#8a7a7d' : '#2a1c1f' }};{{ $item['highlight'] ? 'font-family:Playfair Display,serif;font-size:18px;color:#470519' : '' }}">{{ $item['title'] }}</p>
+                @if($item['detail'])<p style="font-size:13px;color:#8a7a7d">{{ $item['detail'] }}</p>@endif
+            </li>
+            @endforeach
+        </ol>
+    </div>
+    @endif
 
     <!-- Rekomendasi Vendor -->
     @if($recommendedVendors->isNotEmpty())
